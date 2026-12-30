@@ -27,14 +27,17 @@ describe('makeRoom', () => {
         extraLeft: 68,
         extraTop: 58,
       })
-      // Only offsets that are measured from the parent have to change.
-      expect(extended.children.map(({ x, y }) => [x, y])).toEqual([
-        [78, 78],
-        [10, 20],
-        [10, 20],
-      ])
     },
   )
+
+  it('changes only the offsets that are measured from the parent', () => {
+    const { children } = makeRoom(build('relative'), own, pushed)
+    expect(children.map(({ x, y }) => [x, y])).toEqual([
+      [78, 78],
+      [10, 20],
+      [10, 20],
+    ])
+  })
 
   it.each(['static', 'sticky'] as const)(
     'leaves a %s parent alone',
@@ -44,7 +47,7 @@ describe('makeRoom', () => {
     },
   )
 
-  it('does nothing while the child is far enough inside', () => {
+  it('changes nothing while the child is far enough inside', () => {
     const start = build('absolute')
     expect(makeRoom(start, own, edges([208, 158, 300, 300]))).toBe(start)
   })

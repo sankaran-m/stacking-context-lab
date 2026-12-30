@@ -50,6 +50,9 @@ function replace(path: string[], value: unknown) {
 describe('readSaved', () => {
   it('returns exactly what was saved', () => {
     expect(read(saved)).toEqual(saved)
+  })
+
+  it('accepts what the lab starts with', () => {
     const { scene, view } = createState(zIndexTrap)
     expect(read({ scene, view })).toEqual({ scene, view })
   })
@@ -118,9 +121,13 @@ describe('readSaved', () => {
     },
   )
 
-  it('selects Modal by default, if it is still there', () => {
-    const selected = (data: unknown) => read(data)?.view.selected
-    expect(selected({ scene: saved.scene, view: {} })).toBeNull()
-    expect(selected({ scene: zIndexTrap.scene, view: {} })).toBe('modal')
+  it('selects Modal by default', () => {
+    const data = { scene: zIndexTrap.scene, view: {} }
+    expect(read(data)?.view.selected).toBe('modal')
+  })
+
+  it('selects nothing by default when Modal is gone', () => {
+    const data = { scene: saved.scene, view: {} }
+    expect(read(data)?.view.selected).toBeNull()
   })
 })

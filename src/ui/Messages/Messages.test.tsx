@@ -1,60 +1,68 @@
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
+import { focus } from '../../test/interact.ts'
 import { Messages } from './Messages.tsx'
-import { closeMessage, showMessage } from './message-manager.ts'
+import { showMessage } from './message-manager.ts'
 
 const deleted = page.getByText('Card deleted')
 const reset = page.getByText('Scene reset')
-const showDeleted = (run = () => {}) =>
-  showMessage(
-    { key: 'message.deleted', values: { name: 'Card' } },
-    { label: 'shell.undo', run },
-  )
 
-beforeEach(() => {
-  vi.useFakeTimers({
-    toFake: ['setTimeout', 'clearTimeout', 'Date', 'performance'],
+describe('Messages', () => {
+  const run = vi.fn()
+
+  beforeEach(async () => {
+    vi.useFakeTimers({
+      toFake: ['setTimeout', 'clearTimeout', 'Date', 'performance'],
+    })
+    run.mockClear()
+    await render(<Messages />)
+    showMessage(
+      { key: 'message.deleted', values: { name: 'Card' } },
+      { label: 'shell.undo', run },
+    )
+    await expect.element(deleted).toBeVisible()
   })
-})
-afterEach(() => {
-  closeMessage()
-  vi.useRealTimers()
-})
 
-it('replaces the earlier message, which leaves after its own 6 seconds', async () => {
-  const run = vi.fn()
-  await render(<Messages />)
-  showDeleted(run)
-  await expect.element(deleted).toBeVisible()
-  vi.advanceTimersByTime(4000)
-  showMessage({ key: 'message.sceneReset' })
-  await expect.element(reset).toBeVisible()
-  await expect.element(deleted).not.toBeInTheDocument()
-  vi.advanceTimersByTime(5900)
-  await expect.element(reset).toBeVisible()
-  vi.advanceTimersByTime(200)
-  await expect.element(reset).not.toBeInTheDocument()
-  expect(run).not.toHaveBeenCalled()
-})
+  it('removes a message after 6 seconds', async () => {
+    vi.advanceTimersByTime(5900)
+    await expect.element(deleted).toBeVisible()
+    vi.advanceTimersByTime(200)
+    await expect.element(deleted).not.toBeInTheDocument()
+  })
 
-it('runs its action once and closes', async () => {
-  const run = vi.fn()
-  await render(<Messages />)
-  showDeleted(run)
-  await page.getByRole('button', { name: 'Undo' }).click()
-  await expect.element(deleted).not.toBeInTheDocument()
-  expect(run).toHaveBeenCalledOnce()
-})
+  it('replaces the earlier message', async () => {
+    showMessage({ key: 'message.sceneReset' })
+    await expect.element(reset).toBeVisible()
+    await expect.element(deleted).not.toBeInTheDocument()
+  })
 
-it('can be dismissed with a keyboard', async () => {
-  const run = vi.fn()
-  await render(<Messages />)
-  showDeleted(run)
-  const dismiss = page.getByRole('button', { name: 'Dismiss' })
-  await expect.element(dismiss).toBeVisible()
-  ;(dismiss.element() as HTMLElement).focus()
-  await userEvent.keyboard('{Enter}')
-  await expect.element(deleted).not.toBeInTheDocument()
-  expect(run).not.toHaveBeenCalled()
+  it('gives a message that replaces another its own 6 seconds', async () => {
+    vi.advanceTimersByTime(4000)
+    showMessage({ key: 'message.sceneReset' })
+    await expect.element(reset).toBeVisible()
+    vi.advanceTimersByTime(5900)
+    await expect.element(reset).toBeVisible()
+    vi.advanceTimersByTime(200)
+    await expect.element(reset).not.toBeInTheDocument()
+  })
+
+  it('runs the action once and closes', async () => {
+    await page.getByRole('button', { name: 'Undo' }).click()
+    await expect.element(deleted).not.toBeInTheDocument()
+    expect(run).toHaveBeenCalledOnce()
+  })
+
+  it('closes with a keyboard, without running the action', async () => {
+    focus(page.getByRole('button', { name: 'Dismiss' }))
+    await userEvent.keyboard('{Enter}')
+    await expect.element(deleted).not.toBeInTheDocument()
+    expect(run).not.toHaveBeenCalled()
+  })
+
+  it('leaves the action alone when the message leaves by itself', async () => {
+    vi.advanceTimersByTime(6100)
+    await expect.element(deleted).not.toBeInTheDocument()
+    expect(run).not.toHaveBeenCalled()
+  })
 })

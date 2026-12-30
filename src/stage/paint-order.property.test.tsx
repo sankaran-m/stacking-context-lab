@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { changeScene, renderApp } from '../test/render-app.tsx'
 import { comparePaint, stackBoxes } from '../engine/paint-order.ts'
 import type { Edges } from '../engine/geometry.ts'
@@ -26,54 +26,56 @@ function sharedPoint(a: Edges, b: Edges, frame: Edges) {
   return isVisible ? point : null
 }
 
-it(
-  'agrees with the browser on what is in front, in 1,000 random scenes',
-  { timeout: 60_000 },
-  async () => {
-    const random = createRandom(1)
-    const wrong: string[] = []
-    let pairs = 0
-    await renderApp({
-      width: 1700,
-      height: 1650,
-      view: { panelsHidden: true },
-    })
-    const canvas = document.querySelector('[data-part="canvas"]')!
-    const origin = canvas.getBoundingClientRect()
-
-    for (let index = 0; index < sceneCount; index++) {
-      const scene = randomScene(random)
-      changeScene(scene)
-      const contexts = JSON.stringify(sorted(findContexts(canvas)))
-      if (contexts !== JSON.stringify(sorted(expectedContexts(scene)))) {
-        wrong.push(`scene ${index}: stray stacking context in ${contexts}`)
-      }
-
-      const boxes = stackBoxes(scene)
-      const { boxes: edges, frame } = store.get().session.geometry!
-      for (const [position, a] of boxes.entries()) {
-        for (const b of boxes.slice(position + 1)) {
-          const point = sharedPoint(edges[a.box.id]!, edges[b.box.id]!, frame)
-          if (!point) continue
-          pairs++
-          const painted = document
-            .elementsFromPoint(origin.left + point.x, origin.top + point.y)
-            .map((element) => element.getAttribute('data-box'))
-            .filter((id) => id === a.box.id || id === b.box.id)
-          const front = comparePaint(a, b) > 0 ? a.box.id : b.box.id
-          if (painted.length !== 2 || painted[0] !== front) {
-            wrong.push(
-              `scene ${index}: expected ${front} in front, got ${painted.join(', ')} in ${JSON.stringify(scene)}`,
-            )
-          }
-        }
-      }
-    }
-    expect(wrong).toEqual([])
-    expect(pairs).toBeGreaterThan(5000)
-  },
-)
-
 function sorted(contexts: Record<string, string[]>) {
   return Object.entries(contexts).sort(([a], [b]) => a.localeCompare(b))
 }
+
+describe('Paint order', () => {
+  it(
+    'agrees with the browser on what is in front, in 1,000 random scenes',
+    { timeout: 60_000 },
+    async () => {
+      const random = createRandom(1)
+      const wrong: string[] = []
+      let pairs = 0
+      await renderApp({
+        width: 1700,
+        height: 1650,
+        view: { panelsHidden: true },
+      })
+      const canvas = document.querySelector('[data-part="canvas"]')!
+      const origin = canvas.getBoundingClientRect()
+
+      for (let index = 0; index < sceneCount; index++) {
+        const scene = randomScene(random)
+        changeScene(scene)
+        const contexts = JSON.stringify(sorted(findContexts(canvas)))
+        if (contexts !== JSON.stringify(sorted(expectedContexts(scene)))) {
+          wrong.push(`scene ${index}: stray stacking context in ${contexts}`)
+        }
+
+        const boxes = stackBoxes(scene)
+        const { boxes: edges, frame } = store.get().session.geometry!
+        for (const [position, a] of boxes.entries()) {
+          for (const b of boxes.slice(position + 1)) {
+            const point = sharedPoint(edges[a.box.id]!, edges[b.box.id]!, frame)
+            if (!point) continue
+            pairs++
+            const painted = document
+              .elementsFromPoint(origin.left + point.x, origin.top + point.y)
+              .map((element) => element.getAttribute('data-box'))
+              .filter((id) => id === a.box.id || id === b.box.id)
+            const front = comparePaint(a, b) > 0 ? a.box.id : b.box.id
+            if (painted.length !== 2 || painted[0] !== front) {
+              wrong.push(
+                `scene ${index}: expected ${front} in front, got ${painted.join(', ')} in ${JSON.stringify(scene)}`,
+              )
+            }
+          }
+        }
+      }
+      expect(wrong).toEqual([])
+      expect(pairs).toBeGreaterThan(5000)
+    },
+  )
+})

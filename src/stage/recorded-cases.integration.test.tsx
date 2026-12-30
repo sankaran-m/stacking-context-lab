@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { changeScene, renderApp } from '../test/render-app.tsx'
 import {
   actionCases,
@@ -14,8 +14,8 @@ import type { Scene } from '../engine/scene.ts'
 import { commit } from '../state/commands.ts'
 import { store } from '../state/store.ts'
 
-/** The window size that leaves 880 × 792px for the Stage, as in the expected results. */
-const window = { width: 1440, height: 840 }
+/** The window size that leaves 880 × 792px for the Stage, as in the recorded cases. */
+const size = { width: 1440, height: 840 }
 
 function positions() {
   const { boxes } = store.get().session.geometry!
@@ -41,34 +41,39 @@ function act(scene: Scene, { action }: ActionCase) {
   throw new Error(`${action.type} is not built yet`)
 }
 
-it('draws the 61 expected scenes, with parents grown around their children', async () => {
-  await renderApp(window)
-  const wrong: string[] = []
-  for (const expected of sceneCases) {
-    changeScene(toScene(expected.scene))
-    const found = differences(expected.positions, positions(), 1)
-    wrong.push(...found.map((line) => `${expected.case} > ${line}`))
-  }
-  expect(wrong).toEqual([])
-})
+describe('Recorded cases', () => {
+  it('draws every scene, with parents grown around their children', async () => {
+    await renderApp(size)
+    const wrong: string[] = []
+    for (const expected of sceneCases) {
+      changeScene(toScene(expected.scene))
+      const found = differences(expected.positions, positions(), 1)
+      wrong.push(...found.map((line) => `${expected.case} > ${line}`))
+    }
+    expect(wrong).toEqual([])
+  })
 
-it.each([
-  ['move', 120],
-  ['resize', 96],
-] as const)('matches every expected %s', async (type, count) => {
-  await renderApp(window)
-  const cases = actionCases.filter(({ action }) => action.type === type)
-  expect(cases).toHaveLength(count)
-  const wrong: string[] = []
-  for (const expected of cases) {
-    const scene = toScene(expected.scene)
-    changeScene(scene)
-    commit(act(scene, expected))
-    const found = [
-      ...differences(toScene(expected.result), store.get().scene),
-      ...differences(expected.positions, positions(), 1),
-    ]
-    wrong.push(...found.map((line) => `${expected.case} > ${line}`))
-  }
-  expect(wrong).toEqual([])
+  it.each([
+    ['move', 120],
+    ['resize', 96],
+  ] as const)(
+    'matches every recorded %s, all %s of them',
+    async (type, count) => {
+      await renderApp(size)
+      const cases = actionCases.filter(({ action }) => action.type === type)
+      expect(cases).toHaveLength(count)
+      const wrong: string[] = []
+      for (const expected of cases) {
+        const scene = toScene(expected.scene)
+        changeScene(scene)
+        commit(act(scene, expected))
+        const found = [
+          ...differences(toScene(expected.result), store.get().scene),
+          ...differences(expected.positions, positions(), 1),
+        ]
+        wrong.push(...found.map((line) => `${expected.case} > ${line}`))
+      }
+      expect(wrong).toEqual([])
+    },
+  )
 })

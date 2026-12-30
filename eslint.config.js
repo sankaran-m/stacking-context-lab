@@ -1,7 +1,9 @@
 import js from '@eslint/js'
+import vitest from '@vitest/eslint-plugin'
 import eslintConfigPrettier from 'eslint-config-prettier/flat'
 // @ts-expect-error -- This plugin has no types.
 import jsxA11y from 'eslint-plugin-jsx-a11y'
+import playwright from 'eslint-plugin-playwright'
 import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
@@ -50,6 +52,18 @@ const restrictImports = (...patterns) => ({
     { patterns: [noTestFolders, ...patterns] },
   ],
 })
+
+// "stops at the edge" and not "should stop at the edge" or "the edge".
+const startsWithVerb = [
+  String.raw`^[a-z]+s\b`,
+  'Start with a verb in the third person, such as "stops at the edge".',
+]
+const startsWithThe = [
+  '^the\\b',
+  'Name the module, or use a short noun phrase without "the".',
+]
+const vitestFiles = ['{src,tests}/**/*.test.{ts,tsx}']
+const playwrightFiles = ['e2e/**/*.spec.ts']
 
 export default defineConfig([
   globalIgnores(['dist', 'coverage', 'test-results', 'playwright-report']),
@@ -129,11 +143,12 @@ export default defineConfig([
     rules: restrictImports(noOtherLayers, noI18nCode, noPackages, noTestCode),
   },
   {
-    // Any kind of test may use these, so they need neither Vitest nor React.
+    // Any kind of test may use these, so they need neither Vitest nor React. One reads code with
+    // TypeScript, and works in Node only.
     files: ['tests/helpers/**/*.ts'],
     ignores: ['tests/helpers/**/*.test.ts'],
     rules: restrictImports(noOtherLayers, noI18nCode, {
-      ...noPackages,
+      regex: '^(?!\\.{1,2}/|typescript$)',
       message: 'Shared helpers must work in every kind of test.',
     }),
   },
@@ -162,6 +177,57 @@ export default defineConfig([
           selector,
           message: 'Add this text to src/i18n/en.json and use its key.',
         })),
+      ],
+    },
+  },
+  {
+    files: vitestFiles,
+    extends: [vitest.configs.recommended],
+    rules: {
+      'vitest/consistent-test-it': [
+        'error',
+        { fn: 'it', withinDescribe: 'it' },
+      ],
+      'vitest/expect-expect': [
+        'error',
+        { assertFunctionNames: ['expect', 'expect*'] },
+      ],
+      'vitest/no-disabled-tests': 'error',
+      // A hook may wait until something is on screen.
+      'vitest/no-standalone-expect': [
+        'error',
+        { additionalTestBlockFunctions: ['beforeEach'] },
+      ],
+      'vitest/prefer-each': 'error',
+      'vitest/prefer-hooks-on-top': 'error',
+      'vitest/require-top-level-describe': 'error',
+      // A second argument names the value that failed.
+      'vitest/valid-expect': ['error', { maxArgs: 2 }],
+      'vitest/valid-title': [
+        'error',
+        {
+          mustMatch: { it: startsWithVerb },
+          mustNotMatch: { describe: startsWithThe },
+        },
+      ],
+    },
+  },
+  {
+    files: playwrightFiles,
+    extends: [playwright.configs['flat/recommended']],
+    rules: {
+      'playwright/expect-expect': [
+        'error',
+        { assertFunctionPatterns: ['^expect'] },
+      ],
+      'playwright/no-skipped-test': 'error',
+      'playwright/require-top-level-describe': 'error',
+      'playwright/valid-title': [
+        'error',
+        {
+          mustMatch: { test: startsWithVerb },
+          mustNotMatch: { describe: startsWithThe },
+        },
       ],
     },
   },

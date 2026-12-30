@@ -54,7 +54,7 @@ describe('moveBox', () => {
     expect(moveBox(start, 'X', { x: 10, y: 10 }, at)).toBe(start)
   })
 
-  it('does not pull in a box that is already outside', () => {
+  it('leaves a box outside that is already there, but lets it come back', () => {
     const outside = geometry({ A: [850, 700, 1050, 900] })
     const start = scene([parent('A', { position: 'fixed', x: 850, y: 700 })])
     expect(offsets(start, 'A', { x: 5, y: 5 }, outside)).toEqual([850, 700])

@@ -10,12 +10,13 @@ const withOption = (option: Option) =>
   parent('A', { position: 'static', options: [option] })
 
 describe('findAnchor', () => {
-  it('measures static, relative and sticky boxes from normal flow', () => {
-    for (const position of ['static', 'relative', 'sticky'] as const) {
+  it.each(['static', 'relative', 'sticky'] as const)(
+    'measures %s boxes from normal flow',
+    (position) => {
       expect(findAnchor(parent('A', { position }), null)).toBe('flow')
       expect(findAnchor(child('C', { position }), plain)).toBe('flow')
-    }
-  })
+    },
+  )
 
   it('measures boxes on the Stage from the canvas or the frame', () => {
     const at = (position: 'absolute' | 'fixed') =>
@@ -43,19 +44,26 @@ describe('findAnchor', () => {
 describe('isPinned', () => {
   const header = parent('A', { position: 'fixed' })
 
-  it('is true for fixed boxes and everything positioned inside them', () => {
+  it('returns true for a fixed box', () => {
     expect(isPinned(header, null)).toBe(true)
-    for (const position of positions) {
-      expect(isPinned(child('C', { position }), header)).toBe(true)
-    }
   })
 
-  it('is true for a fixed child, unless its parent anchors it', () => {
+  it.each(positions)(
+    'returns true for a %s child of a fixed box',
+    (position) => {
+      expect(isPinned(child('C', { position }), header)).toBe(true)
+    },
+  )
+
+  it('returns true for a fixed child of a plain parent', () => {
     expect(isPinned(fixed, plain)).toBe(true)
+  })
+
+  it('returns false for a fixed child that its parent anchors', () => {
     expect(isPinned(fixed, withOption('transform'))).toBe(false)
   })
 
-  it('is false for everything that scrolls with the page', () => {
+  it('returns false for boxes that scroll with the page', () => {
     expect(isPinned(plain, null)).toBe(false)
     expect(isPinned(absolute, plain)).toBe(false)
     expect(isPinned(parent('A', { position: 'sticky' }), null)).toBe(false)

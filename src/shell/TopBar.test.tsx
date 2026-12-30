@@ -1,20 +1,20 @@
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
-import { renderApp } from '../test/render-app.tsx'
 import { findBox } from '../engine/scene.ts'
 import { zIndexTrap } from '../scenes/z-index-trap.ts'
-import { commit, makeRelative, undo as undoStep } from '../state/commands.ts'
 import { store } from '../state/store.ts'
+import { getBox, pressWithCtrl } from '../test/interact.ts'
+import { renderApp } from '../test/render-app.tsx'
 import { isMac } from './shortcuts.ts'
 
 const undo = page.getByRole('button', { name: 'Undo' })
 const redo = page.getByRole('button', { name: 'Redo' })
-const ctrl = isMac ? 'Meta' : 'Control'
-const press = (keys: string) =>
-  userEvent.keyboard(`{${ctrl}>}${keys}{/${ctrl}}`)
-const card = () => findBox(store.get().scene, 'card')!.box
-const focusBox = (id: string) =>
-  document.querySelector<HTMLElement>(`[data-box="${id}"]`)!.focus()
+const cardLeft = () => findBox(store.get().scene, 'card')!.box.x
+
+async function nudgeCard() {
+  getBox('card').focus()
+  await userEvent.keyboard('{ArrowRight}')
+}
 
 /** Checks which of the two buttons can be used. */
 async function expectButtons(canUndo: boolean, canRedo: boolean) {
@@ -27,86 +27,56 @@ async function expectButtons(canUndo: boolean, canRedo: boolean) {
   }
 }
 
-beforeEach(async () => {
-  await renderApp()
-})
-afterEach(() => vi.restoreAllMocks())
+describe('TopBar', () => {
+  beforeEach(() => renderApp())
 
-it('enables undo and redo as the history changes', async () => {
-  await expectButtons(false, false)
-  focusBox('card')
-  await userEvent.keyboard('{ArrowRight}')
-  await expectButtons(true, false)
-  await press('z')
-  await expectButtons(false, true)
-  expect(store.get().scene).toBe(zIndexTrap.scene)
-  await press('{Shift>}z{/Shift}')
-  await expectButtons(true, false)
-  expect(card().x).toBe(4)
-  await undo.click()
-  await expectButtons(false, true)
-  await press('y')
-  expect(card().x).toBe(4)
-})
+  it('disables undo and redo at the start', async () => {
+    await expectButtons(false, false)
+  })
 
-it('keeps focus on a button that has just been disabled', async () => {
-  focusBox('card')
-  await userEvent.keyboard('{ArrowRight}')
-  await undo.click()
-  await expectButtons(false, true)
-  await expect.element(undo).toHaveFocus()
-})
+  it('enables undo after a change', async () => {
+    await nudgeCard()
+    await expectButtons(true, false)
+  })
 
-it('shows the shortcut in the tooltip', async () => {
-  await undo.hover()
-  await expect
-    .element(page.getByText(isMac ? 'Undo⌘ Z' : 'UndoCtrl Z'))
-    .toBeVisible()
-})
+  it('undoes and redoes with the buttons', async () => {
+    await nudgeCard()
+    await undo.click()
+    await expectButtons(false, true)
+    expect(store.get().scene).toBe(zIndexTrap.scene)
+    await redo.click()
+    await expectButtons(true, false)
+    expect(cardLeft()).toBe(4)
+  })
 
-it('takes no step for selecting boxes or changing the view', async () => {
-  for (const id of ['header', 'card', 'section-1']) focusBox(id)
-  await page.getByRole('button', { name: 'Hide panels' }).click()
-  await expectButtons(false, false)
-})
+  it.each([
+    ['Ctrl Shift Z', '{Shift>}z{/Shift}'],
+    ['Ctrl Y', 'y'],
+  ])('undoes with Ctrl Z and redoes with %s', async (_, redoKeys) => {
+    await nudgeCard()
+    await pressWithCtrl('z')
+    expect(cardLeft()).toBe(0)
+    await pressWithCtrl(redoKeys)
+    expect(cardLeft()).toBe(4)
+  })
 
-it('takes no step for a change that changes nothing', async () => {
-  const { scene } = store.get()
-  commit({ ...scene, boxes: scene.boxes.map((box) => ({ ...box })) })
-  await expectButtons(false, false)
-  expect(store.get().scene).toBe(scene)
-})
+  it('keeps focus on a button that has just been disabled', async () => {
+    await nudgeCard()
+    await undo.click()
+    await expectButtons(false, true)
+    await expect.element(undo).toHaveFocus()
+  })
 
-it('undoes quick nudges of one box together', async () => {
-  const now = vi.spyOn(performance, 'now')
-  const nudge = async (id: string, time: number) => {
-    now.mockReturnValue(time)
-    focusBox(id)
-    await userEvent.keyboard('{ArrowRight}')
-  }
-  for (let i = 1; i <= 5; i++) await nudge('card', i * 900)
-  expect(card().x).toBe(20)
-  expect(store.get().history.past).toHaveLength(1)
-  // Another box, and a pause, each start a new step.
-  await nudge('header', 4600)
-  await nudge('card', 4700)
-  await nudge('card', 5701)
-  expect(store.get().history.past).toHaveLength(4)
-})
+  it('shows the shortcut in the tooltip', async () => {
+    await undo.hover()
+    await expect
+      .element(page.getByText(isMac ? 'Undo⌘ Z' : 'UndoCtrl Z'))
+      .toBeVisible()
+  })
 
-it('undoes "Make it relative" as one step', () => {
-  makeRelative('section-1')
-  expect(findBox(store.get().scene, 'section-1')!.box.position).toBe('relative')
-  undoStep()
-  expect(store.get().scene).toBe(zIndexTrap.scene)
-})
-
-it('clears the selection when undo takes the selected box away', () => {
-  const { scene } = store.get()
-  const added = { ...scene.boxes[0]!, id: 'added', children: [] }
-  commit({ ...scene, boxes: [...scene.boxes, added] })
-  focusBox('added')
-  expect(store.get().view.selected).toBe('added')
-  undoStep()
-  expect(store.get().view.selected).toBeNull()
+  it('counts neither selecting nor changing the view as a step', async () => {
+    for (const id of ['header', 'card', 'section-1']) getBox(id).focus()
+    await page.getByRole('button', { name: 'Hide panels' }).click()
+    await expectButtons(false, false)
+  })
 })

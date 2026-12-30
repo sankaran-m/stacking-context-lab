@@ -22,7 +22,9 @@ describe('findBox', () => {
   })
 })
 
-it('createId gives a new id every time', () => {
-  const ids = Array.from({ length: 1000 }, createId)
-  expect(new Set(ids).size).toBe(1000)
+describe('createId', () => {
+  it('gives a new id every time', () => {
+    const ids = Array.from({ length: 1000 }, createId)
+    expect(new Set(ids).size).toBe(1000)
+  })
 })

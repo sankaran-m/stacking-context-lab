@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { TabList, TabPanel, Tabs } from './Tabs.tsx'
@@ -23,15 +23,29 @@ function Example() {
   )
 }
 
-it('moves focus with arrow keys, opens with Enter and keeps hidden panels', async () => {
-  await render(<Example />)
-  const tabs = page.getByRole('tablist', { name: 'Panels' })
-  await userEvent.tab()
-  await expect.element(tabs.getByRole('tab', { name: 'One' })).toHaveFocus()
-  await userEvent.keyboard('{ArrowRight}')
-  await expect.element(tabs.getByRole('tab', { name: 'Two' })).toHaveFocus()
-  await userEvent.keyboard('{Enter}')
-  await expect.element(page.getByText('Second panel')).toBeVisible()
-  await expect.element(page.getByText('First panel')).toBeInTheDocument()
-  await expect.element(page.getByText('First panel')).not.toBeVisible()
+const tab = (name: string) => page.getByRole('tab', { name })
+
+describe('Tabs', () => {
+  it('moves focus with the arrow keys, without opening a panel', async () => {
+    await render(<Example />)
+    await userEvent.tab()
+    await expect.element(tab('One')).toHaveFocus()
+    await userEvent.keyboard('{ArrowRight}')
+    await expect.element(tab('Two')).toHaveFocus()
+    await expect.element(page.getByText('First panel')).toBeVisible()
+  })
+
+  it('opens the focused tab with Enter', async () => {
+    await render(<Example />)
+    await userEvent.tab()
+    await userEvent.keyboard('{ArrowRight}{Enter}')
+    await expect.element(page.getByText('Second panel')).toBeVisible()
+  })
+
+  it('keeps a panel in the page after another one opens', async () => {
+    await render(<Example />)
+    await tab('Two').click()
+    await expect.element(page.getByText('First panel')).toBeInTheDocument()
+    await expect.element(page.getByText('First panel')).not.toBeVisible()
+  })
 })

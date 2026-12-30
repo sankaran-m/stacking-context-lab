@@ -34,13 +34,19 @@ function pull(
 }
 
 describe('resizeBox', () => {
-  it('snaps an edge to 10px, or to the length of the other side', () => {
+  it('snaps an edge to 10px', () => {
     expect(pull([350, 290], 'e', [47, 0])).toEqual([0, 0, 400, 290])
+  })
+
+  it('snaps an edge to the length of the other side', () => {
     expect(pull([400, 290], 'e', [-103, 0])).toEqual([0, 0, 290, 290])
   })
 
-  it('keeps the proportions at a corner, unless Shift is held', () => {
+  it('keeps the proportions at a corner', () => {
     expect(pull([290, 290], 'se', [44, 10])).toEqual([0, 0, 330, 330])
+  })
+
+  it('sizes both sides freely at a corner while Shift is held', () => {
     expect(pull([330, 330], 'se', [44, 10], { shift: true })).toEqual([
       0, 0, 370, 340,
     ])
@@ -51,14 +57,17 @@ describe('resizeBox', () => {
     expect(pull([300, 200], 'w', [51, 0])).toEqual([50, 0, 250, 200])
   })
 
-  it('stays within the size limits and on the canvas', () => {
+  it('stops at the smallest and largest size', () => {
     expect(pull([200, 200], 'e', [-999, 0])).toEqual([0, 0, 120, 200])
     expect(pull([200, 200], 's', [0, -999])).toEqual([0, 0, 200, 80])
     expect(pull([200, 200], 'e', [9999, 0])).toEqual([0, 0, 1200, 200])
+  })
+
+  it('stops at the edge of the canvas', () => {
     expect(pull([200, 200], 'w', [-999, 0])).toEqual([-40, 0, 240, 200])
   })
 
-  it('does not shrink a parent below what its children need', () => {
+  it('keeps a parent as large as its children need', () => {
     const children = [child('C')]
     expect(pull([200, 200], 'e', [-999, 0], { children })).toEqual([
       0, 0, 144, 200,
@@ -79,19 +88,22 @@ describe('findHandles', () => {
   const large = edges([0, 0, 200, 200])
 
   it.each(['relative', 'absolute', 'fixed'] as const)(
-    'gives a %s box all eight',
+    'gives a %s box all eight handles',
     (position) => {
       expect(findHandles(child('C', { position }), large)).toEqual(handles)
     },
   )
 
-  it.each(['static', 'sticky'] as const)('gives a %s box three', (position) => {
-    expect(findHandles(child('C', { position }), large)).toEqual([
-      'e',
-      'se',
-      's',
-    ])
-  })
+  it.each(['static', 'sticky'] as const)(
+    'gives a %s box three handles',
+    (position) => {
+      expect(findHandles(child('C', { position }), large)).toEqual([
+        'e',
+        'se',
+        's',
+      ])
+    },
+  )
 
   it('leaves out the middle of an edge shorter than 64px', () => {
     const box = child('C')

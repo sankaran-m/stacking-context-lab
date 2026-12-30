@@ -12,7 +12,7 @@
     "preview": "vite preview",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "lint": "eslint . && stylelint \"src/**/*.scss\"",
+    "lint": "eslint . --max-warnings 0 && stylelint \"src/**/*.scss\"",
     "typecheck": "tsc -p tsconfig.app.json --noEmit --incremental false && tsc -p tsconfig.node.json --noEmit --incremental false && tsc -p tsconfig.test.json --noEmit --incremental false",
     "test": "vitest run --project=!property",
     "test:watch": "vitest --project=!property",

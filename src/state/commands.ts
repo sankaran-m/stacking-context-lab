@@ -78,7 +78,8 @@ export function endGesture(scene: Scene) {
   commit(scene)
 }
 
-function cancelGesture() {
+/** Ends a drag or resize without keeping its result. */
+export function cancelGesture() {
   if (store.get().session.gesture === null) return
   stopGesture()
   changeSession({ gesture: null })

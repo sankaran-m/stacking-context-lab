@@ -32,69 +32,78 @@ function stack(input: Scene) {
 
 const plain = { zIndex: null, position: 'relative' } as const
 
-describe('where z-index applies', () => {
-  const section = parent('Section 1', { position: 'static', zIndex: 5 })
+describe('stackBoxes', () => {
+  describe('Effect of z-index', () => {
+    const section = parent('Section 1', { position: 'static', zIndex: 5 })
 
-  it('is kept but has no effect on a static box in a block container', () => {
-    const box = stack(scene([section])).get('Section 1')
-    expect(box.zIndexApplies).toBe(false)
-    expect(box.createsContext).toBe(false)
-    expect(box.level).toBe(normalFlow)
-    expect(box.box.zIndex).toBe(5)
-  })
-
-  it('applies to a static flex item', () => {
-    const box = stack(scene([section], 'flex')).get('Section 1')
-    expect(box.level).toBe(5)
-    expect(box.reasons).toEqual(['z-index: 5'])
-  })
-
-  it("follows a child's own container, not the Stage", () => {
-    const inner = child('C', { position: 'static', zIndex: 5 })
-    const inBlock = scene([parent('A', { children: [inner] })], 'flex')
-    const inFlex = scene([parent('A', { display: 'flex', children: [inner] })])
-    expect(stack(inBlock).get('C').zIndexApplies).toBe(false)
-    expect(stack(inFlex).get('C').zIndexApplies).toBe(true)
-  })
-})
-
-describe('what creates a stacking context', () => {
-  it.each(['fixed', 'sticky'] as const)('%s, even with auto', (position) => {
-    const box = stack(scene([parent('A', { position, zIndex: null })])).get('A')
-    expect(box.level).toBe(0)
-    expect(box.reasons).toEqual([`position: ${position}`])
-  })
-
-  it('gives only the position for a fixed box with a z-index', () => {
-    const header = stack(startingScene()).get('Header')
-    expect(header.level).toBe(10)
-    expect(header.reasons).toEqual(['position: fixed'])
-  })
-
-  it('is not created by relative with auto', () => {
-    const box = stack(scene([parent('A', plain)])).get('A')
-    expect(box.createsContext).toBe(false)
-    expect(box.level).toBe(0)
-  })
-
-  it('is created by z-index: 0', () => {
-    const box = stack(scene([parent('A', { zIndex: 0 })])).get('A')
-    expect(box.reasons).toEqual(['z-index: 0'])
-  })
-
-  it('gives every reason', () => {
-    const card = parent('Card', {
-      position: 'relative',
-      options: ['transform'],
+    it('ignores the z-index of a static box in a block container, but keeps it', () => {
+      const box = stack(scene([section])).get('Section 1')
+      expect(box.zIndexApplies).toBe(false)
+      expect(box.createsContext).toBe(false)
+      expect(box.level).toBe(normalFlow)
+      expect(box.box.zIndex).toBe(5)
     })
-    expect(stack(scene([card])).get('Card').reasons).toEqual([
-      'z-index: 1',
-      'transform: translateZ(0)',
-    ])
+
+    it('applies to a static flex item', () => {
+      const box = stack(scene([section], 'flex')).get('Section 1')
+      expect(box.level).toBe(5)
+      expect(box.reasons).toEqual(['z-index: 5'])
+    })
+
+    it("follows a child's own container, not the Stage", () => {
+      const inner = child('C', { position: 'static', zIndex: 5 })
+      const inBlock = scene([parent('A', { children: [inner] })], 'flex')
+      const inFlex = scene([
+        parent('A', { display: 'flex', children: [inner] }),
+      ])
+      expect(stack(inBlock).get('C').zIndexApplies).toBe(false)
+      expect(stack(inFlex).get('C').zIndexApplies).toBe(true)
+    })
+  })
+
+  describe('Stacking contexts', () => {
+    it.each(['fixed', 'sticky'] as const)(
+      'starts at a %s box, even with auto',
+      (position) => {
+        const box = stack(scene([parent('A', { position, zIndex: null })])).get(
+          'A',
+        )
+        expect(box.level).toBe(0)
+        expect(box.reasons).toEqual([`position: ${position}`])
+      },
+    )
+
+    it('gives only the position as the reason for a fixed box with a z-index', () => {
+      const header = stack(startingScene()).get('Header')
+      expect(header.level).toBe(10)
+      expect(header.reasons).toEqual(['position: fixed'])
+    })
+
+    it('needs more than a relative position with auto', () => {
+      const box = stack(scene([parent('A', plain)])).get('A')
+      expect(box.createsContext).toBe(false)
+      expect(box.level).toBe(0)
+    })
+
+    it('starts at a box with z-index: 0', () => {
+      const box = stack(scene([parent('A', { zIndex: 0 })])).get('A')
+      expect(box.reasons).toEqual(['z-index: 0'])
+    })
+
+    it('gives every reason', () => {
+      const card = parent('Card', {
+        position: 'relative',
+        options: ['transform'],
+      })
+      expect(stack(scene([card])).get('Card').reasons).toEqual([
+        'z-index: 1',
+        'transform: translateZ(0)',
+      ])
+    })
   })
 })
 
-describe('paint levels', () => {
+describe('paintOrder', () => {
   it('puts the later box in front on the same level', () => {
     expect(stack(scene([parent('A'), parent('B')])).order).toEqual(['A', 'B'])
   })
@@ -118,9 +127,27 @@ describe('paint levels', () => {
       'positive',
     ])
   })
+
+  describe('Parent and child order', () => {
+    const behind = child('C', { zIndex: -1 })
+
+    it('paints a negative child behind a parent that is not a stacking context', () => {
+      const boxes = [parent('A', { ...plain, children: [behind] })]
+      expect(stack(scene(boxes)).order).toEqual(['C', 'A'])
+    })
+
+    it('paints a negative child in front of a parent with isolation', () => {
+      const isolated = parent('A', {
+        ...plain,
+        options: ['isolation'],
+        children: [behind],
+      })
+      expect(stack(scene([isolated])).order).toEqual(['A', 'C'])
+    })
+  })
 })
 
-describe('children of a stacking context', () => {
+describe('findComparison', () => {
   it('traps Modal behind Header', () => {
     const { get, order, isInFront } = stack(startingScene())
     expect(isInFront('Header', 'Modal')).toBe(true)
@@ -154,26 +181,8 @@ describe('children of a stacking context', () => {
   })
 })
 
-describe('parent and child order', () => {
-  const behind = child('C', { zIndex: -1 })
-
-  it('lets a negative child go behind a parent that is not a stacking context', () => {
-    const boxes = [parent('A', { ...plain, children: [behind] })]
-    expect(stack(scene(boxes)).order).toEqual(['C', 'A'])
-  })
-
-  it('keeps a negative child in front of a parent with isolation', () => {
-    const isolated = parent('A', {
-      ...plain,
-      options: ['isolation'],
-      children: [behind],
-    })
-    expect(stack(scene([isolated])).order).toEqual(['A', 'C'])
-  })
-})
-
-describe('the 61 expected scenes', () => {
-  it('have the expected paint order', () => {
+describe('Recorded scenes', () => {
+  it('matches the recorded paint order', () => {
     const found = runCases(
       sceneCases,
       (c) => c.paintOrder,
@@ -183,7 +192,7 @@ describe('the 61 expected scenes', () => {
     expect(found).toEqual([])
   })
 
-  it('have the expected stacking contexts, reasons and levels', () => {
+  it('matches the recorded stacking contexts, reasons and levels', () => {
     const found = runCases(
       sceneCases,
       (c) =>

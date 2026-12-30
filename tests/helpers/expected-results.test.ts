@@ -6,12 +6,16 @@ import {
   sceneCases,
 } from './expected-results.ts'
 
-describe('expected results', () => {
-  it('has 61 scenes and 363 actions, each with its own name', () => {
+const allCases = [...sceneCases, ...actionCases]
+
+describe('Recorded cases', () => {
+  it('includes 61 scenes and 363 actions', () => {
     expect(sceneCases).toHaveLength(61)
     expect(actionCases).toHaveLength(363)
-    const names = [...sceneCases, ...actionCases].map((c) => c.case)
-    expect(new Set(names).size).toBe(424)
+  })
+
+  it('gives each case its own name', () => {
+    expect(new Set(allCases.map((c) => c.case)).size).toBe(424)
   })
 
   it('gives a position for every box', () => {
@@ -27,19 +31,19 @@ describe('expected results', () => {
     })
     expect(missing).toEqual([])
   })
+})
 
-  it('passes when every result matches', () => {
-    const all = [...sceneCases, ...actionCases]
-    expect(
-      runCases(
-        all,
-        (c) => c,
-        (c) => structuredClone(c),
-      ),
-    ).toEqual([])
+describe('runCases', () => {
+  it('returns nothing when every result matches', () => {
+    const found = runCases(
+      allCases,
+      (c) => c,
+      (c) => structuredClone(c),
+    )
+    expect(found).toEqual([])
   })
 
-  it('fails and names the case when one value differs', () => {
+  it('names the case and the value that differs', () => {
     const found = runCases(
       sceneCases,
       (c) => c.positions,
@@ -54,15 +58,20 @@ describe('expected results', () => {
 })
 
 describe('differences', () => {
-  it('allows numbers to differ by the tolerance only', () => {
+  it('allows numbers to differ by the tolerance', () => {
     expect(differences([10, 20], [10.9, 20], 1)).toEqual([])
+  })
+
+  it('reports numbers that differ by more than the tolerance', () => {
     expect(differences([10, 20], [11.1, 20], 1)).toHaveLength(1)
   })
 
-  it('reports missing, extra and reordered values', () => {
-    expect(differences({ a: 1 }, { b: 1 })).toHaveLength(2)
-    expect(differences(['x', 'y'], ['y', 'x'])).toHaveLength(2)
-    expect(differences(null, 0)).toHaveLength(1)
-    expect(differences([], {})).toHaveLength(1)
+  it.each([
+    ['missing and extra values', { a: 1 }, { b: 1 }, 2],
+    ['reordered values', ['x', 'y'], ['y', 'x'], 2],
+    ['a value in place of null', null, 0, 1],
+    ['an object in place of a list', [], {}, 1],
+  ])('reports %s', (_, expected, actual, count) => {
+    expect(differences(expected, actual)).toHaveLength(count)
   })
 })

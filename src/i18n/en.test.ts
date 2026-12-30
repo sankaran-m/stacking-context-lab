@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { findUnusedTexts } from '../../tests/helpers/find-unused-texts.ts'
 import en from './en.json'
 
 /**
@@ -36,16 +37,6 @@ function flatten(texts: Texts, prefix = ''): [key: string, text: string][] {
   )
 }
 
-/** A key counts as used when code contains it, or builds it, as in `color.${name}`. */
-function findUnused(keys: string[], code: string) {
-  return keys
-    .map((key) => key.replace(/_(one|other)$/, ''))
-    .filter((key) => {
-      const group = key.slice(0, key.lastIndexOf('.') + 1)
-      return !code.includes(`'${key}'`) && !code.includes('`' + group + '${')
-    })
-}
-
 const groupOf = (key: string) => key.slice(0, key.indexOf('.'))
 
 /** Splits a text into sentences without tags or the names of placeholders. */
@@ -80,9 +71,19 @@ function approvedTexts(markdown: string) {
     .filter((text) => text && !/^\{\w+\}$/.test(text))
 }
 
-describe('the English catalogue', () => {
+/** The code of the app, without tests and their helpers. */
+function readSources() {
+  return readdirSync('src', { recursive: true, encoding: 'utf8' })
+    .filter((file) => /\.tsx?$/.test(file) && !/\.test\.|^test\//.test(file))
+    .map((file) => readFileSync(`src/${file}`, 'utf8'))
+}
+
+describe('English catalogue', () => {
   const entries = flatten(en)
-  const keys = entries.map(([key]) => key)
+  const unused = findUnusedTexts(
+    entries.map(([key]) => key),
+    readSources(),
+  )
 
   it('has every approved text', () => {
     const page = readFileSync('index.html', 'utf8').replace(/\s+/g, ' ')
@@ -100,24 +101,14 @@ describe('the English catalogue', () => {
     ).toEqual([])
   })
 
-  it('has no unused texts', () => {
-    const code = readdirSync('src', { recursive: true, encoding: 'utf8' })
-      .filter((file) => /\.tsx?$/.test(file) && !/\.test\.|^test\//.test(file))
-      .map((file) => readFileSync(`src/${file}`, 'utf8'))
-      .join('\n')
-    const unused = findUnused(keys, code)
+  it('has no unused texts in the groups that are finished', () => {
     expect(unused.filter((key) => !notBuiltYet.includes(groupOf(key)))).toEqual(
       [],
     )
-    // Finished groups must leave the list, so they stay checked.
-    const unfinished = new Set(unused.map(groupOf))
-    expect(notBuiltYet.filter((group) => !unfinished.has(group))).toEqual([])
   })
 
-  it('recognizes how code uses a text', () => {
-    const code = "text('a.used'); text(`color.${name}`); text('a.plural')"
-    expect(
-      findUnused(['a.used', 'a.unused', 'color.blue', 'a.plural_one'], code),
-    ).toEqual(['a.unused'])
+  it('lists no finished group as unfinished', () => {
+    const unfinished = new Set(unused.map(groupOf))
+    expect(notBuiltYet.filter((group) => !unfinished.has(group))).toEqual([])
   })
 })

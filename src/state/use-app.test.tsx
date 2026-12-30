@@ -1,26 +1,30 @@
 import { act } from 'react'
-import { afterEach, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
-import { zIndexTrap } from '../scenes/z-index-trap.ts'
-import { changeSession, changeView, createState, store } from './store.ts'
+import { changeSession, changeView, store } from './store.ts'
 import { useApp } from './use-app.ts'
 
-afterEach(() => store.set(createState(zIndexTrap)))
+const rendered = vi.fn()
 
-it('renders again only when the selected value changes', async () => {
-  const rendered = vi.fn()
-  function Example() {
-    rendered(useApp((state) => state.view.selected))
-    return null
-  }
-  await render(<Example />)
-  expect(rendered).toHaveBeenLastCalledWith('modal')
-  rendered.mockClear()
+function Example() {
+  rendered(useApp((state) => state.view.selected))
+  return null
+}
 
-  act(() => store.set({ scene: { ...store.get().scene } }))
-  act(() => changeSession({ geometry: null }))
-  expect(rendered).not.toHaveBeenCalled()
+describe('useApp', () => {
+  beforeEach(async () => {
+    await render(<Example />)
+    rendered.mockClear()
+  })
 
-  act(() => changeView({ selected: 'card' }))
-  expect(rendered).toHaveBeenLastCalledWith('card')
+  it('renders again when the selected value changes', () => {
+    act(() => changeView({ selected: 'card' }))
+    expect(rendered).toHaveBeenLastCalledWith('card')
+  })
+
+  it('leaves the component alone when anything else changes', () => {
+    act(() => store.set({ scene: { ...store.get().scene } }))
+    act(() => changeSession({ geometry: null }))
+    expect(rendered).not.toHaveBeenCalled()
+  })
 })
