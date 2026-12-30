@@ -31,11 +31,15 @@ function CurrentMessage() {
   const { toasts } = Toast.useToastManager<ShownMessage>()
   return toasts.map((toast) => {
     if (!toast.data) return null
-    const { message, action } = toast.data
+    const { messages, action } = toast.data
     return (
       <Toast.Root key={toast.id} toast={toast} className={styles.message}>
-        <Toast.Title render={<p />} className={styles.text}>
-          <RichText message={message} />
+        <Toast.Title render={<div />} className={styles.text}>
+          {messages.map((message, index) => (
+            <p key={index}>
+              <RichText message={message} />
+            </p>
+          ))}
         </Toast.Title>
         {action && (
           <Toast.Action

@@ -1,10 +1,10 @@
-# Spec Delta
+# properties-panel Specification
 
 ## Purpose
 
 Defines the Properties panel, where users edit every CSS value of the selected box or the Stage and see at once whether a value has any effect.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Stage properties
 
@@ -41,7 +41,7 @@ For a selected box, the panel SHALL offer its name, parent, seven colours, dupli
 
 ### Requirement: Stacking fields
 
-The panel SHALL offer all five positions, a `z-index` field and an `auto` switch. Turning `auto` off SHALL restore the last number used, or 1. Isolation, opacity, transform and filter switches SHALL be offered for top-level boxes only.
+The panel SHALL offer all five positions, a `z-index` field and an `auto` switch. Turning `auto` off SHALL restore the last number used, or 1. Isolation, opacity, transform and filter switches SHALL be offered for top-level boxes only, in a section that is closed at first unless one of them is on.
 
 #### Scenario: Auto on and off
 
@@ -71,7 +71,7 @@ Below the field, a note SHALL say what the current `z-index` does: that it has n
 - **AND** with `auto` and `static` it reads "z-index has no effect on a static box, unless its container uses flex or grid."
 - **AND** with `auto` and `static` on a flex Stage it reads "This flex item is stacked in the usual order. Enter a number to change that."
 - **AND** with `z-index: 5` and `static` on a flex Stage it reads "Level 5 on the Stage. z-index works here because this is a flex item."
-- **AND** for a child of a stacking context P, "on the Stage" becomes "inside P"
+- **AND** for a child of a stacking context P with `auto`, "on the Stage" becomes "inside P"
 
 ### Requirement: Layout fields
 
@@ -90,7 +90,7 @@ The panel SHALL offer left, top, width and height. For `sticky` boxes the offset
 
 ### Requirement: Live and committed fields
 
-Name and `z-index` SHALL apply on each key press. Other fields SHALL apply when the user commits them with Enter, Tab or a step control. A half-typed value SHALL NOT be overwritten or change the scene. On commit the field SHALL show the value actually applied.
+Name and `z-index` SHALL apply on each key press. Other fields SHALL apply when the user commits them with Enter, Tab, a step control or a press elsewhere, which SHALL apply them to the box they were typed for. A half-typed value SHALL NOT be overwritten or change the scene. On commit the field SHALL show the value actually applied.
 
 #### Scenario: Typing a negative number
 
@@ -135,8 +135,8 @@ While a text or number field is active, shortcuts with Ctrl or Cmd SHALL act on 
 
 #### Scenario: Undo while typing
 
-- **WHEN** the user is typing in the name field and presses Ctrl+Z
-- **THEN** the lab's last change is undone
+- **WHEN** the user is typing in the name or `z-index` field and presses Ctrl+Z
+- **THEN** the lab's last change is undone, and the field shows the value from before
 
 #### Scenario: Bracket in a name
 
@@ -145,7 +145,7 @@ While a text or number field is active, shortcuts with Ctrl or Cmd SHALL act on 
 
 ### Requirement: Changing position keeps the box in place
 
-Changing `position` SHALL adjust the offsets so the box stays where it was on screen, except when it becomes `static`. Changing back from `static` SHALL restore the earlier offsets if the box returns to the same kind of position, where `relative` and `sticky` count as one kind. "Make it relative" in a message SHALL NOT restore them. A box that becomes `fixed` to the frame SHALL land inside the visible frame.
+Changing `position` SHALL adjust the offsets so the box stays where it was on screen, except when it becomes `static`. Changing back from `static` SHALL restore the earlier offsets if the box returns to the same kind of position, where `relative` and `sticky` count as one kind. The offsets SHALL be forgotten when a static box gets another parent. "Make it relative" in a message SHALL NOT restore them. A box that becomes `fixed` to the frame SHALL land inside the visible frame.
 
 #### Scenario: Round trip
 
@@ -154,7 +154,7 @@ Changing `position` SHALL adjust the offsets so the box stays where it was on sc
 
 ### Requirement: Changing a parent keeps its children in place
 
-When a change to a parent starts or stops it anchoring an `absolute` or `fixed` child, the child's offsets SHALL be adjusted so it does not move on screen, and a message SHALL name the new anchor.
+When a change to a parent starts or stops it anchoring an `absolute` or `fixed` child, the child's offsets SHALL be adjusted so it does not move on screen, and a message SHALL name the new anchor. If children get different anchors, the message SHALL have one line for each.
 
 #### Scenario: Transform on Card
 
@@ -173,7 +173,7 @@ When a change to a parent starts or stops it anchoring an `absolute` or `fixed` 
 
 ### Requirement: Keep the grown size
 
-When a parent has grown, the properties panel SHALL state the drawn size and offer a "Keep this size" button that makes it the stored size without moving anything on screen.
+When a parent has grown, the properties panel SHALL state the drawn size and offer a "Keep this size" button that makes it the stored size without moving the box or any child that has offsets.
 
 #### Scenario: Keep
 

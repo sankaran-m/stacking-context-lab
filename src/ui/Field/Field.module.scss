@@ -30,6 +30,12 @@
 .label {
   flex: none;
   color: var(--muted-foreground);
+
+  &[data-draggable] {
+    cursor: ew-resize;
+    touch-action: pan-y;
+    user-select: none;
+  }
 }
 
 .control {

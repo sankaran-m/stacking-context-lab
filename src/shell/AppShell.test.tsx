@@ -60,7 +60,7 @@ describe('AppShell', () => {
       await expect.element(region('Properties')).toBeVisible()
       await page.viewport(960, 900)
       await expect.element(tab('Properties')).toBeVisible()
-      await expect.element(heading('Properties')).not.toBeInTheDocument()
+      await expect.element(heading('Stacking')).not.toBeInTheDocument()
     })
 
     it('hides both panels with the button', async () => {
@@ -96,10 +96,9 @@ describe('AppShell', () => {
         await renderApp({ width, height: 900 })
         await expect.element(heading('Explanation')).toBeVisible()
         await tab('Properties').click()
-        await expect.element(heading('Properties')).toBeVisible()
-        expect(page.getByRole('heading', { level: 2 }).elements()).toHaveLength(
-          1,
-        )
+        await expect.element(heading('Stacking')).toBeVisible()
+        await expect.element(heading('Explanation')).not.toBeInTheDocument()
+        expect(page.getByRole('tabpanel').elements()).toHaveLength(1)
         const panel = rect(page.getByRole('tabpanel').element())
         expect([panel.width, panel.height]).toEqual([width, 324])
         expect(panel.bottom).toBe(900)
@@ -111,7 +110,7 @@ describe('AppShell', () => {
 
     it.each([
       ['Layers', 'Layers'],
-      ['Properties', 'Properties'],
+      ['Properties', 'Stacking'],
       ['Explain', 'Explanation'],
     ])(
       'shows the panel of the %s tab, even while panels are hidden',

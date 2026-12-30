@@ -119,9 +119,7 @@
   },
   "note": {
     "level": "Level {{level}} on the Stage.",
-    "levelInside": "Level {{level}} inside <b>{{parent}}</b>.",
     "flexItem": "Level {{level}} on the Stage. <css>z-index</css> works here because this is a flex item.",
-    "flexItemInside": "Level {{level}} inside <b>{{parent}}</b>. <css>z-index</css> works here because this is a flex item.",
     "heldByParent": "<b>{{parent}}</b> is a stacking context, so {{value}} only counts inside it.",
     "auto": "Level 0 on the Stage. On its own, <css>auto</css> doesn’t create a stacking context.",
     "autoInside": "Level 0 inside <b>{{parent}}</b>. On its own, <css>auto</css> doesn’t create a stacking context.",

@@ -95,6 +95,8 @@ function asParent(box: ChildBox | ParentBox): ParentBox {
     width: keepWithin(box.width, width),
     height: keepWithin(box.height, height),
     solid: true,
+    // It counted from the old parent.
+    positionBefore: undefined,
   }
 }
 

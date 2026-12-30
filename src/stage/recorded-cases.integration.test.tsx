@@ -23,6 +23,7 @@ import {
   moveLayer,
 } from '../state/box-commands.ts'
 import { commit, select } from '../state/commands.ts'
+import { keepSize, setOption, setPosition } from '../state/property-commands.ts'
 import { store } from '../state/store.ts'
 
 /** The window size that leaves 880 × 792px for the Stage, as in the recorded cases. */
@@ -52,8 +53,8 @@ function act(scene: Scene, { action }: ActionCase) {
   throw new Error(`${action.type} is not a move or a resize`)
 }
 
-/** Runs a recorded action that adds, removes or moves layers, the way the interface does. */
-function manage({ action }: ActionCase) {
+/** Runs a recorded action through its command, the way the interface does. */
+function run({ action }: ActionCase) {
   if (action.type === 'duplicate') duplicateBox(action.box)
   else if (action.type === 'delete') deleteBox(action.box)
   else if (action.type === 'addBox') repeat(action.times, addBox)
@@ -62,7 +63,12 @@ function manage({ action }: ActionCase) {
     repeat(action.times, () => addChild(store.get().view.selected!))
   } else if (action.type === 'reparent') {
     moveLayer(action.box, { side: 'inside', target: action.to })
-  } else throw new Error(`${action.type} is not built yet`)
+  } else if (action.type === 'setPosition') {
+    setPosition(action.box, action.value)
+  } else if (action.type === 'setOption') {
+    setOption(action.box, action.option, action.value)
+  } else if (action.type === 'keepSize') keepSize(action.box)
+  else throw new Error(`${action.type} has no command`)
 }
 
 function repeat(times: number, act: () => void) {
@@ -79,9 +85,14 @@ function sceneByName(): Scene {
     boxes: scene.boxes.map((box) => ({
       ...box,
       id: box.name,
-      children: box.children.map((child) => ({ ...child, id: child.name })),
-      // The recorded scenes do not say which boxes have the fill of a child.
+      children: box.children.map((child) => ({
+        ...child,
+        id: child.name,
+        positionBefore: undefined,
+      })),
+      // The recorded scenes do not have these fields.
       solid: undefined,
+      positionBefore: undefined,
     })),
   }
 }
@@ -133,6 +144,9 @@ describe('Recorded cases', () => {
     ['addBox', 1],
     ['addChild', 2],
     ['reparent', 31],
+    ['setPosition', 40],
+    ['setOption', 64],
+    ['keepSize', 1],
   ] as const)(
     'matches every recorded %s, all %s of them',
     async (type, count) => {
@@ -142,7 +156,7 @@ describe('Recorded cases', () => {
       for (const expected of cases) {
         changeScene(toScene(expected.scene))
         select(null)
-        manage(expected)
+        run(expected)
         expect(sceneByName(), expected.case).toEqual(toScene(expected.result))
         expect(
           differences(expected.positions, positionsByName(), 1),

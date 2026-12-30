@@ -12,7 +12,7 @@ interface RenameFieldProps {
 /** Takes the place of the name in a row. The name changes with every key, so closing keeps it. */
 export function RenameField({ id, name, onClose }: RenameFieldProps) {
   const text = useText()
-  const field = useNameField(id, name)
+  const { field } = useNameField(id, name)
   const input = useRef<HTMLInputElement>(null)
 
   useEffect(() => input.current?.select(), [])

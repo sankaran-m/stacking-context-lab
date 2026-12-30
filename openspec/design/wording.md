@@ -71,7 +71,7 @@ A tooltip adds its shortcut after the name, as in "Undo Ctrl Z".
 
 | When                            | Text                                                                                                                                                                                           |
 | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| It counts                       | Level {level} on the Stage. · Level {level} inside {parent}.                                                                                                                                   |
+| It counts                       | Level {level} on the Stage.                                                                                                                                                                    |
 | It counts because of flex       | Level {level} on the Stage. z-index works here because this is a flex item.                                                                                                                    |
 | The parent holds it             | {parent} is a stacking context, so {value} only counts inside it.                                                                                                                              |
 | `auto`                          | Level 0 on the Stage. On its own, auto doesn’t create a stacking context.                                                                                                                      |

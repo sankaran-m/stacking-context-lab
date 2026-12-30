@@ -1,18 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
 import { changeBox, findBox } from '../engine/scene.ts'
-import { zIndexTrap } from '../scenes/z-index-trap.ts'
 import { getBox } from '../test/interact.ts'
 import { renderApp } from '../test/render-app.tsx'
-import {
-  bringBack,
-  commit,
-  fold,
-  makeRelative,
-  nudge,
-  select,
-  undo,
-} from './commands.ts'
+import { bringBack, commit, fold, nudge, select, undo } from './commands.ts'
 import { store } from './store.ts'
 
 const readBox = (id: string) => findBox(store.get().scene, id)!.box
@@ -54,15 +45,6 @@ describe('Commands', () => {
       nudgeAt('card', 900)
       nudgeAt('card', 1901)
       expect(countSteps()).toBe(2)
-    })
-  })
-
-  describe('makeRelative', () => {
-    it('makes a box relative in one step', () => {
-      makeRelative('section-1')
-      expect(readBox('section-1').position).toBe('relative')
-      undo()
-      expect(store.get().scene).toBe(zIndexTrap.scene)
     })
   })
 

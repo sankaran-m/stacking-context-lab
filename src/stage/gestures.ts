@@ -3,12 +3,8 @@ import type { Vector } from '../engine/geometry.ts'
 import { moveBox } from '../engine/move.ts'
 import { resizeBox, type Handle } from '../engine/resize.ts'
 import { findBox, type Scene } from '../engine/scene.ts'
-import {
-  beginGesture,
-  endGesture,
-  makeRelative,
-  probe,
-} from '../state/commands.ts'
+import { beginGesture, endGesture, probe } from '../state/commands.ts'
+import { makeRelative } from '../state/property-commands.ts'
 import { store } from '../state/store.ts'
 import { showMessage } from '../ui/Messages/message-manager.ts'
 import { trackPointer, type PointerMove } from './track-pointer.ts'

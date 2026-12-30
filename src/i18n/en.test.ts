@@ -20,8 +20,6 @@ const notBuiltYet = [
   'stage',
   'hint',
   'view3d',
-  'properties',
-  'note',
   'explain',
   'positioned',
   'check',

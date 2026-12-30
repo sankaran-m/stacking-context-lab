@@ -58,8 +58,13 @@ export function AllControls() {
               options={[{ value: 'stage', label: text('stage.name') }]}
               onChange={doNothing}
             />
-            <NumberField property="z-index" value={9999} />
-            <NumberField property="left" value={40} disabled />
+            <NumberField property="z-index" value={9999} onChange={doNothing} />
+            <NumberField
+              property="left"
+              value={40}
+              disabled
+              onChange={doNothing}
+            />
             <Checkbox property="isolation" checked onChange={doNothing} />
             <Checkbox property="opacity" checked={false} onChange={doNothing} />
             <ColorChoice value="purple" onChange={doNothing} />

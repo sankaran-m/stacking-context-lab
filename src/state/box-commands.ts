@@ -5,7 +5,7 @@ import {
   removeBox,
   reorderBox as reorder,
 } from '../engine/arrange.ts'
-import { edgesOf, type Edges, type Vector } from '../engine/geometry.ts'
+import { edgesOf, type Vector } from '../engine/geometry.ts'
 import { moveBox } from '../engine/move.ts'
 import { firstFreeName, newBox, newChild } from '../engine/new-boxes.ts'
 import { hasChildren, relocate, type Place } from '../engine/relocate.ts'
@@ -21,6 +21,7 @@ import { i18n } from '../i18n/i18n.ts'
 import type { Message } from '../i18n/message.ts'
 import { showMessage } from '../ui/Messages/message-manager.ts'
 import { commit, probe, readGeometry, select, undo } from './commands.ts'
+import { holdInPlace } from './hold-in-place.ts'
 import { store } from './store.ts'
 
 const text = (message: Message) => toPlainText(i18n, message)
@@ -81,8 +82,9 @@ export function deleteBox(id: string) {
   const found = findBox(scene, id)
   if (!found) return
   const { name } = found.box
-  commit(removeBox(scene, id))
+  // In this order there is always a selected box, so the panels keep keyboard focus.
   select(neighborOf(scene, id))
+  commit(removeBox(scene, id))
   offerUndo({ key: 'message.deleted', values: { name } })
 }
 
@@ -120,17 +122,6 @@ export function moveLayer(id: string, place: Place) {
       ? { key: 'message.movedInto', values: { name, parent: newParent.name } }
       : { key: 'message.movedToStage', values: { name } },
   )
-}
-
-/** Changes the offsets of a box so that it is drawn where it was before. */
-function holdInPlace(scene: Scene, id: string, before: Edges): Scene {
-  const { left, top } = edgesOf(probe(scene).boxes, id)
-  const box = findBox(scene, id)?.box
-  if (!box) return scene
-  return changeBox(scene, id, {
-    x: Math.round(box.x + before.left - left),
-    y: Math.round(box.y + before.top - top),
-  })
 }
 
 export function rename(id: string, typed: string) {

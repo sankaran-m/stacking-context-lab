@@ -14,7 +14,11 @@ const view: View = {
 const saved = {
   scene: scene(
     [
-      parent('A', { zIndex: null, extraLeft: 12.5, children: [child('C')] }),
+      parent('A', {
+        zIndex: null,
+        extraLeft: 12.5,
+        children: [child('C', { positionBefore: 'fixed' })],
+      }),
       parent('B', {
         x: -40,
         zIndex: -2147483647,
@@ -97,7 +101,9 @@ describe('readSaved', () => {
 
   it('ignores a scene with a missing value', () => {
     const inScene = paths.filter(
-      ([group, ...rest]) => group === 'scene' && rest.at(-1) !== 'solid',
+      ([group, ...rest]) =>
+        group === 'scene' &&
+        !['solid', 'positionBefore'].includes(rest.at(-1)!),
     )
     const accepted = inScene
       // Removing an item from a list leaves a gap, which JSON writes as null.

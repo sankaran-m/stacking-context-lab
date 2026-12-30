@@ -44,6 +44,8 @@ export interface ChildBox {
   height: number
   /** The `top` value where a sticky box sticks. */
   stickyTop: number
+  /** What a static box was before, so it can go back to the same place. */
+  positionBefore?: Position
 }
 
 export interface ParentBox extends ChildBox {
@@ -103,7 +105,7 @@ export function findBox(scene: Scene, id: string): FoundBox | undefined {
 export function changeBox(
   scene: Scene,
   id: string,
-  change: Partial<ChildBox>,
+  change: Partial<ParentBox>,
 ): Scene {
   const update = <Box extends ChildBox>(box: Box): Box =>
     box.id === id ? { ...box, ...change } : box

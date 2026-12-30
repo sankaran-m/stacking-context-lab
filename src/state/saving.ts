@@ -124,11 +124,12 @@ const isOffset = isBetween(-10_000, 10_000)
 const isRoom = isBetween(0, 10_000)
 const isSize = isBetween(1, 10_000)
 
+const isPosition = isOneOf(positions)
 const childChecks: Checks<ChildBox> = {
   id: isText,
   name: isText,
   color: isOneOf(boxColors),
-  position: isOneOf(positions),
+  position: isPosition,
   zIndex: (value) =>
     value === null ||
     (Number.isInteger(value) && isBetween(-maxZIndex, maxZIndex)(value)),
@@ -137,6 +138,7 @@ const childChecks: Checks<ChildBox> = {
   width: isSize,
   height: isSize,
   stickyTop: isBetween(0, maxStickyTop),
+  positionBefore: (value) => value === undefined || isPosition(value),
 }
 
 const isDisplay = isOneOf(['block', 'flex'])

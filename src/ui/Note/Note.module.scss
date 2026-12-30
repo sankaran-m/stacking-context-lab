@@ -1,0 +1,19 @@
+.note {
+  color: var(--muted-foreground);
+
+  &[data-kind='ignored'],
+  &[data-kind='context'] {
+    padding: 6px 8px;
+    border-radius: var(--radius-control);
+  }
+
+  &[data-kind='ignored'] {
+    background: var(--ignored-soft);
+    color: var(--ignored);
+  }
+
+  &[data-kind='context'] {
+    background: var(--context-soft);
+    color: var(--context);
+  }
+}

@@ -28,6 +28,17 @@ export function moveBox(
   )
 }
 
+/** Moves a box that holds still fully into the visible part of the Stage, or as far as it fits. */
+export function moveIntoFrame(scene: Scene, id: string, geometry: Geometry) {
+  const { left, top, right, bottom } = edgesOf(geometry.boxes, id)
+  const { frame } = geometry
+  const by = {
+    x: Math.max(frame.left - left, Math.min(0, frame.right - right)),
+    y: Math.max(frame.top - top, Math.min(0, frame.bottom - bottom)),
+  }
+  return moveBox(scene, id, by, geometry)
+}
+
 /** A box that is already past a limit may stay there, but not go further. */
 function keepWithin(distance: number, low: number, high: number) {
   return Math.round(

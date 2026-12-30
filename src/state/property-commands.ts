@@ -1,0 +1,154 @@
+import { findAnchor } from '../engine/containing-block.ts'
+import { edgesOf } from '../engine/geometry.ts'
+import { moveBox, moveIntoFrame } from '../engine/move.ts'
+import { sizeOf } from '../engine/resize.ts'
+import {
+  changeBox,
+  findBox,
+  maxStickyTop,
+  maxZIndex,
+  sizeLimits,
+  type BoxColor,
+  type Display,
+  type Option,
+  type ParentBox,
+  type Position,
+  type Scene,
+} from '../engine/scene.ts'
+import { showMessage } from '../ui/Messages/message-manager.ts'
+import { commit, probe, readGeometry } from './commands.ts'
+import { holdChildrenInPlace, holdInPlace } from './hold-in-place.ts'
+import { store } from './store.ts'
+
+const readBox = (id: string) => findBox(store.get().scene, id)?.box
+
+/** Changes a box. If its children then count from something else, they stay in place on screen. */
+export function changeProperties(id: string, change: Partial<ParentBox>) {
+  if (readBox(id)) finish(id, changeBox(store.get().scene, id, change))
+}
+
+function finish(id: string, changed: Scene) {
+  const { scene } = store.get()
+  const { held, messages } = holdChildrenInPlace(
+    scene,
+    changed,
+    id,
+    readGeometry(),
+  )
+  commit(held)
+  if (messages.length > 0) showMessage(messages)
+}
+
+/**
+ * Keeps the box in place on screen, unless it becomes static. A static box remembers its
+ * offsets, so that going back to the position it had puts it in the same place.
+ */
+export function setPosition(id: string, position: Position) {
+  const { scene } = store.get()
+  const found = findBox(scene, id)
+  if (!found || found.box.position === position) return
+  const { box, parent } = found
+  if (position === 'static') {
+    return changeProperties(id, { position, positionBefore: box.position })
+  }
+  const change = { position, positionBefore: undefined }
+  const changed = changeBox(scene, id, change)
+  const before = box.positionBefore ?? box.position
+  const keepsOffsets =
+    before === position || (startsFromFlow(before) && startsFromFlow(position))
+  if (keepsOffsets) return finish(id, changed)
+
+  const { boxes } = readGeometry()
+  const held = holdInPlace(changed, id, edgesOf(boxes, id))
+  const isOnFrame = findAnchor({ ...box, position }, parent) === 'frame'
+  finish(id, isOnFrame ? moveIntoFrame(held, id, probe(held)) : held)
+}
+
+/** The offsets of relative and sticky boxes both start from their place in normal flow. */
+const startsFromFlow = (position: Position) =>
+  position === 'relative' || position === 'sticky'
+
+/** A static box stays where it is, but `left` and `top` can move it from then on. */
+export function makeRelative(id: string) {
+  const change = { position: 'relative', x: 0, y: 0 } as const
+  changeProperties(id, { ...change, positionBefore: undefined })
+}
+
+export function setZIndex(id: string, value: number | null) {
+  const zIndex = value === null ? null : limit(value, -maxZIndex, maxZIndex)
+  commit(changeBox(store.get().scene, id, { zIndex }), `z-index ${id}`)
+}
+
+/** Turning `auto` off brings back the last number that undo still knows, or 1. */
+export function setAuto(id: string, isAuto: boolean) {
+  const { scene, history } = store.get()
+  const last = history.past
+    .map((past) => findBox(past, id)?.box.zIndex)
+    .findLast((zIndex) => typeof zIndex === 'number')
+  commit(changeBox(scene, id, { zIndex: isAuto ? null : (last ?? 1) }))
+}
+
+export function setOption(id: string, option: Option, isOn: boolean) {
+  const box = readBox(id)
+  if (!box || !('options' in box)) return
+  changeProperties(id, { options: { ...box.options, [option]: isOn } })
+}
+
+export function setOffset(id: string, side: 'x' | 'y', value: number) {
+  const box = readBox(id)
+  if (!box) return
+  const by = { x: 0, y: 0, [side]: value - box[side] }
+  const { scene } = store.get()
+  commit(moveBox(scene, id, by, readGeometry()), `${side} ${id}`)
+}
+
+export function setSize(id: string, side: 'width' | 'height', value: number) {
+  const box = readBox(id)
+  if (!box) return
+  const limits = 'children' in box ? sizeLimits.parent : sizeLimits.child
+  const [least, most] = limits[side]
+  const change = { [side]: limit(value, least, most) }
+  commit(changeBox(store.get().scene, id, change), `${side} ${id}`)
+}
+
+export function setStickyTop(id: string, value: number) {
+  const change = { stickyTop: limit(value, 0, maxStickyTop) }
+  commit(changeBox(store.get().scene, id, change), `top ${id}`)
+}
+
+export function setColor(id: string, color: BoxColor) {
+  commit(changeBox(store.get().scene, id, { color }))
+}
+
+/** Changes how a box lays out its children, or the Stage with null. */
+export function setDisplay(id: string | null, display: Display) {
+  const { scene } = store.get()
+  commit(
+    id === null ? { ...scene, display } : changeBox(scene, id, { display }),
+  )
+}
+
+/** Stores the size that a parent has grown to, so it stays when its children move away. */
+export function keepSize(id: string) {
+  const box = readBox(id)
+  if (!box || !('children' in box)) return
+  const { width, height } = sizeOf(edgesOf(readGeometry().boxes, id))
+  const { extraLeft, extraTop } = box
+  const change: Partial<ParentBox> = {
+    width: limit(width, ...sizeLimits.parent.width),
+    height: limit(height, ...sizeLimits.parent.height),
+    extraLeft: 0,
+    extraTop: 0,
+    // The added room was padding, which moved the children in normal flow.
+    children: box.children.map((child) =>
+      startsFromFlow(child.position)
+        ? { ...child, x: child.x + extraLeft, y: child.y + extraTop }
+        : child,
+    ),
+  }
+  commit(changeBox(store.get().scene, id, change))
+}
+
+function limit(value: number, least: number, most: number) {
+  return Math.max(least, Math.min(most, Math.round(value)))
+}

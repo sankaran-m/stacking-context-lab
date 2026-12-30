@@ -9,11 +9,15 @@ import { rename, toName } from '../state/box-commands.ts'
 export function useNameField(id: string, name: string) {
   const [typed, setTyped] = useState(name)
   return {
-    value: toName(typed) === name ? typed : name,
-    maxLength: maxNameLength,
-    onChange: (event: React.ChangeEvent<HTMLInputElement>) => {
-      setTyped(event.target.value)
-      rename(id, event.target.value)
+    field: {
+      value: toName(typed) === name ? typed : name,
+      maxLength: maxNameLength,
+      onChange: (event: React.ChangeEvent<HTMLInputElement>) => {
+        setTyped(event.target.value)
+        rename(id, event.target.value)
+      },
     },
+    /** Shows the name the box really has, when typing is over. */
+    showName: () => setTyped(name),
   }
 }
