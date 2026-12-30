@@ -1,4 +1,4 @@
-import type { ChildBox, ParentBox } from './scene.ts'
+import { isPortaled, type ChildBox, type ParentBox } from './scene.ts'
 
 /**
  * What a box's offsets are measured from: its place in normal flow, its parent, the Stage
@@ -13,12 +13,14 @@ export function anchorsFixedChildren({ options }: ParentBox) {
 
 export function findAnchor(box: ChildBox, parent: ParentBox | null): Anchor {
   if (box.topLayer) return 'frame'
+  const container = isPortaled(box) ? null : parent
   if (box.position === 'fixed') {
-    return parent && anchorsFixedChildren(parent) ? 'parent' : 'frame'
+    return container && anchorsFixedChildren(container) ? 'parent' : 'frame'
   }
   if (box.position === 'absolute') {
     const isAnchor =
-      parent && (parent.position !== 'static' || anchorsFixedChildren(parent))
+      container &&
+      (container.position !== 'static' || anchorsFixedChildren(container))
     return isAnchor ? 'parent' : 'canvas'
   }
   return 'flow'
@@ -26,6 +28,7 @@ export function findAnchor(box: ChildBox, parent: ParentBox | null): Anchor {
 
 /** Whether a child stays with its parent, so the parent has to be large enough for it. */
 export function isContained(child: ChildBox, parent: ParentBox) {
+  if (isPortaled(child)) return false
   const anchor = findAnchor(child, parent)
   return anchor === 'parent' || anchor === 'flow'
 }
@@ -35,5 +38,5 @@ export function isPinned(box: ChildBox, parent: ParentBox | null): boolean {
   const anchor = findAnchor(box, parent)
   if (anchor === 'frame') return true
   if (anchor === 'canvas') return false
-  return parent !== null && isPinned(parent, null)
+  return !isPortaled(box) && parent !== null && isPinned(parent, null)
 }

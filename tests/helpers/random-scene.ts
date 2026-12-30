@@ -46,15 +46,17 @@ export function randomScene(random: () => number): Scene {
       display: display(),
       clip: random() < 0.2,
       options: options.filter(() => random() < 0.12),
-      children: Array.from({ length: between(0, 2) }, (_, nested) =>
-        child(`${name}${nested + 1}`, {
-          ...shared(),
+      children: Array.from({ length: between(0, 2) }, (_, nested) => {
+        const values = shared()
+        return child(`${name}${nested + 1}`, {
+          ...values,
+          portal: !values.topLayer && random() < 0.15,
           x: between(-40, 120),
           y: between(-40, 120),
           width: between(48, 180),
           height: between(40, 160),
-        }),
-      ),
+        })
+      }),
     })
   })
   return scene(boxes, display())

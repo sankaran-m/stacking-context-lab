@@ -9,6 +9,7 @@ import { galleryArrow } from './gallery-arrow.ts'
 import { hiddenRibbon } from './hidden-ribbon.ts'
 import { modalAndMenu } from './modal-and-menu.ts'
 import { photoAndCaption } from './photo-and-caption.ts'
+import { portaledTooltip } from './portaled-tooltip.ts'
 import { stickyToolbar } from './sticky-toolbar.ts'
 import type { SceneFile } from './scene-file.ts'
 import { zIndexTrap } from './z-index-trap.ts'
@@ -26,6 +27,7 @@ export const sceneFiles: SceneFile[] = [
   drawerAndAlert,
   cutOffMenu,
   modalAndMenu,
+  portaledTooltip,
 ]
 
 /** The file that a scene was opened from. */

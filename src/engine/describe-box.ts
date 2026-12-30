@@ -1,11 +1,13 @@
 import type { Message } from '../i18n/message.ts'
 import type { StackedBox } from './paint-order.ts'
+import { isPortaled } from './scene.ts'
 
 /** A fixed child whose parent is a stacking context, so its z-index only counts in there. */
 export function isTrapped({ box, parent }: StackedBox) {
   return (
     box.position === 'fixed' &&
     !box.topLayer &&
+    !isPortaled(box) &&
     parent !== null &&
     parent.createsContext
   )
@@ -20,6 +22,12 @@ export function spokenName(stacked: StackedBox): Message {
     value: box.zIndex ?? 'auto',
   }
   if (box.topLayer) return { key: 'topLayer.spoken', values }
+  if (isPortaled(box)) {
+    return {
+      key: createsContext ? 'portal.spokenContext' : 'portal.spoken',
+      values: { ...values, parent: parent?.box.name ?? '' },
+    }
+  }
   if (parent && isTrapped(stacked)) {
     return {
       key: 'box.spokenTrapped',

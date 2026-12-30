@@ -1,7 +1,7 @@
 import type { Message, MessageKey } from '../i18n/message.ts'
 import { messageInContext } from './message-in-context.ts'
 import { normalFlow, topLevel, type StackedBox } from './paint-order.ts'
-import type { ChildBox } from './scene.ts'
+import { isPortaled, type ChildBox } from './scene.ts'
 
 /** The two boxes that are really compared, and the stacking context they are compared in. */
 export interface Compared {
@@ -17,7 +17,9 @@ export function explainOrder(
   covered: StackedBox,
 ): Message[] {
   const { front, back } = compared
-  if (front === back.parent) return [explainBehindParent(front, back)]
+  if (front === back.parent && !isPortaled(back.box)) {
+    return [explainBehindParent(front, back)]
+  }
   return [
     ...(back === covered ? [] : [explainCoveredChild(covered, back)]),
     ...(front === covering ? [] : [explainCoveringChild(covering, front)]),

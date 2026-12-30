@@ -138,6 +138,7 @@ describe('readSaved', () => {
     ['a zoom above 200%', ['view', 'zoom'], 201],
     ['a tilt below 0', ['view', 'angle', 'tilt'], -1],
     ['a tilt above 85', ['view', 'angle', 'tilt'], 86],
+    ['a portaled top-level box', ['scene', 'boxes', '0', 'portal'], true],
   ])('ignores data with %s', (_, path, value) => {
     expect(read(replace(path, value))).toBeNull()
   })

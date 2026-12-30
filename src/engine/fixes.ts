@@ -8,6 +8,7 @@ import type { Compared } from './reasons.ts'
 import {
   changeBox,
   findBox,
+  isPortaled,
   maxZIndex,
   options,
   plainParent,
@@ -58,7 +59,9 @@ export function findFixes(
 ): Fix[] {
   const releasing = back === selected ? [] : release(selected, back)
   const candidates = [
-    ...(front === selected.parent ? [isolate(front)] : []),
+    ...(front === selected.parent && !isPortaled(selected.box)
+      ? [isolate(front)]
+      : []),
     // Fixes that free a trapped box are already offered with its checks.
     ...releasing.filter((fix) => !isFreed(scene, selected, fix)),
     ...raise(back, front.level),
@@ -71,7 +74,7 @@ export function findFixes(
 
 /** Finds changes that let the z-index of a trapped box count on the whole Stage. */
 export function findTrappedFixes(scene: Scene, trapped: StackedBox): Fix[] {
-  if (!trapped.parent) return []
+  if (!trapped.parent || isPortaled(trapped.box)) return []
   return release(trapped, trapped.parent).filter((fix) =>
     isFreed(scene, trapped, fix),
   )

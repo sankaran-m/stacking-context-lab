@@ -1,4 +1,5 @@
 import {
+  isPortaled,
   optionCss,
   options,
   type ChildBox,
@@ -28,13 +29,17 @@ export interface StackedBox {
   path: StackedBox[]
 }
 
-/** Works out how every box takes part in stacking, in DOM order. */
+/** Works out how every box takes part in stacking, in rendered DOM order. */
 export function stackBoxes(scene: Scene): StackedBox[] {
   const stacked: StackedBox[] = []
+  const portaled: { box: ChildBox; parent: StackedBox }[] = []
 
   function add(box: ChildBox | ParentBox, parent: StackedBox | null) {
+    const escaped = isPortaled(box)
     const container =
-      parent && 'display' in parent.box ? parent.box.display : scene.display
+      !escaped && parent && 'display' in parent.box
+        ? parent.box.display
+        : scene.display
     const zIndexApplies =
       !box.topLayer && (box.position !== 'static' || container === 'flex')
     const zIndex = zIndexApplies ? box.zIndex : null
@@ -66,10 +71,11 @@ export function stackBoxes(scene: Scene): StackedBox[] {
 
     // The parent stands in for a child when it is a stacking context, or when it is
     // positioned and the child is plain content that paints as part of it. A child in the top
-    // layer has left its parent.
+    // layer or rendered via a portal has left its parent.
     const parentStandsIn =
       parent &&
       !box.topLayer &&
+      !escaped &&
       (parent.createsContext || (inFlow && parent.level !== normalFlow))
     result.path = parentStandsIn ? [...parent.path, result] : [result]
 
@@ -79,8 +85,13 @@ export function stackBoxes(scene: Scene): StackedBox[] {
 
   for (const box of scene.boxes) {
     const parent = add(box, null)
-    for (const child of box.children) add(child, parent)
+    for (const child of box.children) {
+      if (isPortaled(child)) portaled.push({ box: child, parent })
+      else add(child, parent)
+    }
   }
+  // Portaled children render at the end of the Stage canvas, after all top-level boxes.
+  for (const entry of portaled) add(entry.box, entry.parent)
   return stacked
 }
 

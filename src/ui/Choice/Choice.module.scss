@@ -4,6 +4,10 @@
   padding: 2px;
   border-radius: var(--radius-control);
   background: var(--accent);
+
+  &[data-disabled] {
+    opacity: 0.5;
+  }
 }
 
 .option {

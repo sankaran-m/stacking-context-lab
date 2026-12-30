@@ -1,7 +1,7 @@
 import { boxStyle, type BoxStyle } from './box-style.ts'
 import { edgesOf, type Geometry } from './geometry.ts'
 import { stackBoxes, type StackedBox } from './paint-order.ts'
-import type { BoxColor, Scene } from './scene.ts'
+import { isPortaled, type BoxColor, type Scene } from './scene.ts'
 
 /** Same OKLCH box colors as `src/styles/_tokens.scss`, so the exported page matches the Stage. */
 const palette: Record<
@@ -115,6 +115,7 @@ export function exportHtml(
           : ''
     const inner = isParent
       ? `<div class="slot" data-display="${box.display}" style="min-height: calc(100% - 30px);">${box.children
+          .filter((child) => !isPortaled(child))
           .map((child) => byId.get(child.id))
           .filter((item): item is StackedBox => item !== undefined)
           .map(renderBox)
@@ -123,15 +124,19 @@ export function exportHtml(
     const element = `<${tag} class="${classes}"${openAttrs} style="${escapeHtml(css)}">${tagline}${inner}</${tag}>`
     const isInFlow =
       box.position !== 'absolute' && box.position !== 'fixed' && !box.topLayer
-    const gapHeight = isInFlow ? (parent ? 10 : 24) : 0
+    const gapHeight = isInFlow ? (parent && !isPortaled(box) ? 10 : 24) : 0
     return `${element}\n<div class="gap" style="height: ${gapHeight}px;"></div>`
   }
 
-  const body = scene.boxes
+  const topLevel = scene.boxes
     .map((box) => byId.get(box.id))
     .filter((item): item is StackedBox => item !== undefined)
-    .map(renderBox)
-    .join('\n')
+  const portaled = scene.boxes
+    .flatMap((box) => box.children)
+    .filter((child) => isPortaled(child))
+    .map((child) => byId.get(child.id))
+    .filter((item): item is StackedBox => item !== undefined)
+  const body = [...topLevel, ...portaled].map(renderBox).join('\n')
 
   return [
     '<!DOCTYPE html>',

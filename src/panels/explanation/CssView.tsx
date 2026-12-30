@@ -1,5 +1,5 @@
 import { cssLines, cssText, ignoredNote } from '../../engine/css-lines.ts'
-import { findBox } from '../../engine/scene.ts'
+import { findBox, isPortaled } from '../../engine/scene.ts'
 import { useText } from '../../i18n/use-text.ts'
 import { copyText } from '../../state/copy.ts'
 import { useApp } from '../../state/use-app.ts'
@@ -50,6 +50,14 @@ export function CssView() {
         {text('explain.copyCss')}
       </Button>
       {topLayer && <Note message={{ key: topLayerNotes[topLayer] }} />}
+      {found.parent && isPortaled(found.box) && (
+        <Note
+          message={{
+            key: 'portal.cssNote',
+            values: { parent: found.parent.name },
+          }}
+        />
+      )}
     </>
   )
 }

@@ -1,5 +1,6 @@
 import type { Edges } from '../../engine/geometry.ts'
 import { normalFlow, type StackedBox } from '../../engine/paint-order.ts'
+import { isPortaled } from '../../engine/scene.ts'
 import type { Message } from '../../i18n/message.ts'
 import { defaultAngle, type ViewAngle } from '../../state/store.ts'
 
@@ -57,7 +58,7 @@ export function sceneScale(
 export function sheetLevel(stacked: StackedBox): Message {
   const { box, parent, level } = stacked
   if (box.topLayer) return { key: 'topLayer.name' }
-  if (box.position === 'fixed' && parent?.createsContext) {
+  if (box.position === 'fixed' && parent?.createsContext && !isPortaled(box)) {
     return {
       key: 'view3d.trapped',
       values: { value: box.zIndex ?? 'auto', parent: parent.box.name },

@@ -9,6 +9,7 @@ import {
   setClip,
   setDisplay,
   setOption,
+  setPortal,
   setPosition,
   setTopLayer,
   setZIndex,
@@ -26,6 +27,7 @@ import { galleryArrow } from './gallery-arrow.ts'
 import { hiddenRibbon } from './hidden-ribbon.ts'
 import { modalAndMenu } from './modal-and-menu.ts'
 import { photoAndCaption } from './photo-and-caption.ts'
+import { portaledTooltip } from './portaled-tooltip.ts'
 import type { SceneFile } from './scene-file.ts'
 import { fileOf, sceneFiles } from './scene-files.ts'
 import { stickyToolbar } from './sticky-toolbar.ts'
@@ -304,6 +306,21 @@ const scenes: [SceneFile, unsolved: Change[], solved: Change[]][] = [
           setClip(id(modalAndMenu, 'card'), false)
         },
       ],
+    ],
+  ],
+  [
+    portaledTooltip,
+    [
+      ['Tooltip to 9999', () => setZIndex(id(portaledTooltip, 'tooltip'), 9999)],
+      ['Card to 100', () => setZIndex(id(portaledTooltip, 'card'), 100)],
+      [
+        'Tooltip as a popover',
+        inTopLayer(id(portaledTooltip, 'tooltip'), 'popover'),
+      ],
+    ],
+    [
+      ['Tooltip portaled', () => setPortal(id(portaledTooltip, 'tooltip'), true)],
+      ['Tooltip to the Stage', toStage(id(portaledTooltip, 'tooltip'))],
     ],
   ],
 ]

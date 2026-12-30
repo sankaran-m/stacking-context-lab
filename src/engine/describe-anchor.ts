@@ -1,7 +1,12 @@
 import type { Message } from '../i18n/message.ts'
 import { findAnchor } from './containing-block.ts'
 import { topLevel, type StackedBox } from './paint-order.ts'
-import type { ChildBox, FoundBox, ParentBox } from './scene.ts'
+import {
+  isPortaled,
+  type ChildBox,
+  type FoundBox,
+  type ParentBox,
+} from './scene.ts'
 
 /** What the offsets of a box are measured from, with a message for each sentence. */
 export function describeAnchor({ box, parent }: FoundBox): Message[] {
@@ -9,6 +14,15 @@ export function describeAnchor({ box, parent }: FoundBox): Message[] {
   if (topLayer) {
     const key = parent ? 'topLayer.childAnchor' : 'topLayer.boxAnchor'
     return [{ key, values: { name } }, { key: 'positioned.fixed' }]
+  }
+  if (isPortaled(box) && parent) {
+    return [
+      { key: 'portal.anchor', values: { name, parent: parent.name } },
+      ...describeAnchor({
+        box: { ...box, portal: false },
+        parent: null,
+      } as FoundBox),
+    ]
   }
   switch (box.position) {
     case 'static':

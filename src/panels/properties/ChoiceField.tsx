@@ -9,6 +9,7 @@ interface ChoiceFieldProps<T extends string> {
   label: string
   options: ChoiceOption<T>[]
   value: T
+  disabled?: boolean
   onChange: (value: T) => void
 }
 

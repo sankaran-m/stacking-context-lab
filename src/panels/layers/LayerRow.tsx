@@ -32,7 +32,16 @@ export const LayerRow = memo(function LayerRow({
   onRenamed,
 }: LayerRowProps) {
   const text = useText()
-  const { id, name, parent, position, zIndex, isInTopLayer, isFolded } = layer
+  const {
+    id,
+    name,
+    parent,
+    position,
+    zIndex,
+    isInTopLayer,
+    isPortaled,
+    isFolded,
+  } = layer
   const isPlain = position === 'static' && zIndex === null
   const level = zIndex ?? 'auto'
   return (
@@ -83,6 +92,13 @@ export const LayerRow = memo(function LayerRow({
         <Tooltip text={text('layers.keyContext')}>
           <span className={styles.context}>
             <Icon name="layers" />
+          </span>
+        </Tooltip>
+      )}
+      {parent && isPortaled && (
+        <Tooltip text={text('portal.layerHint')}>
+          <span className={styles.portal}>
+            <Icon name="portal" />
           </span>
         </Tooltip>
       )}

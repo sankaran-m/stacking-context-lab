@@ -98,6 +98,7 @@ function asParent(box: ChildBox | ParentBox): ParentBox {
     solid: true,
     // It counted from the old parent.
     positionBefore: undefined,
+    portal: undefined,
   }
 }
 

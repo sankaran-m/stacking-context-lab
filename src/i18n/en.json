@@ -280,6 +280,13 @@
       "detail": "Raising <b>Card</b> would put all of it in front of <b>Header</b>. Under Properties, open <b>Modal</b> and <b>Menu</b> in the top layer instead.",
       "solvedLead": "Use <css>dialog</css> for something people have to answer first, and <css>popover</css> for menus and hints.",
       "solvedDetail": "Keep <css>z-index</css> for everything else, because nothing on the page can go in front of the top layer."
+    },
+    "portaledTooltip": {
+      "title": "Tooltip and header",
+      "lead": "<b>Card</b> cuts off <b>Tooltip</b> and holds it at level 1, while <b>Header</b> should stay in front of it.",
+      "detail": "Opening <b>Tooltip</b> in the top layer would put it in front of <b>Header</b> too. Under Properties, turn on Portal instead.",
+      "solvedLead": "A portal escapes the parent’s stacking context and clipping, while still respecting the page’s <css>z-index</css>.",
+      "solvedDetail": "Use a portal when a box should stay behind higher page layers, and the top layer when it should stay in front of everything."
     }
   },
   "message": {
@@ -361,5 +368,18 @@
     "overPage": "<b>{{front}}</b> is in the top layer, which is in front of everything on the page.",
     "both": "<b>{{front}}</b> and <b>{{back}}</b> are both in the top layer. The box that opened last is in front. The lab opens them in DOM order, so here that’s <b>{{front}}</b>.",
     "spoken": "<b>{{name}}</b>, <css>{{position}}</css>, top layer, stacking context"
+  },
+  "portal": {
+    "field": "Portal",
+    "off": "Off",
+    "on": "On",
+    "note": "Rendered at the end of the Stage, not inside <b>{{parent}}</b>. Its <css>z-index</css> still competes with the rest of the page.",
+    "topLayerNote": "A box in the top layer already leaves its parent.",
+    "staticNote": "A <css>static</css> box follows the normal flow of the Stage.",
+    "layerHint": "Rendered on the Stage via a portal",
+    "anchor": "<b>{{name}}</b> is rendered on the Stage via a portal, not inside <b>{{parent}}</b>.",
+    "cssNote": "Rendered at the end of the page container via a portal, not inside <b>{{parent}}</b>. Its CSS still competes with the rest of the page.",
+    "spoken": "<b>{{name}}</b>, <css>{{position}}</css>, <css>z-index {{value}}</css>, portaled from <b>{{parent}}</b>",
+    "spokenContext": "<b>{{name}}</b>, <css>{{position}}</css>, <css>z-index {{value}}</css>, stacking context, portaled from <b>{{parent}}</b>"
   }
 }

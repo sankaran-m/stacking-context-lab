@@ -33,6 +33,7 @@ import {
 import { explainLevels, explainOrder } from './reasons.ts'
 import {
   findBox,
+  isPortaled,
   type ChildBox,
   type FoundBox,
   type ParentBox,
@@ -165,7 +166,8 @@ function summarize(
   const { name } = box
   const announcement = summarizeCover(name, parent, covering, cutOff)
 
-  const hasChecks = box.position === 'fixed' && !box.topLayer
+  const hasChecks =
+    box.position === 'fixed' && !box.topLayer && !isPortaled(box)
   if (!hasChecks || !parent || !selected.parent) {
     const anchor = describeAnchor(found)
     return { title: announcement, announcement, anchor, checks: [] }

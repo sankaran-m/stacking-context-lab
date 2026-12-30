@@ -1,7 +1,20 @@
+import type { i18n as I18n, TFunction } from 'i18next'
 import { Trans, useTranslation } from 'react-i18next'
 import { countOf, listParts } from '../../i18n/format.ts'
 import type { Message } from '../../i18n/message.ts'
 import styles from './RichText.module.scss'
+
+interface TransProps {
+  t: TFunction
+  i18n: I18n
+  i18nKey: string
+  values?: Record<string, string | number>
+  count?: number
+  components: Record<string, React.ReactElement>
+}
+
+// `message.key` is already checked as `MessageKey`; widening avoids TS2590 on `Trans`.
+const RichTrans = Trans as unknown as React.ComponentType<TransProps>
 
 /** Shows a message with names in bold and CSS as code. */
 export function RichText({ message }: { message: Message }) {
@@ -9,7 +22,7 @@ export function RichText({ message }: { message: Message }) {
   const { key, values, list = [] } = message
   const parts = listParts(i18n.language, list)
   return (
-    <Trans
+    <RichTrans
       t={t}
       i18n={i18n}
       i18nKey={key}

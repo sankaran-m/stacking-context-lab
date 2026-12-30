@@ -10,7 +10,12 @@ import { isPinned } from '../engine/containing-block.ts'
 import type { Vector } from '../engine/geometry.ts'
 import { stackBoxes } from '../engine/paint-order.ts'
 import type { Handle } from '../engine/resize.ts'
-import { findBox, type ChildBox, type ParentBox } from '../engine/scene.ts'
+import {
+  findBox,
+  isPortaled,
+  type ChildBox,
+  type ParentBox,
+} from '../engine/scene.ts'
 import { useText } from '../i18n/use-text.ts'
 import { fileOf } from '../scenes/scene-files.ts'
 import { useShortcuts } from '../shell/use-shortcuts.ts'
@@ -241,6 +246,11 @@ export function Stage() {
           >
             {boxes
               .filter(({ box, parent }) => !parent && !box.topLayer)
+              .map((stacked) => (
+                <DemoBox key={stacked.box.id} stacked={stacked} boxes={boxes} />
+              ))}
+            {boxes
+              .filter(({ box, parent }) => parent && isPortaled(box))
               .map((stacked) => (
                 <DemoBox key={stacked.box.id} stacked={stacked} boxes={boxes} />
               ))}

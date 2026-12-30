@@ -56,7 +56,7 @@ export function openForReal(page: Document, scene: Scene) {
       ${cssText(cssLines(scene, geometry!, box.id))}`
     const next = siblings
       .slice(siblings.indexOf(box) + 1)
-      .find((sibling) => !sibling.topLayer)
+      .find((sibling) => !sibling.topLayer && !sibling.portal)
     container.insertBefore(element, next ? find(next.id) : null)
     opened.push(element)
   }

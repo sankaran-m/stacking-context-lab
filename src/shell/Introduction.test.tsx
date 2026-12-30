@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { sceneFiles } from '../scenes/scene-files.ts'
-import { moveLayer } from '../state/box-commands.ts'
 import { undo } from '../state/commands.ts'
-import { setZIndex } from '../state/property-commands.ts'
+import { setPortal, setZIndex } from '../state/property-commands.ts'
 import { store } from '../state/store.ts'
 import { focus } from '../test/interact.ts'
 import { renderApp } from '../test/render-app.tsx'
@@ -69,6 +68,7 @@ describe('Introduction', () => {
       'Drawer and alert',
       'Cut-off menu',
       'Modal and menu',
+      'Tooltip and header',
     ])
     await page.getByRole('option', { name: 'Hidden ribbon' }).click()
     await expect.element(menu).toHaveTextContent('Hidden ribbon')
@@ -107,10 +107,7 @@ describe('Introduction', () => {
   it('has no next scene after the last one', async () => {
     const last = sceneFiles.at(-1)!
     await renderApp({ scene: last.scene })
-    for (const box of ['modal', 'menu']) {
-      const id = `${last.scene.file}.${box}`
-      moveLayer(id, { side: 'inside', target: null })
-    }
+    setPortal(`${last.scene.file}.tooltip`, true)
     await expect.poll(readText).toMatch(/^Solved/)
     await expect.element(nextScene).not.toBeInTheDocument()
   })

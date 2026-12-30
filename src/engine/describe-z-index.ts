@@ -1,6 +1,7 @@
 import type { Message } from '../i18n/message.ts'
 import { messageInContext } from './message-in-context.ts'
 import type { StackedBox } from './paint-order.ts'
+import { isPortaled } from './scene.ts'
 
 export interface ZIndexNote {
   message: Message
@@ -20,7 +21,11 @@ export function describeZIndex(stacked: StackedBox): ZIndexNote {
   const isIgnored = zIndex !== null && !stacked.zIndexApplies
   return {
     message: isIgnored
-      ? messageInContext(stacked.parent, 'note.noEffect', 'note.noEffectInside')
+      ? messageInContext(
+          isPortaled(stacked.box) ? null : stacked.parent,
+          'note.noEffect',
+          'note.noEffectInside',
+        )
       : describeEffect(stacked),
     isWarning: isIgnored,
   }
@@ -28,7 +33,7 @@ export function describeZIndex(stacked: StackedBox): ZIndexNote {
 
 function describeEffect({ box, parent, zIndexApplies }: StackedBox): Message {
   const { position, zIndex } = box
-  const context = parent?.createsContext ? parent : null
+  const context = !isPortaled(box) && parent?.createsContext ? parent : null
   if (!zIndexApplies) return { key: 'note.noEffectAuto' }
   if (zIndex === null) {
     // Of the static boxes, z-index applies only to flex items.

@@ -125,6 +125,25 @@ export function setTopLayer(id: string, topLayer: TopLayer | null) {
   )
 }
 
+/** Renders a child at the end of the Stage canvas via a portal, or returns it to its parent. */
+export function setPortal(id: string, portal: boolean) {
+  const { scene } = store.get()
+  const found = findBox(scene, id)
+  if (!found?.parent || found.box.topLayer) return
+  const { box, parent } = found
+  if (Boolean(box.portal) === portal) return
+  const change = { portal }
+  const changed = changeBox(scene, id, change)
+  const isSameAnchor =
+    findAnchor(box, parent) === findAnchor({ ...box, ...change }, parent)
+  const before = readState()
+  finish(
+    id,
+    isSameAnchor ? changed : holdFromNewAnchor(changed, id, before.geometry),
+    before,
+  )
+}
+
 /** The offsets of relative and sticky boxes both start from their place in normal flow. */
 const startsFromFlow = (position: Position) =>
   position === 'relative' || position === 'sticky'

@@ -21,6 +21,7 @@ describe('sceneFiles', () => {
       'drawer-and-alert',
       'cut-off-menu',
       'modal-and-menu',
+      'portaled-tooltip',
     ])
   })
 

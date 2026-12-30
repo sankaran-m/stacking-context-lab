@@ -150,6 +150,7 @@ const childChecks: Checks<ChildBox> = {
   stickyTop: isBetween(0, maxStickyTop),
   positionBefore: (value) => value === undefined || isPosition(value),
   topLayer: isOneOf([null, ...topLayers]),
+  portal: (value) => value === undefined || isBoolean(value),
 }
 
 const isDisplay = isOneOf(displays)
@@ -169,7 +170,7 @@ const hasParentShape = hasShape<ParentBox>({
 })
 
 const isParent = (value: unknown): value is ParentBox =>
-  hasParentShape(value) && isFixedInTopLayer(value)
+  hasParentShape(value) && isFixedInTopLayer(value) && !value.portal
 
 function isFixedInTopLayer({ topLayer, position }: ChildBox) {
   return topLayer === null || position === 'fixed'

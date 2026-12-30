@@ -26,6 +26,7 @@ import { NumberField } from '../../ui/NumberField/NumberField.tsx'
 import { Select } from '../../ui/Select/Select.tsx'
 import { Tooltip } from '../../ui/Tooltip/Tooltip.tsx'
 import { cssOptions } from './css-options.ts'
+import { PortalChoice } from './PortalChoice.tsx'
 import { Section } from './Section.tsx'
 import { TopLayerChoice } from './TopLayerChoice.tsx'
 import styles from './Stacking.module.scss'
@@ -79,6 +80,7 @@ export function Stacking({ scene, found }: StackingProps) {
         kind={isWarning ? 'ignored' : isHeld ? 'context' : 'plain'}
       />
       <TopLayerChoice box={box} />
+      {parent && <PortalChoice box={box} parent={parent} />}
       {!parent && <Options key={`options ${id}`} box={box} />}
     </Section>
   )

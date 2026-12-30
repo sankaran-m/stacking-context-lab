@@ -53,6 +53,13 @@ export interface ChildBox {
   positionBefore?: Position
   /** How the box is opened in front of the whole page, or null. It is always `fixed` then. */
   topLayer: TopLayer | null
+  /** Renders a child at the end of the Stage canvas while keeping it under its logical parent. */
+  portal?: boolean
+}
+
+/** True when a child renders into the Stage canvas via a portal (top layer takes precedence). */
+export function isPortaled(box: ChildBox): boolean {
+  return Boolean(box.portal && !box.topLayer)
 }
 
 export interface ParentBox extends ChildBox {

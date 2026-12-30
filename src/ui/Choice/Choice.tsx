@@ -17,6 +17,7 @@ interface ChoiceProps<T extends string> {
   label: string
   options: ChoiceOption<T>[]
   value: T
+  disabled?: boolean
   onChange: (value: T) => void
 }
 
@@ -25,6 +26,7 @@ export function Choice<T extends string>({
   label,
   options,
   value,
+  disabled,
   onChange,
 }: ChoiceProps<T>) {
   const inToolbar = use(ToolbarContext)
@@ -32,6 +34,7 @@ export function Choice<T extends string>({
     <ToggleGroup
       aria-label={label}
       className={styles.choice}
+      disabled={disabled}
       value={[value]}
       // Pressing the chosen option again gives an empty list. One option always stays chosen.
       onValueChange={([next]) => next && onChange(next)}
