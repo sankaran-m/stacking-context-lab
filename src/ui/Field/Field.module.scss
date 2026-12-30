@@ -49,6 +49,10 @@
   font-variant-numeric: tabular-nums;
   text-align: start;
 
+  &:focus-visible {
+    outline: none;
+  }
+
   @include touch {
     // Phones zoom in on fields with smaller text.
     font-size: 16px;

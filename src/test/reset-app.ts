@@ -8,6 +8,7 @@ import { closeMessage } from '../ui/Messages/message-manager.ts'
 export async function resetApp() {
   cancelGesture()
   closeMessage()
+  delete document.documentElement.dataset.theme
   store.set(createState(zIndexTrap))
   await i18n.changeLanguage('en')
 }

@@ -18,6 +18,7 @@ import {
   explanationViews,
   panelTabs,
   store,
+  themes,
   type View,
   type ViewAngle,
 } from './store.ts'
@@ -201,4 +202,5 @@ const viewChecks: Checks<View> = {
     tilt: isBetween(minTilt, maxTilt),
     turn: isOffset,
   }),
+  theme: isOneOf(themes),
 }

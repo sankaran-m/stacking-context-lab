@@ -46,6 +46,34 @@ test.describe('App shell', () => {
       await page.emulateMedia({ colorScheme: 'dark' })
       expect(await background(page, '[data-box="header"]')).toBe(header)
     })
+
+    test('toggles dark theme from the top bar and remembers it', async ({
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme: 'light' })
+      await page.goto('./')
+      await page.getByRole('button', { name: 'Use dark theme' }).click()
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+      expect(await background(page, '[data-part="frame"]')).toBe('oklch(0 0 0)')
+      await page.reload()
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+      await page.getByRole('button', { name: 'Use light theme' }).click()
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+    })
+  })
+
+  test('shows only the field ring when a number input is focused', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('./')
+    const input = page.getByRole('textbox', { name: 'z-index' })
+    await page.getByRole('combobox', { name: 'position' }).focus()
+    await page.keyboard.press('Tab')
+    await expect(input).toBeFocused()
+    expect(
+      await input.evaluate((element) => getComputedStyle(element).outlineStyle),
+    ).toBe('none')
   })
 
   test.describe('Motion', () => {

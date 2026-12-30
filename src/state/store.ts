@@ -42,7 +42,12 @@ export interface View {
   zoom: number | null
   /** Camera angle of the 3D view, in degrees. */
   angle: ViewAngle
+  /** Theme override, or system to follow the browser setting. */
+  theme: Theme
 }
+
+export const themes = ['system', 'light', 'dark'] as const
+export type Theme = (typeof themes)[number]
 
 export const panelTabs = ['layers', 'properties', 'explain'] as const
 export type PanelTab = (typeof panelTabs)[number]
@@ -97,6 +102,7 @@ export function createState({
       showContexts: false,
       zoom: null,
       angle: { ...defaultAngle },
+      theme: 'system',
     },
     session: {
       geometry: null,

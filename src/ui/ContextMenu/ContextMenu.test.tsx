@@ -39,6 +39,14 @@ describe('ContextMenu', () => {
     await expect
       .element(page.getByRole('menuitemcheckbox', { name: 'Portal' }))
       .toHaveAttribute('aria-checked', 'true')
+    const checkbox = page
+      .getByRole('menuitemcheckbox', { name: 'Portal' })
+      .element()
+    const checkRect = checkbox.getBoundingClientRect()
+    const labelRect = checkbox
+      .querySelector('span > span:last-child')!
+      .getBoundingClientRect()
+    expect(labelRect.left - checkRect.left).toBeLessThan(40)
     await expect
       .element(page.getByRole('menuitem', { name: 'Delete' }))
       .toHaveAttribute('aria-disabled', 'true')

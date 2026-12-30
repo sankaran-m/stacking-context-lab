@@ -5,6 +5,8 @@
     "reset": "Reset the scene",
     "hidePanels": "Hide panels",
     "showPanels": "Show panels",
+    "darkTheme": "Use dark theme",
+    "lightTheme": "Use light theme",
     "copyHtml": "Copy HTML",
     "copyHtmlHint": "Copy the scene as an HTML page",
     "close": "Close",

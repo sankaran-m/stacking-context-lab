@@ -16,6 +16,7 @@ const view: View = {
   showContexts: true,
   zoom: 125,
   angle: { tilt: 48, turn: -62 },
+  theme: 'dark',
 }
 const saved = {
   scene: scene(

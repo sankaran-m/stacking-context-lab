@@ -13,12 +13,14 @@ import {
   Layers2,
   Lock,
   Minus,
+  Moon,
   Plus,
   Redo2,
   RotateCcw,
   SquareDashed,
   SquarePlus,
   SquareSquare,
+  Sun,
   Trash2,
   Undo2,
   X,
@@ -50,6 +52,8 @@ export const icons = {
   undo: Undo2,
   redo: Redo2,
   reset: RotateCcw,
+  sun: Sun,
+  moon: Moon,
   help: CircleQuestionMark,
 } satisfies Record<string, LucideIcon>
 

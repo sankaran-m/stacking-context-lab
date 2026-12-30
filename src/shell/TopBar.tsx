@@ -9,6 +9,7 @@ import { useApp } from '../state/use-app.ts'
 import { Icon } from '../ui/Icon/Icon.tsx'
 import { IconButton } from '../ui/IconButton/IconButton.tsx'
 import type { Shortcut } from './shortcuts.ts'
+import { toggleTheme, useIsDark } from './theme.ts'
 import { useKeys } from './use-keys.ts'
 import { useShortcuts } from './use-shortcuts.ts'
 import styles from './TopBar.module.scss'
@@ -41,6 +42,7 @@ export function TopBar() {
   const text = useText()
   const readNames = useKeys()
   const panelsHidden = useApp((state) => state.view.panelsHidden)
+  const isDark = useIsDark()
   const canUndo = useApp((state) => state.history.past.length > 0)
   const canRedo = useApp((state) => state.history.future.length > 0)
   useShortcuts(shortcuts)
@@ -80,6 +82,11 @@ export function TopBar() {
             onClick={togglePanels}
           />
         </span>
+        <IconButton
+          icon={isDark ? 'sun' : 'moon'}
+          label={text(isDark ? 'shell.lightTheme' : 'shell.darkTheme')}
+          onClick={toggleTheme}
+        />
         <IconButton
           variant="primary"
           icon="code"
