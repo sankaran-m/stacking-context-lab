@@ -48,16 +48,35 @@ async function countDifferences() {
   context.drawImage(image, 0, 0)
   const { data } = context.getImageData(0, 0, image.width, image.height)
   let count = 0
+  let minX = image.width
+  let minY = image.height
+  let maxX = -1
+  let maxY = -1
+  let sample = ''
   for (let y = Math.ceil(top); y < image.height; y++) {
     for (let x = 0; x < width; x++) {
       const at = (y * image.width + x) * 4
       const isEqual = [at, at + 1, at + 2].every(
         (part) => Math.abs(data[part]! - data[part + width * 4]!) <= 8,
       )
-      if (!isEqual) count++
+      if (isEqual) continue
+      count++
+      if (x < minX) minX = x
+      if (y < minY) minY = y
+      if (x > maxX) maxX = x
+      if (y > maxY) maxY = y
+      if (!sample) {
+        const left = [data[at], data[at + 1], data[at + 2]].join(',')
+        const right = [
+          data[at + width * 4],
+          data[at + width * 4 + 1],
+          data[at + width * 4 + 2],
+        ].join(',')
+        sample = `(${x},${y}) ${left} vs ${right}`
+      }
     }
   }
-  return count
+  return { count, area: `${minX},${minY}..${maxX},${maxY}`, sample }
 }
 
 describe('Top layer', () => {
@@ -121,7 +140,11 @@ describe('Top layer', () => {
         }
         // Rounded corners may differ by a few pixels.
         const different = await countDifferences()
-        if (different > 20) report(`${different} pixels differ`)
+        if (different.count > 20) {
+          report(
+            `${different.count} pixels differ at ${different.area} [${different.sample}]`,
+          )
+        }
         // Enough to see what is wrong.
         if (wrong.length > 5) break
       }
