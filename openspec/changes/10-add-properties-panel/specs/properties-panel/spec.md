@@ -104,7 +104,7 @@ Name and `z-index` SHALL apply on each key press. Other fields SHALL apply when 
 
 ### Requirement: Value limits
 
-Values SHALL be whole numbers. `z-index` SHALL be limited to ±2147483647 and the sticky `top` to 0–1000. Sizes SHALL follow the box size limits, and offsets the same limits as dragging.
+Values SHALL be whole numbers. `z-index` SHALL be limited to ±2147483647 and the sticky `top` to between 0 and 1000. Sizes SHALL follow the box size limits, and offsets the same limits as dragging.
 
 #### Scenario: Oversized values
 

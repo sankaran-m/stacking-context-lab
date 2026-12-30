@@ -50,7 +50,7 @@ The 3D view SHALL show each box as a sheet raised by its place in the paint orde
 
 ### Requirement: Orbiting
 
-Dragging in the 3D view SHALL turn it by 0.3 degrees per pixel, with tilt limited to 0–85 degrees. A press that moves less than 4px SHALL count as a click. The angle SHALL be saved.
+Dragging in the 3D view SHALL turn it by 0.3 degrees per pixel, with tilt limited to between 0 and 85 degrees. A press that moves less than 4px SHALL count as a click. The angle SHALL be saved.
 
 #### Scenario: Orbit
 

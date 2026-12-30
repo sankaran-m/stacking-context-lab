@@ -6,6 +6,7 @@ context: |
   Design: openspec/design/visual-design.md defines the look, design/wording.md the text, design/screens shows it, and
   design/expected-results.jsonl holds expected results for the tests.
   Text: every text comes from the catalogue in src/i18n. design/wording.md holds the approved wording and the writing rules.
+  Writing: no em dashes, emojis or filler characters anywhere in the project. tests/writing.test.ts checks every file.
   Hosting: GitHub Pages, in a sub-folder of the site. Asset paths must be relative.
   Order of work: the changes are numbered and built in order. openspec/ROADMAP.md lists them.
   Layers: src/engine is pure TypeScript and imports nothing from state, stage, panels, shell or ui.

@@ -58,3 +58,8 @@ test('the build keeps light-dark() as written', async ({ page }) => {
   await page.goto('./')
   expect((await Promise.all(styles)).join()).toContain('light-dark(')
 })
+
+test('leaves the test language out', async ({ page }) => {
+  await page.goto('./?lang=en-XA')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+})
