@@ -57,11 +57,11 @@ Checked by ESLint.
 
 Some tests are contracts with the design files in `openspec/design/`. If one fails, either the app or the design file is wrong, so change them together:
 
-| Design file              | Test                                                                                    |
-| ------------------------ | --------------------------------------------------------------------------------------- |
-| `wording.md`             | `src/i18n/en.test.ts`: every approved text is in the catalogue                          |
-| `visual-design.md`       | `src/styles/tokens.test.ts`: the theme has the approved colors                          |
-| `expected-results.jsonl` | `paint-order.test.ts`, `z-index-trap.test.ts` and `recorded-cases.integration.test.tsx` |
+| Design file              | Test                                                                                                  |
+| ------------------------ | ----------------------------------------------------------------------------------------------------- |
+| `wording.md`             | `src/i18n/en.test.ts`: every approved text is in the catalogue                                        |
+| `visual-design.md`       | `src/styles/tokens.test.ts`: the theme has the approved colors                                        |
+| `expected-results.jsonl` | `paint-order.test.ts`, `z-index-trap.test.ts`, `en.test.ts` and `recorded-cases.integration.test.tsx` |
 
 ### Structure and names
 

@@ -1,0 +1,174 @@
+import type { Message } from '../i18n/message.ts'
+import { assertDefined } from './assert-defined.ts'
+import { isTrapped } from './describe-box.ts'
+import { comparePaint, stackBoxes, type StackedBox } from './paint-order.ts'
+import type { Compared } from './reasons.ts'
+import {
+  changeBox,
+  findBox,
+  maxZIndex,
+  options,
+  type ParentBox,
+  type Scene,
+} from './scene.ts'
+
+/** A change that is known to work, and the text of its button. */
+export type Fix = { label: Message; id: string } & (
+  | { type: 'change'; change: Partial<ParentBox> }
+  /** Moves the box to the end of the Stage. Only the browser can tell how to keep it in place. */
+  | { type: 'moveToStage' }
+)
+
+const noOptions: ParentBox['options'] = {
+  isolation: false,
+  opacity: false,
+  transform: false,
+  filter: false,
+}
+
+/** Applies a fix. A box that moves to the Stage keeps its offsets, so it may move on screen. */
+export function applyFix(scene: Scene, fix: Fix): Scene {
+  if (fix.type === 'change') return changeBox(scene, fix.id, fix.change)
+  const found = findBox(scene, fix.id)
+  if (!found?.parent) return scene
+  const { box, parent } = found
+  const children = parent.children.filter((child) => child !== box)
+  const moved: ParentBox = {
+    ...box,
+    options: noOptions,
+    display: 'block',
+    extraLeft: 0,
+    extraTop: 0,
+    children: [],
+  }
+  return {
+    ...scene,
+    boxes: [
+      ...scene.boxes.map((other) =>
+        other === parent ? { ...parent, children } : other,
+      ),
+      moved,
+    ],
+  }
+}
+
+/** Finds changes that bring a box in front of all boxes that cover it for the same reason. */
+export function findFixes(
+  scene: Scene,
+  selected: StackedBox,
+  covering: StackedBox[],
+  { front, back }: Compared,
+): Fix[] {
+  const releasing = back === selected ? [] : release(selected, back)
+  const candidates = [
+    ...(front === selected.parent ? [isolate(front)] : []),
+    // Fixes that free a trapped box are already offered with its checks.
+    ...releasing.filter((fix) => !isFreed(scene, selected, fix)),
+    ...raise(back, front.level),
+  ]
+  return candidates.filter((fix) => {
+    const find = stackWith(scene, fix)
+    return covering.every(
+      (other) => comparePaint(find(selected), find(other)) > 0,
+    )
+  })
+}
+
+/** Finds changes that let the z-index of a trapped box count on the whole Stage. */
+export function findTrappedFixes(scene: Scene, trapped: StackedBox): Fix[] {
+  if (!trapped.parent) return []
+  return release(trapped, trapped.parent).filter((fix) =>
+    isFreed(scene, trapped, fix),
+  )
+}
+
+function isFreed(scene: Scene, stacked: StackedBox, fix: Fix) {
+  return isTrapped(stacked) && !isTrapped(stackWith(scene, fix)(stacked))
+}
+
+/** Stacks a copy of the scene with the fix, and returns a function that finds a box in it. */
+function stackWith(scene: Scene, fix: Fix) {
+  const boxes = stackBoxes(applyFix(scene, fix))
+  return ({ box: { id } }: StackedBox) =>
+    assertDefined(
+      boxes.find(({ box }) => box.id === id),
+      `box ${id}`,
+    )
+}
+
+/**
+ * Makes a parent a stacking context, so that its children cannot go behind it. A parent with a
+ * child behind it has no options yet, because each of them would do the same.
+ */
+function isolate({ box: { id, name } }: StackedBox): Fix {
+  return {
+    type: 'change',
+    id,
+    change: { options: { ...noOptions, isolation: true } },
+    label: { key: 'fix.isolate', values: { name } },
+  }
+}
+
+/** Lets a child out of the parent that stands in for it. */
+function release(child: StackedBox, parent: StackedBox): Fix[] {
+  const { id, name } = child.box
+  return [
+    ...removeContext(parent),
+    {
+      type: 'moveToStage',
+      id,
+      label: { key: 'fix.moveToStage', values: { name } },
+    },
+  ]
+}
+
+/**
+ * Removes what makes a parent a stacking context. A fixed or sticky parent stays one, but may
+ * still come to the front.
+ */
+function removeContext({ box, zIndexApplies }: StackedBox): Fix[] {
+  if (!('options' in box)) return []
+  const { id, name } = box
+  const list = options.filter((option) => box.options[option])
+  if (list.length === 0) {
+    const label: Message = { key: 'fix.setAuto', values: { name } }
+    return [{ type: 'change', id, change: { zIndex: null }, label }]
+  }
+  const hasLevel = zIndexApplies && box.zIndex !== null
+  return [
+    {
+      type: 'change',
+      id,
+      change: { options: noOptions, ...(hasLevel && { zIndex: null }) },
+      label: {
+        key: hasLevel ? 'fix.removeOptionsAndSetAuto' : 'fix.removeOptions',
+        values: { name },
+        list,
+      },
+    },
+  ]
+}
+
+/** Gives a box the level above another one. The one above normal flow is 0. */
+function raise({ box, zIndexApplies }: StackedBox, rival: number): Fix[] {
+  const level = Math.floor(rival) + 1
+  if (level > maxZIndex) return []
+  const { id, name } = box
+  const values = { name, level }
+  return [
+    zIndexApplies
+      ? {
+          type: 'change',
+          id,
+          change: { zIndex: level },
+          label: { key: 'fix.setLevel', values },
+        }
+      : {
+          type: 'change',
+          id,
+          // Without offsets, a relative box stays where it was as a static one.
+          change: { position: 'relative', x: 0, y: 0, zIndex: level },
+          label: { key: 'fix.setRelativeAndLevel', values },
+        },
+  ]
+}

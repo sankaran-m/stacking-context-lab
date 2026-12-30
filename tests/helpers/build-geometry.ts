@@ -1,4 +1,5 @@
 import type { Edges, Geometry } from '../../src/engine/geometry.ts'
+import type { Scene } from '../../src/engine/scene.ts'
 
 type Corners = [left: number, top: number, right: number, bottom: number]
 
@@ -11,6 +12,15 @@ export function geometry(boxes: Record<string, Corners>): Geometry {
     canvas: edges([0, 0, 1600, 1500]),
     frame: edges([0, 0, 880, 792]),
   }
+}
+
+/** Puts every box of a scene in the same place, so that all of them overlap. */
+export function overlapping({ boxes }: Scene): Geometry {
+  const ids = boxes.flatMap(({ id, children }) => [
+    id,
+    ...children.map((child) => child.id),
+  ])
+  return geometry(Object.fromEntries(ids.map((id) => [id, [0, 0, 200, 200]])))
 }
 
 export function edges([left, top, right, bottom]: Corners): Edges {
