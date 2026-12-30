@@ -40,7 +40,7 @@ export default defineConfig([
         {
           patterns: [
             {
-              regex: '(^|/)(state|stage|panels|shell|ui|styles)(/|$)',
+              regex: '(^|/)(scenes|state|stage|panels|shell|ui|styles)(/|$)',
               message: 'The engine must not depend on other layers.',
             },
             {

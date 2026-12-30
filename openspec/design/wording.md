@@ -137,10 +137,11 @@ Set {name} to z-index: auto · Remove {options} from {name} · Remove {options} 
 
 ## Scene introduction
 
-| Place          | Text                                                                                                                                                                                   |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Starting scene | Modal has z-index: 9999, but Header covers it with just 10. Modal is inside Card, which is a stacking context with z-index: 1. To the rest of the page, Modal is only as high as Card. |
-| Buttons        | Show more · Show less                                                                                                                                                                  |
+| Place                      | Text                                                                                                                                                                                   |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Starting scene             | Modal has z-index: 9999, but Header covers it with just 10. Modal is inside Card, which is a stacking context with z-index: 1. To the rest of the page, Modal is only as high as Card. |
+| Title of its exported page | z-index trap                                                                                                                                                                           |
+| Buttons                    | Show more · Show less                                                                                                                                                                  |
 
 The first sentence is bold.
 

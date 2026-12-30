@@ -17,5 +17,5 @@
 ## 3. Checks
 
 - [ ] 3.1 Run the integrity check during selecting, dragging, resizing and growing; verify no stacking context is added
-- [ ] 3.2 Run the 120 `move` and 96 `resize` expected cases; verify every one matches
+- [ ] 3.2 Run the 120 `move` and 96 `resize` expected cases, and the 61 scene cases with their stored sizes; verify every one matches
 - [ ] 3.3 Drag a child in a 40-box scene in the production build; verify the median update takes at most 8 ms

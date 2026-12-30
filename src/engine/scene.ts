@@ -81,3 +81,8 @@ export function findBox(scene: Scene, id: string): FoundBox | undefined {
   }
   return undefined
 }
+
+/** Ids only have to be unique. They are never shown. */
+export function createId() {
+  return crypto.randomUUID()
+}

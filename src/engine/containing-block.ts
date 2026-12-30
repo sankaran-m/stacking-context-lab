@@ -1,0 +1,32 @@
+import type { ChildBox, ParentBox } from './scene.ts'
+
+/**
+ * What a box's offsets are measured from: its place in normal flow, its parent, the Stage
+ * canvas, which scrolls, or the Stage frame, which stands for the viewport.
+ */
+export type Anchor = 'flow' | 'parent' | 'canvas' | 'frame'
+
+/** Of the options, only transform and filter make fixed children move with their parent. */
+export function anchorsFixedChildren({ options }: ParentBox) {
+  return options.transform || options.filter
+}
+
+export function findAnchor(box: ChildBox, parent: ParentBox | null): Anchor {
+  if (box.position === 'fixed') {
+    return parent && anchorsFixedChildren(parent) ? 'parent' : 'frame'
+  }
+  if (box.position === 'absolute') {
+    const isAnchor =
+      parent && (parent.position !== 'static' || anchorsFixedChildren(parent))
+    return isAnchor ? 'parent' : 'canvas'
+  }
+  return 'flow'
+}
+
+/** Whether a box holds still while the Stage scrolls. */
+export function isPinned(box: ChildBox, parent: ParentBox | null): boolean {
+  const anchor = findAnchor(box, parent)
+  if (anchor === 'frame') return true
+  if (anchor === 'canvas') return false
+  return parent !== null && isPinned(parent, null)
+}

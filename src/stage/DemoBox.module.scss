@@ -1,0 +1,51 @@
+// These styles sit on the demo boxes themselves. Their stacking comes only from boxStyle().
+.box {
+  flex: none;
+  border: 2px solid;
+  border-radius: 6px;
+  color: var(--box-ink);
+
+  @each $color in 'gray', 'blue', 'green', 'amber', 'pink', 'purple', 'teal' {
+    &[data-color='#{$color}'] {
+      border-color: var(--box-#{$color}-border);
+      background: var(--box-#{$color}-soft);
+
+      &[data-kind='child'] {
+        background: var(--box-#{$color}-solid);
+      }
+    }
+  }
+
+  &[data-kind='parent'] {
+    padding: 10px 14px 14px;
+  }
+
+  // The label is at the bottom, because the top is what usually gets covered.
+  &[data-kind='child'] {
+    align-content: end;
+    padding: 7px 9px;
+  }
+}
+
+.slot {
+  // Fills the parent below its label, so a sticky child can travel the full height.
+  min-height: calc(100% - 30px);
+
+  &[data-display='flex'] {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+}
+
+.gap {
+  height: 24px;
+
+  .slot > & {
+    height: 10px;
+  }
+
+  [data-display='flex'] > & {
+    display: none;
+  }
+}

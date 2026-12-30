@@ -1,7 +1,5 @@
-import styles from './App.module.scss'
+import { AppShell } from './shell/AppShell.tsx'
 
-function App() {
-  return <div className={styles.app} />
+export default function App() {
+  return <AppShell />
 }
-
-export default App

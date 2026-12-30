@@ -4,7 +4,7 @@ import { render } from 'vitest-browser-react'
 import { i18n } from '../i18n/i18n.ts'
 import { pseudoLanguage } from '../i18n/pseudo.ts'
 import { findPlainEnglish } from '../i18n/__tests__/find-plain-english.ts'
-import { readStacking } from '../stage/__tests__/read-stacking.ts'
+import { findContexts } from '../stage/__tests__/find-contexts.ts'
 import { closeMessage, showMessage } from './messages.ts'
 import { AllControls } from './__tests__/AllControls.tsx'
 
@@ -40,12 +40,12 @@ async function withEachPopup(check: () => void) {
 it('no popup changes the ancestors of the Stage', async () => {
   await render(<AllControls />)
   const stage = page.getByTestId('stage').element()
-  const before = readStacking(stage)
-  await withEachPopup(() => expect(readStacking(stage)).toEqual(before))
+  const before = findContexts(stage)
+  await withEachPopup(() => expect(findContexts(stage)).toEqual(before))
 
   // The check itself notices a change.
   document.body.style.transform = 'scale(1)'
-  expect(readStacking(stage)).not.toEqual(before)
+  expect(findContexts(stage)).not.toEqual(before)
 })
 
 it('every text and accessible name comes from the catalogue', async () => {

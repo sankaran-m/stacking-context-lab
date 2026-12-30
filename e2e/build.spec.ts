@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test'
+import { zIndexTrap } from '../src/scenes/z-index-trap.ts'
+import { expectedContexts } from '../src/stage/__tests__/expected-contexts.ts'
+import { findContexts } from '../src/stage/__tests__/find-contexts.ts'
 
 test('loads from a sub-folder with no failed or outside requests', async ({
   page,
@@ -59,7 +62,18 @@ test('the build keeps light-dark() as written', async ({ page }) => {
   expect((await Promise.all(styles)).join()).toContain('light-dark(')
 })
 
-test('leaves the test language out', async ({ page }) => {
+test('leaves the test language and the scene loader out', async ({ page }) => {
   await page.goto('./?lang=en-XA')
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  expect(await page.evaluate(() => window.testStore)).toBeUndefined()
+})
+
+test('draws the starting scene with no stray stacking context', async ({
+  page,
+}) => {
+  await page.goto('./')
+  const contexts = await page
+    .locator('[data-part="canvas"]')
+    .evaluate(findContexts)
+  expect(contexts).toEqual(expectedContexts(zIndexTrap.scene))
 })

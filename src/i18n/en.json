@@ -43,8 +43,8 @@
     "zoomLevel": "{{zoom}}%"
   },
   "box": {
-    "level": "z {{value}}",
-    "levelNoEffect": "z {{value}} (no effect)",
+    "level": "<css>z {{value}}</css>",
+    "levelNoEffect": "<css>z {{value}}</css> (no effect)",
     "stretched": "stretched to fit",
     "size": "{{width}} × {{height}}",
     "sizeSquare": "{{width}} × {{height}}, square",
@@ -205,6 +205,7 @@
     "showMore": "Show more",
     "showLess": "Show less",
     "zIndexTrap": {
+      "title": "z-index trap",
       "lead": "<b>Modal</b> has <css>z-index: 9999</css>, but <b>Header</b> covers it with just 10.",
       "detail": "<b>Modal</b> is inside <b>Card</b>, which is a stacking context with <css>z-index: 1</css>. To the rest of the page, <b>Modal</b> is only as high as <b>Card</b>."
     }

@@ -32,6 +32,7 @@ npm run dev
 ```
 src/
   engine/    Plain TypeScript, no DOM or React: rules, explanations, export
+  scenes/    The scenes the lab can show, one file each
   state/     Store, history, saving, commands
   stage/     Stage, boxes, overlays, 3D scene, toolbar
   panels/    Layer tree, properties, explanation, scene introduction

@@ -14,8 +14,11 @@ export function findPlainEnglish() {
     'title',
   ]
   const skipped = '[translate="no"], script, style'
+  // An attribute cannot mark its CSS, so the CSS that only screen readers hear is listed here.
+  const css = ['z-index', 'auto']
   const kept = [...document.querySelectorAll('[translate="no"]')]
     .map((element) => element.textContent)
+    .concat(css)
     .filter(Boolean)
     .sort((a, b) => b.length - a.length)
   const found: string[] = []

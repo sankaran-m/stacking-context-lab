@@ -1,0 +1,36 @@
+// Never positioned, so a label always paints with its box.
+.parent,
+.child {
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 15px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.parent {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 22px;
+  margin-bottom: 8px;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.name {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.values {
+  display: block;
+
+  code {
+    font: inherit;
+  }
+}

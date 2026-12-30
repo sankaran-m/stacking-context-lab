@@ -1,0 +1,7 @@
+.shell {
+  display: grid;
+  height: 100%;
+
+  // stylelint-disable-next-line property-disallowed-list -- Approved ancestor. Keeps messages and dialogs in front of everything in the app.
+  isolation: isolate;
+}

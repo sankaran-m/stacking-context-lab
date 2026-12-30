@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { startingScene } from './__tests__/build-scene.ts'
-import { findBox } from './scene.ts'
+import { createId, findBox } from './scene.ts'
 
 describe('findBox', () => {
   const scene = startingScene()
@@ -20,4 +20,9 @@ describe('findBox', () => {
   it('returns undefined for an unknown id', () => {
     expect(findBox(scene, 'missing')).toBeUndefined()
   })
+})
+
+it('createId gives a new id every time', () => {
+  const ids = Array.from({ length: 1000 }, createId)
+  expect(new Set(ids).size).toBe(1000)
 })
