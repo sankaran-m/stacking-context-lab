@@ -17,19 +17,6 @@ interface IconProps {
 
 /** Decorative. Give the control around it a name for screen readers. */
 export function Icon({ name, size = sizes[name] ?? 16 }: IconProps) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.75}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      {icons[name]}
-    </svg>
-  )
+  const LucideIcon = icons[name]
+  return <LucideIcon size={size} strokeWidth={1.75} aria-hidden="true" />
 }

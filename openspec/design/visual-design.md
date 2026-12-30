@@ -113,30 +113,30 @@ Demo boxes look the same in both themes. Text is `#1e1e1e`. Boxes on the Stage u
 
 ## Icons
 
-Each icon is drawn on a 24 × 24 grid with a 1.75 stroke in the current colour, round caps and joins, and no fill unless stated. Shown at 16px, except the logo at 20px, status icons at 13–14px and arrows at 12px.
+From [Lucide](https://lucide.dev), at a stroke of 1.75 in the current color. Shown at 16px, except the logo at 20px, status icons at 13–14px and arrows at 12px. `src/ui/icons.ts` gives each one a name for what it means in the app. Pick new icons from Lucide too.
 
-| Name    | Meaning                         | SVG content                                                                                                                                |
-| ------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| logo    | App logo                        | `<path d="M12 3l9 5-9 5-9-5z" fill="currentColor"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/>`                                               |
-| layers  | Stacking context                | `<path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/>`                                                                                              |
-| lock    | Trapped fixed box               | `<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>`                                                    |
-| caret   | Fold arrow, turns 90° when open | `<path d="M9 6l6 6-6 6"/>`                                                                                                                 |
-| chevron | Select arrow                    | `<path d="M6 9l6 6 6-6"/>`                                                                                                                 |
-| plus    | Add, zoom in                    | `<path d="M12 5v14M5 12h14"/>`                                                                                                             |
-| box     | Add box                         | `<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 9v6M9 12h6"/>`                                                              |
-| child   | Add child                       | `<rect x="3" y="3" width="18" height="18" rx="2"/><rect x="11" y="11" width="7" height="7" rx="1" fill="currentColor"/>`                   |
-| outline | Outline stacking contexts       | `<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M11 4h2M11 20h2M4 11v2M20 11v2"/>` |
-| minus   | Zoom out                        | `<path d="M5 12h14"/>`                                                                                                                     |
-| copy    | Duplicate, copy                 | `<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>`                                                     |
-| code    | Copy HTML                       | `<path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>`                                                                                                   |
-| trash   | Delete                          | `<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>`                                                                           |
-| up      | Earlier in the DOM              | `<path d="M12 19V5M6 11l6-6 6 6"/>`                                                                                                        |
-| down    | Later in the DOM                | `<path d="M12 5v14M6 13l6 6 6-6"/>`                                                                                                        |
-| panels  | Hide panels                     | `<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8.5 4v16M15.5 4v16"/>`                                                         |
-| x       | Close                           | `<path d="M6 6l12 12M18 6L6 18"/>`                                                                                                         |
-| check   | Passed                          | `<path d="M5 12.5l4.5 4.5L19 7.5"/>`                                                                                                       |
-| no      | Failed                          | `<path d="M6 6l12 12M18 6L6 18"/>`                                                                                                         |
-| undo    | Undo                            | `<path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/>`                                                                                       |
-| redo    | Redo                            | `<path d="M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/>`                                                                                      |
-| reset   | Reset                           | `<path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/>`                                                                                                |
-| help    | Help                            | `<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.7M12 16.8v.2"/>`                                   |
+| Name    | Meaning                         | Lucide icon        |
+| ------- | ------------------------------- | ------------------ |
+| logo    | App logo                        | Layers             |
+| layers  | Stacking context                | Layers2            |
+| lock    | Trapped fixed box               | Lock               |
+| caret   | Fold arrow, turns 90° when open | ChevronRight       |
+| chevron | Select arrow                    | ChevronDown        |
+| plus    | Add, zoom in                    | Plus               |
+| box     | Add box                         | SquarePlus         |
+| child   | Add child                       | SquareSquare       |
+| outline | Outline stacking contexts       | SquareDashed       |
+| minus   | Zoom out                        | Minus              |
+| copy    | Duplicate, copy                 | Copy               |
+| code    | Copy HTML                       | Code               |
+| trash   | Delete                          | Trash2             |
+| up      | Earlier in the DOM              | ArrowUp            |
+| down    | Later in the DOM                | ArrowDown          |
+| panels  | Hide panels                     | Columns3           |
+| x       | Close                           | X                  |
+| check   | Passed                          | Check              |
+| no      | Failed                          | X                  |
+| undo    | Undo                            | Undo2              |
+| redo    | Redo                            | Redo2              |
+| reset   | Reset                           | RotateCcw          |
+| help    | Help                            | CircleQuestionMark |
