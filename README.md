@@ -14,7 +14,7 @@
   </p>
 
   <p>
-    <a href="https://github.com/sankaran-m/stacking-context-lab/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/sankaran-m/stacking-context-lab?style=flat&color=3b82f6" /></a>
+    <a href="https://github.com/sankaran-m/stacking-context-lab/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/sankaran-m/stacking-context-lab?style=flat&amp;color=3b82f6" /></a>
     <a href="https://prettier.io"><img alt="Code style: Prettier" src="https://img.shields.io/badge/code%20style-prettier-f7b93e?style=flat" /></a>
     <a href="CONTRIBUTING.md"><img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-22c55e?style=flat" /></a>
     <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-8b5cf6?style=flat" /></a>
