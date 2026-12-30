@@ -35,6 +35,8 @@ test('shows a tooltip at once when motion is reduced', async ({ page }) => {
     await expect(help).toBeFocused()
     const tooltip = page.getByText('Keyboard shortcuts?')
     await expect(tooltip).toBeVisible()
+    // Base UI turns transitions off for the first frame.
+    await expect(tooltip).not.toHaveAttribute('data-starting-style')
     return tooltip.evaluate(
       (element) => getComputedStyle(element).transitionDuration,
     )

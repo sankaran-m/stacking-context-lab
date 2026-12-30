@@ -16,34 +16,47 @@ npm run dev
 
 ## Scripts
 
-| Command                | What it does                                                    |
-| ---------------------- | --------------------------------------------------------------- |
-| `npm run dev`          | Start the development server                                    |
-| `npm run build`        | Check types and build into `dist/`                              |
-| `npm run preview`      | Serve the build                                                 |
-| `npm run check`        | Run every check below, as needed before a change is finished    |
-| `npm run format:check` | Check formatting. `npm run format` fixes it                     |
-| `npm run lint`         | Run ESLint on scripts and Stylelint on styles                   |
-| `npm test`             | Run the unit and component tests                                |
-| `npm run test:e2e`     | Build the app, serve it from a sub-folder and test in a browser |
+| Command                 | What it does                                                    |
+| ----------------------- | --------------------------------------------------------------- |
+| `npm run dev`           | Start the development server                                    |
+| `npm run build`         | Check types and build into `dist/`                              |
+| `npm run preview`       | Serve the build                                                 |
+| `npm run check`         | Run every check below, as needed before a change is finished    |
+| `npm run format:check`  | Check formatting. `npm run format` fixes it                     |
+| `npm run lint`          | Run ESLint on scripts and Stylelint on styles                   |
+| `npm run typecheck`     | Check the types of the app, the tests and the configuration     |
+| `npm test`              | Run the unit, component and integration tests                   |
+| `npm run test:property` | Compare the browser with our rules in 1,000 random scenes       |
+| `npm run test:e2e`      | Build the app, serve it from a sub-folder and test in a browser |
+| `npm run test:perf`     | Measure how long dragging takes in the built app                |
+
+While working, `npm run test:watch` runs tests again as files change, and `npm run test:coverage` shows which code they reach.
 
 ## Structure
 
 ```
 src/
-  engine/    Plain TypeScript, no DOM or React: rules, explanations, export
-  scenes/    The scenes the lab can show, one file each
-  state/     Store, history, saving, commands
-  stage/     Stage, boxes, overlays, 3D scene, toolbar
-  panels/    Layer tree, properties, explanation, scene introduction
-  shell/     App layout, top bar, messages, help, shortcuts
-  ui/        Shared controls and icons
-  styles/    Design tokens, reset, mixins
-e2e/         Browser tests of the whole app
-openspec/    Specs, design files and the roadmap
+  engine/       Plain TypeScript, no DOM or React: rules, explanations, export
+  scenes/       The scenes the lab can show, one file each
+  state/        Store, history, saving, commands
+  stage/        Stage, boxes, overlays, 3D scene, toolbar
+  panels/       Layer tree, properties, explanation, scene introduction
+  shell/        App layout, top bar, help, shortcuts
+  ui/           Shared controls and icons, one folder each
+  styles/       Design tokens, reset, mixins
+  i18n/         The catalogue of texts
+  test/         Helpers for tests that render the app
+tests/
+  helpers/      Helpers that every kind of test can use
+  repo/         Tests of the lint rules, the writing and the file layout
+e2e/            Browser tests of the whole app
+  helpers/      Helpers for these tests
+  perf/         Benchmarks
+docs/           Conventions for code and tests
+openspec/       Specs, design files and the roadmap
 ```
 
-Unit and component tests sit next to the file they test. `*.test.ts` runs in Node, and `*.test.tsx` renders the component in a real browser. Helpers for tests are in `__tests__/` folders.
+Unit and component tests sit next to the file they test. `*.test.ts` runs in Node, and `*.test.tsx` renders the component in a real browser. [`docs/conventions.md`](docs/conventions.md) describes the other kinds of tests, where files belong, how to name tests, and which rules are checked.
 
 ## The one rule
 

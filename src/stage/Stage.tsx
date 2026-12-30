@@ -114,6 +114,7 @@ export function Stage() {
       data-moving={isMoving ? '' : undefined}
       data-shortcuts
     >
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Handles events of the boxes inside, which can all be reached with a keyboard. */}
       <div
         ref={scroller}
         className={styles.scroller}

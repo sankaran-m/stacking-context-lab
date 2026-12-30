@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { zIndexTrap } from '../src/scenes/z-index-trap.ts'
-import { expectedContexts } from '../src/stage/__tests__/expected-contexts.ts'
-import { findContexts } from '../src/stage/__tests__/find-contexts.ts'
+import { expectedContexts } from '../tests/helpers/expected-contexts.ts'
+import { findContexts } from '../tests/helpers/find-contexts.ts'
 
 test('loads from a sub-folder with no failed or outside requests', async ({
   page,

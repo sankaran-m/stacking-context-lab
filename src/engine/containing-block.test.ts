@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { child, parent } from './__tests__/build-scene.ts'
+import { child, parent } from '../../tests/helpers/build-scene.ts'
 import { findAnchor, isPinned } from './containing-block.ts'
 import { options, positions, type Option } from './scene.ts'
 

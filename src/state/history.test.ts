@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { scene } from '../engine/__tests__/build-scene.ts'
+import { scene } from '../../tests/helpers/build-scene.ts'
 import {
   historyLimit,
   record,

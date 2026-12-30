@@ -127,7 +127,7 @@ Demo boxes look the same in both themes. Text is `oklch(20.44% 0 0)`. Boxes on t
 
 ## Icons
 
-From [Lucide](https://lucide.dev), at a stroke of 1.75 in the current color. Shown at 16px, except the logo at 20px, status icons at 13px or 14px and arrows at 12px. `src/ui/icons.ts` gives each one a name for what it means in the app. Pick new icons from Lucide too.
+From [Lucide](https://lucide.dev), at a stroke of 1.75 in the current color. Shown at 16px, except the logo at 20px, status icons at 13px or 14px and arrows at 12px. `src/ui/Icon/icons.ts` gives each one a name for what it means in the app. Pick new icons from Lucide too.
 
 | Name    | Meaning                         | Lucide icon        |
 | ------- | ------------------------------- | ------------------ |

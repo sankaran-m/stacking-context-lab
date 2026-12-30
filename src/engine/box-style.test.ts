@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { child, parent } from './__tests__/build-scene.ts'
+import { child, parent } from '../../tests/helpers/build-scene.ts'
 import { boxStyle } from './box-style.ts'
 
 const box = { zIndex: 5, x: 10, y: 20, width: 200, height: 100 }

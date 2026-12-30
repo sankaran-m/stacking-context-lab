@@ -27,10 +27,10 @@
     "noFallthroughCasesInSwitch": true
   },
   "include": [
-    "*.test.ts",
     "e2e",
+    "tests",
+    "src/test",
     "src/**/*.test.ts",
-    "src/**/*.test.tsx",
-    "src/**/__tests__"
+    "src/**/*.test.tsx"
   ]
 }

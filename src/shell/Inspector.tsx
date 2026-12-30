@@ -2,7 +2,7 @@ import { useId, useRef } from 'react'
 import { useText } from '../i18n/use-text.ts'
 import { changeView, defaultInspectorWidth } from '../state/store.ts'
 import { useApp } from '../state/use-app.ts'
-import { Tooltip } from '../ui/Tooltip.tsx'
+import { Tooltip } from '../ui/Tooltip/Tooltip.tsx'
 import { useWindow } from './use-window.ts'
 import styles from './Inspector.module.scss'
 
@@ -48,6 +48,7 @@ export function Inspector({ children }: { children: React.ReactNode }) {
   return (
     <div id={id} className={styles.inspector} style={{ width }}>
       <Tooltip text={text('shell.resizeInspectorHint')} side="left">
+        {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- A separator that can be focused and moved is a control. */}
         <div
           className={styles.edge}
           role="separator"

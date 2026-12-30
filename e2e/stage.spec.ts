@@ -3,11 +3,11 @@ import {
   child,
   parent,
   scene as buildScene,
-} from '../src/engine/__tests__/build-scene.ts'
+} from '../tests/helpers/build-scene.ts'
 import { zIndexTrap } from '../src/scenes/z-index-trap.ts'
-import { expectedContexts } from '../src/stage/__tests__/expected-contexts.ts'
-import { findContexts } from '../src/stage/__tests__/find-contexts.ts'
-import { openScene } from './saved-data.ts'
+import { expectedContexts } from '../tests/helpers/expected-contexts.ts'
+import { findContexts } from '../tests/helpers/find-contexts.ts'
+import { openScene } from './helpers/saved-data.ts'
 
 const readContexts = (page: Page) =>
   page.locator('[data-part="canvas"]').evaluate(findContexts)

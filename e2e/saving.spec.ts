@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { findBox } from '../src/engine/scene.ts'
 import { zIndexTrap } from '../src/scenes/z-index-trap.ts'
 import { createState } from '../src/state/store.ts'
-import { openSaved, readSaved } from './saved-data.ts'
+import { openSaved, readSaved } from './helpers/saved-data.ts'
 
 const box = (page: Page, id: string) => page.locator(`[data-box="${id}"]`)
 const undo = (page: Page) => page.getByRole('button', { name: 'Undo' })

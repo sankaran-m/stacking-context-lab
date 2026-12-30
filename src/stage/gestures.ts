@@ -10,7 +10,7 @@ import {
   probe,
 } from '../state/commands.ts'
 import { store } from '../state/store.ts'
-import { showMessage } from '../ui/messages.ts'
+import { showMessage } from '../ui/Messages/message-manager.ts'
 import { trackPointer, type PointerMove } from './track-pointer.ts'
 
 /** A press only becomes a drag once the pointer has travelled this far. */

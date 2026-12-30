@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { startingScene } from './__tests__/build-scene.ts'
+import { startingScene } from '../../tests/helpers/build-scene.ts'
 import { isTrapped, spokenName } from './describe-box.ts'
 import { stackBoxes } from './paint-order.ts'
 

@@ -6,7 +6,7 @@ import type { MessageKey } from '../i18n/message.ts'
 import { useText } from '../i18n/use-text.ts'
 import { changeSession, store } from '../state/store.ts'
 import { useApp } from '../state/use-app.ts'
-import { Dialog } from '../ui/Dialog.tsx'
+import { Dialog } from '../ui/Dialog/Dialog.tsx'
 import {
   listShortcuts,
   runShortcut,

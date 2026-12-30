@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { child, parent, scene } from '../engine/__tests__/build-scene.ts'
+import { child, parent, scene } from '../../tests/helpers/build-scene.ts'
 import { zIndexTrap } from '../scenes/z-index-trap.ts'
 import { readSaved } from './saving.ts'
 import { createState, type View } from './store.ts'

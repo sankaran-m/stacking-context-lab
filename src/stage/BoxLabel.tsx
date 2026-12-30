@@ -2,8 +2,8 @@ import type { StackedBox } from '../engine/paint-order.ts'
 import { sizeOf } from '../engine/resize.ts'
 import { useText } from '../i18n/use-text.ts'
 import { useApp } from '../state/use-app.ts'
-import { Icon } from '../ui/Icon.tsx'
-import { RichText } from '../ui/RichText.tsx'
+import { Icon } from '../ui/Icon/Icon.tsx'
+import { RichText } from '../ui/RichText/RichText.tsx'
 import styles from './BoxLabel.module.scss'
 
 /** Screen readers get the name of the box instead. */

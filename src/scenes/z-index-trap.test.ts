@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
-import { sceneCases } from '../engine/__tests__/expected-results.ts'
-import { toScene } from '../engine/__tests__/scene-from-case.ts'
+import { sceneCases } from '../../tests/helpers/expected-results.ts'
+import { toScene } from '../../tests/helpers/scene-from-case.ts'
 import { findBox, type Scene } from '../engine/scene.ts'
 import { zIndexTrap } from './z-index-trap.ts'
 

@@ -47,9 +47,10 @@ function paddingOf({ extraLeft, extraTop }: ParentBox) {
 }
 
 function optionStyle(box: ParentBox): Record<string, string> {
-  return Object.fromEntries(
-    options
-      .filter((option) => box.options[option])
-      .map((option) => optionCss[option].split(': ')),
-  )
+  const style: Record<string, string> = {}
+  for (const option of options) {
+    const [property = '', value = ''] = optionCss[option].split(': ')
+    if (box.options[option]) style[property] = value
+  }
+  return style
 }

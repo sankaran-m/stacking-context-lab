@@ -56,11 +56,11 @@ export function createStore<State extends object>(initial: State) {
   const listeners = new Set<() => void>()
   return {
     get: () => state,
-    set(change: Partial<State>) {
+    set: (change: Partial<State>) => {
       state = { ...state, ...change }
       for (const listener of listeners) listener()
     },
-    subscribe(listener: () => void) {
+    subscribe: (listener: () => void) => {
       listeners.add(listener)
       return () => void listeners.delete(listener)
     },

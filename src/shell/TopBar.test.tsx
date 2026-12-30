@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
-import { renderApp } from '../__tests__/render-app.tsx'
+import { renderApp } from '../test/render-app.tsx'
 import { findBox } from '../engine/scene.ts'
 import { zIndexTrap } from '../scenes/z-index-trap.ts'
 import { commit, makeRelative, undo as undoStep } from '../state/commands.ts'

@@ -1,19 +1,19 @@
 import { expect, it } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
-import { changeScene, renderApp } from '../__tests__/render-app.tsx'
+import { changeScene, renderApp } from '../test/render-app.tsx'
 import {
   child,
   parent,
   scene as buildScene,
-} from '../engine/__tests__/build-scene.ts'
+} from '../../tests/helpers/build-scene.ts'
 import type { ParentBox, Scene } from '../engine/scene.ts'
 import { i18n } from '../i18n/i18n.ts'
 import { pseudoLanguage } from '../i18n/pseudo.ts'
-import { findPlainEnglish } from '../i18n/__tests__/find-plain-english.ts'
+import { findPlainEnglish } from '../../tests/helpers/find-plain-english.ts'
 import { zIndexTrap } from '../scenes/z-index-trap.ts'
 import { store } from '../state/store.ts'
-import { expectedContexts } from './__tests__/expected-contexts.ts'
-import { findContexts } from './__tests__/find-contexts.ts'
+import { expectedContexts } from '../../tests/helpers/expected-contexts.ts'
+import { findContexts } from '../../tests/helpers/find-contexts.ts'
 
 const start = zIndexTrap.scene
 const getBox = (id: string) =>
@@ -69,7 +69,7 @@ it('lines boxes up on a flex Stage, as direct children', async () => {
 it('adds and removes the CSS of an option', async () => {
   await renderApp({ scene: withOption('card', 'opacity') })
   expect(getComputedStyle(getBox('card')).opacity).toBe('0.95')
-  await changeScene(start)
+  changeScene(start)
   expect(getComputedStyle(getBox('card')).opacity).toBe('1')
 })
 

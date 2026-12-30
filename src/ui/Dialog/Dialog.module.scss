@@ -1,0 +1,49 @@
+@use '../../styles/mixins' as *;
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--backdrop);
+}
+
+.dialog {
+  position: fixed;
+  inset: 0;
+  width: 440px;
+  max-width: calc(100vw - 32px);
+  height: fit-content;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 16px;
+  overflow-y: auto;
+  border-radius: var(--radius-dialog);
+  outline: none;
+  background: var(--popover);
+  box-shadow: var(--shadow);
+  color: var(--popover-foreground);
+}
+
+.backdrop,
+.dialog {
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+  }
+
+  @include motion {
+    transition: opacity 0.1s;
+  }
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.title {
+  font-size: 14px;
+  font-weight: 600;
+}

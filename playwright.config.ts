@@ -11,6 +11,16 @@ const production = 4273
 const withTestLanguage = 4274
 const testBuild = '--outDir node_modules/.test-language-build'
 
+export const productionProject = {
+  name: 'production',
+  testIgnore: ['language.spec.ts', 'perf/**'],
+  use: { ...devices['Desktop Chrome'], baseURL: url(production) },
+}
+export const productionServer = {
+  command: `npm run build && ${serve(production)}`,
+  url: url(production),
+}
+
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
@@ -20,11 +30,7 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   projects: [
-    {
-      name: 'production',
-      testIgnore: 'language.spec.ts',
-      use: { ...devices['Desktop Chrome'], baseURL: url(production) },
-    },
+    productionProject,
     {
       name: 'test language',
       testMatch: 'language.spec.ts',
@@ -33,10 +39,7 @@ export default defineConfig({
   ],
   // Vite allows one preview per project unless told otherwise. These two are deliberate.
   webServer: [
-    {
-      command: `npm run build && ${serve(production)}`,
-      url: url(production),
-    },
+    productionServer,
     {
       command: `npx vite build --mode test-language ${testBuild} && ${serve(withTestLanguage, `${testBuild} --bypass-lock`)}`,
       url: url(withTestLanguage),

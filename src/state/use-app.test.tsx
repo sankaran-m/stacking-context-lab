@@ -17,10 +17,10 @@ it('renders again only when the selected value changes', async () => {
   expect(rendered).toHaveBeenLastCalledWith('modal')
   rendered.mockClear()
 
-  await act(() => store.set({ scene: { ...store.get().scene } }))
-  await act(() => changeSession({ geometry: null }))
+  act(() => store.set({ scene: { ...store.get().scene } }))
+  act(() => changeSession({ geometry: null }))
   expect(rendered).not.toHaveBeenCalled()
 
-  await act(() => changeView({ selected: 'card' }))
+  act(() => changeView({ selected: 'card' }))
   expect(rendered).toHaveBeenLastCalledWith('card')
 })

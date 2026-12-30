@@ -6,12 +6,19 @@ context: |
   Design: openspec/design/visual-design.md defines the look, design/wording.md the text, design/screens shows it, and
   design/expected-results.jsonl holds expected results for the tests.
   Text: every text comes from the catalogue in src/i18n. design/wording.md holds the approved wording and the writing rules.
-  Writing: no em dashes, emojis or filler characters anywhere in the project. writing.test.ts checks every file.
-  Tests: unit and component tests sit next to the file they test in src/. Browser tests of the whole app are in e2e/.
+  Conventions: docs/conventions.md defines where files belong, how tests are structured and named, and which rules
+  the linters check. Follow it in every change.
+  Writing: no em dashes, emojis or filler characters anywhere in the project. tests/repo/writing.test.ts checks
+  every file.
+  Tests: unit and component tests sit next to the file they test in src/. Tests of several parts together end in
+  .integration.test.tsx, and tests with random input in .property.test.tsx. Shared helpers are in tests/helpers and
+  src/test. Browser tests of the whole app are in e2e/. Every test is inside a describe named after the module or
+  behaviour, and its title starts with a verb in the third person.
   Interface: shared components in src/ui follow shadcn/ui and use Base UI for behaviour. Colors come from the tokens.
   Hosting: GitHub Pages, in a sub-folder of the site. Asset paths must be relative.
   Order of work: the changes are numbered and built in order. openspec/ROADMAP.md lists them.
-  Layers: src/engine is pure TypeScript and imports nothing from state, stage, panels, shell or ui.
+  Layers: src/engine is pure TypeScript and imports nothing from state, stage, panels, shell or ui. The app never
+  imports test helpers. ESLint checks both.
   Stacking integrity: the 2D Stage renders real CSS stacking contexts. No wrapper, class or library may add a
   property that creates a stacking context to a demo box or its ancestors, except the ancestors approved in the
   stage-rendering spec. This includes opacity, transform, translate, rotate, scale, filter, backdrop-filter,

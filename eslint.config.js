@@ -1,5 +1,7 @@
 import js from '@eslint/js'
 import eslintConfigPrettier from 'eslint-config-prettier/flat'
+// @ts-expect-error -- This plugin has no types.
+import jsxA11y from 'eslint-plugin-jsx-a11y'
 import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
@@ -16,46 +18,102 @@ const textPlaces = [
   `JSXAttribute[name.name=${textAttributes}] > JSXExpressionContainer`,
 ]
 
+// Helpers may be imported only where docs/conventions.md says so.
+const noTestCode = {
+  regex: '(^|/)(tests|test|e2e)/',
+  message: 'The app must not depend on tests or their helpers.',
+}
+const noTestFolders = {
+  regex: '(^|/)__tests__(/|$)',
+  message: 'Shared helpers are in tests/helpers, src/test or e2e/helpers.',
+}
+const noOtherLayers = {
+  regex: '(^|/)(scenes|state|stage|panels|shell|ui|styles|test)(/|$)',
+  message: 'The engine must not depend on other layers.',
+}
+const noI18nCode = {
+  regex: '(^|/)i18n(/|$)',
+  allowTypeImports: true,
+  message: 'The engine returns messages. Only their types may be imported.',
+}
+const noPackages = {
+  regex: '^(?!\\.{1,2}/|vitest$)',
+  message: 'The engine must not depend on packages.',
+}
+/**
+ * @param {object[]} patterns
+ * @returns {import('eslint').Linter.RulesRecord}
+ */
+const restrictImports = (...patterns) => ({
+  '@typescript-eslint/no-restricted-imports': [
+    'error',
+    { patterns: [noTestFolders, ...patterns] },
+  ],
+})
+
 export default defineConfig([
-  globalIgnores(['dist', 'test-results', 'playwright-report']),
+  globalIgnores(['dist', 'coverage', 'test-results', 'playwright-report']),
+  {
+    linterOptions: { reportUnusedDisableDirectives: 'error' },
+  },
+  {
+    files: ['**/*.js'],
+    extends: [js.configs.recommended],
+    languageOptions: { globals: globals.node },
+  },
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
       js.configs.recommended,
-      tseslint.configs.recommended,
+      tseslint.configs.recommendedTypeChecked,
       reactHooks.configs.flat.recommended,
       reactRefresh.configs.vite,
     ],
     languageOptions: {
       ecmaVersion: 2023,
-      globals: globals.browser,
+      globals: globals.node,
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+    rules: {
+      ...restrictImports(),
+    },
+  },
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/**/*.test.ts'],
+    languageOptions: { globals: globals.browser },
+  },
+  {
+    files: ['src/**/*.tsx'],
+    extends: [jsxA11y.flatConfigs.recommended],
+    rules: {
+      'jsx-a11y/label-has-associated-control': [
+        'error',
+        { controlComponents: ['BaseCheckbox.Root'] },
+      ],
+      // The scrolling Stage, the boxes on it and the edge of the inspector work with a keyboard.
+      'jsx-a11y/no-noninteractive-tabindex': [
+        'error',
+        { roles: ['group', 'region', 'separator', 'tabpanel'] },
+      ],
+    },
+  },
+  {
+    // The app itself.
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/**/*.test.{ts,tsx}', 'src/test/**'],
+    rules: {
+      ...restrictImports(noTestCode),
     },
   },
   {
     // The engine is plain TypeScript, so it can be tested without a browser or React.
     files: ['src/engine/**/*.{ts,tsx}'],
     rules: {
-      '@typescript-eslint/no-restricted-imports': [
-        'error',
-        {
-          patterns: [
-            {
-              regex: '(^|/)(scenes|state|stage|panels|shell|ui|styles)(/|$)',
-              message: 'The engine must not depend on other layers.',
-            },
-            {
-              regex: '(^|/)i18n(/|$)',
-              allowTypeImports: true,
-              message:
-                'The engine returns messages. Only their types may be imported.',
-            },
-            {
-              regex: '^(?!\\.{1,2}/|vitest$)',
-              message: 'The engine must not depend on packages.',
-            },
-          ],
-        },
-      ],
+      ...restrictImports(noOtherLayers, noI18nCode, noPackages),
       'no-restricted-globals': [
         'error',
         'document',
@@ -64,6 +122,27 @@ export default defineConfig([
         'window',
       ],
     },
+  },
+  {
+    files: ['src/engine/**/*.ts'],
+    ignores: ['src/engine/**/*.test.ts'],
+    rules: restrictImports(noOtherLayers, noI18nCode, noPackages, noTestCode),
+  },
+  {
+    // Any kind of test may use these, so they need neither Vitest nor React.
+    files: ['tests/helpers/**/*.ts'],
+    ignores: ['tests/helpers/**/*.test.ts'],
+    rules: restrictImports(noOtherLayers, noI18nCode, {
+      ...noPackages,
+      message: 'Shared helpers must work in every kind of test.',
+    }),
+  },
+  {
+    files: ['e2e/**/*.ts'],
+    rules: restrictImports({
+      regex: '(^|/)src/test/',
+      message: 'These helpers need Vitest. Use tests/helpers or e2e/helpers.',
+    }),
   },
   {
     // Every text comes from the catalogue in src/i18n/en.json.

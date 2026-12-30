@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { edges, geometry } from './__tests__/build-geometry.ts'
-import { child, parent, scene } from './__tests__/build-scene.ts'
+import { edges, geometry } from '../../tests/helpers/build-geometry.ts'
+import { child, parent, scene } from '../../tests/helpers/build-scene.ts'
 import { findHandles, handles, resizeBox, type Handle } from './resize.ts'
 import type { ParentBox } from './scene.ts'
 
