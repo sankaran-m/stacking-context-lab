@@ -46,7 +46,7 @@ const only = (...boxes: Parameters<typeof buildScene>[0]): Scene =>
 
 describe('Box commands', () => {
   // The app has to be on screen, because the browser decides where boxes are.
-  beforeEach(() => renderApp({ width: 1440, height: 900 }))
+  beforeEach(() => renderApp({ width: 1440, height: 925 }))
 
   describe('addBox', () => {
     it('adds and selects a box in one step', () => {

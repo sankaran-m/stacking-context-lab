@@ -1,4 +1,4 @@
-import { child, parent } from './build-scene.ts'
+import { child, parent, scene } from './build-scene.ts'
 import {
   boxColors,
   options,
@@ -51,5 +51,5 @@ export function randomScene(random: () => number): Scene {
       ),
     })
   })
-  return { display: display(), boxes }
+  return scene(boxes, display())
 }

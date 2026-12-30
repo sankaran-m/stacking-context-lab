@@ -35,3 +35,9 @@
     }
   }
 }
+
+// Base UI hides a closing panel one frame later, to wait for animations. There are none here, and
+// both panels would show for that frame.
+.panel[inert] {
+  display: none;
+}

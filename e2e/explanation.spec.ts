@@ -9,15 +9,21 @@ const covered = (page: Page) => page.locator('[data-part="covered"]')
 
 /** Collects everything that screen readers would hear from now on. */
 const listen = (page: Page) =>
-  page.getByRole('status').evaluate((status) => {
-    const heard: string[] = []
-    Object.assign(window, { heard })
-    new MutationObserver(() => heard.push(status.textContent)).observe(status, {
-      childList: true,
-      characterData: true,
-      subtree: true,
+  page
+    .getByRole('status')
+    .first()
+    .evaluate((status) => {
+      const heard: string[] = []
+      Object.assign(window, { heard })
+      new MutationObserver(() => heard.push(status.textContent)).observe(
+        status,
+        {
+          childList: true,
+          characterData: true,
+          subtree: true,
+        },
+      )
     })
-  })
 const readHeard = (page: Page) =>
   page.evaluate(() => (window as unknown as { heard: string[] }).heard)
 

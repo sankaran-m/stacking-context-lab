@@ -36,6 +36,11 @@ A top bar button SHALL return the open scene to how it starts, select the box it
 - **THEN** the message reads "Scene reset"
 - **AND** Card is back where the user moved it
 
+#### Scenario: Nothing to undo
+
+- **WHEN** the user presses Reset and the scene had not changed
+- **THEN** the message reads "Scene reset", without Undo
+
 #### Scenario: Reset another scene
 
 - **WHEN** the user opens "Gallery arrow", sets Toolbar to `z-index: 3` and presses Reset

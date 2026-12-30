@@ -4,6 +4,7 @@ import type { Geometry, Vector } from '../engine/geometry.ts'
 import { giveBackRoom } from '../engine/growth.ts'
 import { moveBox, moveIntoFrame } from '../engine/move.ts'
 import { findBox, type Scene } from '../engine/scene.ts'
+import { fileOf } from '../scenes/scene-files.ts'
 import { record, stepBack, stepForward, type History } from './history.ts'
 import { isEqual } from './is-equal.ts'
 import {
@@ -61,8 +62,12 @@ export function redo() {
 /** Takes back an unfinished drag or resize too, because it started from the scene of now. */
 function restore(step: (history: History) => History) {
   cancelGesture()
-  const history = step(store.get().history)
+  const { scene, history: before } = store.get()
+  const history = step(before)
   draw({ scene: history.present, history })
+  if (history.present.file !== scene.file) {
+    return select(fileOf(history.present).selected)
+  }
   const { selected } = store.get().view
   select(
     selected !== null && findBox(history.present, selected) ? selected : null,

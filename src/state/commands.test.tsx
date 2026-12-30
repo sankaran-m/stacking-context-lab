@@ -54,11 +54,11 @@ describe('Commands', () => {
       commit(changeBox(scene, 'header', { x, y }))
     }
 
-    // The frame is 880 × 792px and Header 600 × 96px.
+    // The frame is 880 × 767px and Header 600 × 96px.
     it.each([
       [2000, 24, 280, 24],
       [-700, -500, 0, 0],
-      [40, 900, 40, 696],
+      [40, 900, 40, 671],
       [40, 24, 40, 24],
     ])('moves a box from %s, %s to %s, %s', (x, y, left, top) => {
       place(x, y)

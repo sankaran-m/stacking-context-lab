@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { flushSync } from 'react-dom'
 import { describe, expect, it } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
@@ -47,5 +48,14 @@ describe('Tabs', () => {
     await tab('Two').click()
     await expect.element(page.getByText('First panel')).toBeInTheDocument()
     await expect.element(page.getByText('First panel')).not.toBeVisible()
+  })
+
+  it('hides the old panel as soon as the new one opens', async () => {
+    await render(<Example />)
+    flushSync(() => (tab('Two').element() as HTMLElement).click())
+    const shown = [...document.querySelectorAll('[role="tabpanel"]')]
+      .filter((panel) => panel.checkVisibility())
+      .map(({ textContent }) => textContent)
+    expect(shown).toEqual(['Second panel'])
   })
 })

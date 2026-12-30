@@ -1,12 +1,11 @@
 import type { BoxColor, Scene } from '../../src/engine/scene.ts'
-import { child, parent } from './build-scene.ts'
+import { child, parent, scene } from './build-scene.ts'
 import type { ExpectedBox, ExpectedScene } from './expected-results.ts'
 
 /** Turns a recorded scene into the app's own scene. Box names are unique, so they serve as ids. */
 export function toScene({ display, boxes }: ExpectedScene): Scene {
-  return {
-    display,
-    boxes: boxes.map((box) =>
+  return scene(
+    boxes.map((box) =>
       parent(box.name, {
         ...shared(box),
         display: box.display ?? 'block',
@@ -18,7 +17,8 @@ export function toScene({ display, boxes }: ExpectedScene): Scene {
         ),
       }),
     ),
-  }
+    display,
+  )
 }
 
 function shared(box: ExpectedBox) {

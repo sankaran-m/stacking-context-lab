@@ -1,3 +1,4 @@
+import { askAbout } from '../engine/questions.ts'
 import { plainParent, type ChildBox, type ParentBox } from '../engine/scene.ts'
 import type { SceneFile } from './scene-file.ts'
 
@@ -34,9 +35,15 @@ export const zIndexTrap: SceneFile = {
     lead: 'scene.zIndexTrap.lead',
     detail: 'scene.zIndexTrap.detail',
   },
+  solved: {
+    lead: 'scene.zIndexTrap.solvedLead',
+    detail: 'scene.zIndexTrap.solvedDetail',
+  },
+  isSolved: (scene) => askAbout(scene).isFrontToBack('modal', 'header'),
   selected: modal.id,
   fit: { width: 680, height: 480 },
   scene: {
+    file: 'z-index-trap',
     display: 'block',
     boxes: [
       {

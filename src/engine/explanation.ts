@@ -157,7 +157,7 @@ function explainCovering(
     reason: isTrapped(selected)
       ? explainLevels(compared)
       : explainOrder(compared, members[0], selected),
-    fixes: findFixes(scene, selected, members, compared),
+    fixes: findFixes(scene, selected, compared),
   }
 }
 

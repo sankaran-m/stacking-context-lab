@@ -11,7 +11,7 @@ export function findLayoutProblems() {
     !element.closest('[data-part="frame"]') &&
     // Only for screen readers.
     !element.closest('[role="status"]') &&
-    element.checkVisibility()
+    element.checkVisibility({ visibilityProperty: true })
   const hasText = (node: Node) =>
     node.nodeType === Node.TEXT_NODE && Boolean(node.textContent?.trim())
 

@@ -48,7 +48,12 @@ The view SHALL list boxes that overlap the selected box by more than 1px, separa
 
 ### Requirement: Fixes that work
 
-The view SHALL offer one-click fixes for covered, trapped and cut-off boxes. Each SHALL be tested on a copy of the scene first and offered only if it works. At most three SHALL be shown per covering entry, and the same fix SHALL NOT appear twice.
+The view SHALL offer one-click fixes for covered, trapped and cut-off boxes. Each SHALL be tested on a copy of the scene first and offered only if it works. Each covering entry SHALL show at most three, none of them twice, and SHALL leave out the fixes that are already offered for a trapped box. Applying one SHALL keep every box where it is on screen, as far as possible, and SHALL be one undoable step.
+
+#### Scenario: Focus after a fix
+
+- **WHEN** the user presses a fix with the keyboard, and the fix is not needed any more
+- **THEN** keyboard focus moves to the view
 
 #### Scenario: Fixes for Modal
 

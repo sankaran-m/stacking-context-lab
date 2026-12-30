@@ -24,7 +24,7 @@ describe('zIndexTrap', () => {
   })
 
   it('starts with Modal selected', () => {
-    const selected = findBox(zIndexTrap.scene, zIndexTrap.selected!)
+    const selected = findBox(zIndexTrap.scene, zIndexTrap.selected)
     expect(selected?.box.name).toBe('Modal')
   })
 })

@@ -1,6 +1,6 @@
 # Visual design
 
-The intended look of Stacking Context Lab. Specs define behaviour; this file defines appearance. Reference screens are in `screens/`: `desktop-light`, `desktop-dark`, `laptop` (1100px), `tablet` (800px), `phone` (390px), `view-3d` and `outlines`.
+The intended look of Stacking Context Lab. Specs define behaviour; this file defines appearance. Reference screens are in `screens/`: `desktop-light`, `desktop-dark`, `laptop` (1100px), `tablet` (800px), `phone` (390px), `solved`, `view-3d` and `outlines`.
 
 ## Colour
 
@@ -73,7 +73,8 @@ Demo boxes look the same in both themes. Text is `oklch(20.44% 0 0)`. Boxes on t
 ## Layout
 
 - Top bar 48px. Left panel 244px, or 216px at 1240px or less. Inspector 316px by default.
-- Introduction strip: padding 10px 16px, or 8px 14px in the narrow layout. Text up to 78 characters wide.
+- Introduction strip: padding 10px 16px, or 8px 14px in the narrow layout. Text up to 78 characters wide. Above 1240px, the scene menu is 210px wide, to the right of the text, with "Next scene" below it. Otherwise it is up to 240px wide, and both are in one row above the text. The strip is as high as the longer of its two texts.
+- Solved scene: a check mark and "Solved" in 600, both in `--passed`, before what to remember.
 - The explanation takes at least 45% of the inspector height.
 - Narrow layout: the panel under the tabs is 36% of the window height, at least 180px. Tabs are 40px high.
 - Stage toolbar: centred, 16px from the bottom, or 10px in the narrow layout.

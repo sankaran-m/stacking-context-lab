@@ -52,11 +52,10 @@ export function applyFix(scene: Scene, fix: Fix): Scene {
   }
 }
 
-/** Finds changes that bring a box in front of all boxes that cover it for the same reason. */
+/** Finds changes that bring a box in front of the one it is compared with. */
 export function findFixes(
   scene: Scene,
   selected: StackedBox,
-  covering: StackedBox[],
   { front, back }: Compared,
 ): Fix[] {
   const releasing = back === selected ? [] : release(selected, back)
@@ -68,9 +67,7 @@ export function findFixes(
   ]
   return candidates.filter((fix) => {
     const find = stackWith(scene, fix)
-    return covering.every(
-      (other) => comparePaint(find(selected), find(other)) > 0,
-    )
+    return comparePaint(find(selected), find(front)) > 0
   })
 }
 
@@ -98,7 +95,8 @@ function stackWith(scene: Scene, fix: Fix) {
 
 /**
  * Makes a parent a stacking context, so that its children cannot go behind it. A parent with a
- * child behind it has no options yet, because each of them would do the same.
+ * child behind it has no options yet, because each of them would do the same. The other children
+ * can still cover this one, which is what a negative level is for.
  */
 function isolate({ box: { id, name } }: StackedBox): Fix {
   return {

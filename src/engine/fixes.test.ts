@@ -47,15 +47,18 @@ describe('findFixes', () => {
     ])
   })
 
-  it('leaves out a fix that beats only some boxes of the entry', () => {
+  it('isolates a parent even if another child still covers the box', () => {
     const children = [
       child('C', { zIndex: -1 }),
       child('D', { position: 'static' }),
     ]
     const input = scene([parent('A', { ...plain, children })])
-    // Isolating A would bring C in front of A, but not in front of D.
+    // With A isolated, C is between A and D. A negative level is meant for that.
     expect(fixesIn(input, 'C').entries.map(labelsOf)).toEqual([
-      [['fix.setLevel', 'C', 1]],
+      [
+        ['fix.isolate', 'A', undefined],
+        ['fix.setLevel', 'C', 1],
+      ],
     ])
   })
 
@@ -207,7 +210,7 @@ describe('Fixes in random scenes', () => {
     return (id: string) => boxes.find(({ box }) => box.id === id)!
   }
 
-  it('puts the box in front of every box of the entry', () => {
+  it('puts the box in front of every box of the entry, or of the isolated one', () => {
     let count = 0
     const failed: string[] = []
     for (const { input, id, explanation } of everyCase()) {
@@ -215,7 +218,9 @@ describe('Fixes in random scenes', () => {
         for (const fix of fixes) {
           count++
           const find = stackFixed(input, fix)
-          const isBehind = title.list!.some(
+          const rivals =
+            fix.label.key === 'fix.isolate' ? [fix.id] : title.list!
+          const isBehind = rivals.some(
             (other) => comparePaint(find(id), find(other)) < 0,
           )
           if (isBehind) failed.push(`${id}: ${fix.label.key} on ${fix.id}`)

@@ -54,6 +54,13 @@ describe('findLayoutProblems', () => {
 
   it.each([
     [
+      'hidden text that keeps its space',
+      <>
+        <p style={at(0, 40)}>Shown</p>
+        <p style={{ ...at(10, 45), visibility: 'hidden' }}>Hidden</p>
+      </>,
+    ],
+    [
       'text that is scrolled out of view',
       <div style={{ ...at(0, 0), height: 100, overflow: 'auto' }}>
         <p style={{ height: 500 }}>First</p>

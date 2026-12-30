@@ -9,7 +9,7 @@ import {
   type ParentBox,
   type Scene,
 } from '../engine/scene.ts'
-import { zIndexTrap } from '../scenes/z-index-trap.ts'
+import { fileOf, sceneFiles } from '../scenes/scene-files.ts'
 import { startHistory } from './history.ts'
 import {
   createState,
@@ -80,7 +80,7 @@ export function readSaved(text: string | null): SavedData | null {
   }
   const { scene } = data
   // A setting that is newer than the saved data gets its default.
-  const defaults = createState({ ...zIndexTrap, scene }).view
+  const defaults = createState({ ...fileOf(scene), scene }).view
   const view = { ...defaults, ...data.view }
   if (!hasShape(viewChecks)(view)) return null
   if (view.selected === null || findBox(scene, view.selected)) {
@@ -148,6 +148,7 @@ const childChecks: Checks<ChildBox> = {
 }
 
 const isDisplay = isOneOf(['block', 'flex'])
+const isFile = isOneOf(sceneFiles.map(({ scene }) => scene.file))
 const isChild = hasShape(childChecks)
 const isParent = hasShape<ParentBox>({
   ...childChecks,
@@ -162,6 +163,7 @@ const isParent = hasShape<ParentBox>({
 
 function isScene(value: unknown): value is Scene {
   if (!isRecord(value) || !isDisplay(value.display)) return false
+  if (!isFile(value.file)) return false
   if (!Array.isArray(value.boxes) || !value.boxes.every(isParent)) return false
   const ids = value.boxes.flatMap(({ id, children }) => [
     id,

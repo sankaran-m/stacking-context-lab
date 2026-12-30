@@ -51,7 +51,7 @@ interface TabPanelProps {
 }
 
 /** Stays mounted while hidden, so it keeps its scroll position and open sections. */
-export function TabPanel({ region, ...props }: TabPanelProps) {
+export function TabPanel({ region, className, ...props }: TabPanelProps) {
   const alwaysShown = region && {
     role: 'region',
     'aria-label': region,
@@ -60,5 +60,12 @@ export function TabPanel({ region, ...props }: TabPanelProps) {
     inert: false,
     tabIndex: undefined,
   }
-  return <BaseTabs.Panel {...props} {...alwaysShown} keepMounted />
+  return (
+    <BaseTabs.Panel
+      {...props}
+      className={[styles.panel, className].filter(Boolean).join(' ')}
+      {...alwaysShown}
+      keepMounted
+    />
+  )
 }

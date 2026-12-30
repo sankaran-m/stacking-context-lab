@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { child, parent, scene } from '../../tests/helpers/build-scene.ts'
+import { sceneFiles } from '../scenes/scene-files.ts'
 import { zIndexTrap } from '../scenes/z-index-trap.ts'
 import { readSaved } from './saving.ts'
 import { createState, type View } from './store.ts'
@@ -64,10 +65,13 @@ describe('readSaved', () => {
     expect(read(saved)).toEqual(saved)
   })
 
-  it('accepts what the lab starts with', () => {
-    const { scene, view } = createState(zIndexTrap)
-    expect(read({ scene, view })).toEqual({ scene, view })
-  })
+  it.each(sceneFiles.map((file) => [file.scene.file, file] as const))(
+    'accepts how a scene starts: %s',
+    (_, file) => {
+      const { scene, view } = createState(file)
+      expect(read({ scene, view })).toEqual({ scene, view })
+    },
+  )
 
   it('accepts an empty Stage and no selection', () => {
     const empty = { scene: scene([]), view: { ...view, selected: null } }
@@ -116,6 +120,7 @@ describe('readSaved', () => {
 
   it.each([
     ['an unknown panel', ['view', 'tab'], 'colors'],
+    ['an unknown scene', ['scene', 'file'], 'z-index-maze'],
     ['an unknown position', ['scene', 'boxes', '0', 'position'], 'floating'],
     ['an unknown color', ['scene', 'boxes', '0', 'color'], 'red'],
     ['a level that is not whole', ['scene', 'boxes', '0', 'zIndex'], 1.5],

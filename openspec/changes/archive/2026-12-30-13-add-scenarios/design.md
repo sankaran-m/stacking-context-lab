@@ -51,7 +51,7 @@ The result is worked out again after each change and never saved.
 
 ### 5. The strip shows either the introduction or what to remember
 
-Both texts take up the same space in the layout, and only one is visible. The strip therefore keeps its height, and the Stage does not move when a scene is solved. "Next scene" is a normal button below the text. It disappears with the solved text, so focus moves to the menu.
+Both texts take up the same space in the layout, and only one is visible. The strip therefore keeps its height, and the Stage does not move when a scene is solved. Above 1240px, the menu is to the right of the text, with "Next scene" below it. At 1240px and less, both are in one row above the text. The button disappears with the solved text, so focus moves to the menu.
 
 ### 6. Ids are unique across all scenes
 
@@ -158,12 +158,12 @@ Alert is selected. Area to fit: 680 × 480.
 
 ### What happens in each scene
 
-"Button" marks a change that the explanation should offer as a fix. This follows from the rules in `12-add-explanations`, which was not built yet when the scenes were tried. The changes themselves were tried, the buttons were not.
+"Button" marks a change that the explanation should offer as a fix. In "Banner behind a photo" it offers none, because raising Product, the box that is compared, does not help. The note under `z-index` names both solutions there. In "Hidden ribbon", isolation leaves Text in front of Ribbon. It is offered all the same, because it does what it says: Ribbon is no longer behind Quote.
 
 | #   | Solved when                                                                 | Tried first, and what happens                                                                     | Changes that solve it                                                                                                                                                        |
 | --- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1   | Menu is in front of Caption, Caption of Photo, and Photo of Post            | Caption to `z-index: 1` (button): it covers Menu too                                              | Move Caption one place later · Photo to `static` · Caption and Menu both to `z-index: 1`                                                                                     |
-| 2   | Banner is in front of Photo, and Photo of Product                           | Banner to `z-index: 9999`: nothing changes                                                        | Banner to `relative` (button, with `z-index: 1`) · Product to `flex`                                                                                                         |
+| 2   | Banner is in front of Photo, and Photo of Product                           | Banner to `z-index: 9999`: nothing changes                                                        | Banner to `relative` · Product to `flex`                                                                                                                                     |
 | 3   | Toolbar is in front of Article, comes before it, and is `sticky` or `fixed` | Toolbar one place later: it covers Article, but ends up below it on the page                      | Toolbar to `z-index: 1` (button) · Article to `static`                                                                                                                       |
 | 4   | Menu is in front of Toolbar, Toolbar of Arrow and Photo, and Arrow of Photo | Toolbar to `z-index: 3` (button): it covers Menu                                                  | Isolation on Gallery · Gallery to `z-index: 0` · Toolbar to 3 and Menu to 4                                                                                                  |
 | 5   | Text is in front of Ribbon, and Ribbon of Quote                             | Ribbon to `z-index: 1` (button), 0 or `auto`: it covers Text                                      | Isolation on Quote (button) · Quote to `z-index: 0` · Ribbon to `auto` and Text to `relative`                                                                                |

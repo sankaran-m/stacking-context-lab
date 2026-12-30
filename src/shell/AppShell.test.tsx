@@ -188,7 +188,7 @@ describe('AppShell', () => {
       }
       await renderApp({
         width,
-        scene: { display: 'block', boxes: [highest, ...rest] },
+        scene: { ...zIndexTrap.scene, boxes: [highest, ...rest] },
       })
       showMessage({ key: 'message.sceneReset' })
       const message = page.getByText('Scene reset')

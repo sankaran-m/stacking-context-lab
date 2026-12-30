@@ -15,6 +15,8 @@ type SelectProps<T extends string> = FieldLabelProps & {
   value: T
   options: SelectOption<T>[]
   disabled?: boolean
+  /** The part that takes keyboard focus. */
+  ref?: React.Ref<HTMLButtonElement>
   onChange: (value: T) => void
 }
 
@@ -22,6 +24,7 @@ export function Select<T extends string>({
   value,
   options,
   disabled,
+  ref,
   onChange,
   ...label
 }: SelectProps<T>) {
@@ -38,7 +41,10 @@ export function Select<T extends string>({
         <BaseSelect.Label className={field.label}>
           <FieldLabel {...label} />
         </BaseSelect.Label>
-        <BaseSelect.Trigger className={`${field.control} ${styles.trigger}`}>
+        <BaseSelect.Trigger
+          ref={ref}
+          className={`${field.control} ${styles.trigger}`}
+        >
           <BaseSelect.Value className={styles.value}>
             <span translate={selected?.translate}>{selected?.label}</span>
           </BaseSelect.Value>

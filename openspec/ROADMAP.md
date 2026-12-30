@@ -27,7 +27,7 @@ Stacking Context Lab is built in 18 changes. Each one depends on the one before 
 
 ## Scenarios
 
-The scenes planned for `13-add-scenarios` (1 to 8), `14-add-clipping` (9) and `15-add-top-layer` (10). The starting scene stays as the introduction. The design of each change lists the exact boxes, what users try first and which changes solve the scene. The scenes and these changes were tried in a browser. The proposals still have to be approved.
+The scenes planned for `13-add-scenarios` (1 to 8), `14-add-clipping` (9) and `15-add-top-layer` (10). The starting scene stays as the introduction. The design of each change lists the exact boxes, what users try first and which changes solve the scene. The scenes and these changes were tried in a browser.
 
 | #   | What the developer sees                                            | What they learn to choose                                                                         |
 | --- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |

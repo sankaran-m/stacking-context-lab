@@ -44,7 +44,7 @@ export function parent(name: string, values: ParentInput = {}): ParentBox {
 }
 
 export function scene(boxes: ParentBox[], display: Display = 'block'): Scene {
-  return { display, boxes }
+  return { file: 'z-index-trap', display, boxes }
 }
 
 export function startingScene(): Scene {

@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test'
+import { changeBox } from '../../src/engine/scene.ts'
+import { hiddenRibbon } from '../../src/scenes/hidden-ribbon.ts'
+import { openScene } from '../helpers/saved-data.ts'
 import { box } from '../helpers/stage-page.ts'
 
 const folder = 'openspec/design/screens'
@@ -28,4 +31,27 @@ test.describe('Design images', () => {
       })
     })
   }
+
+  test.describe('solved', () => {
+    test.use({ viewport: { width: 1440, height: 900 } })
+
+    test('takes solved.png', async ({ page }) => {
+      const { scene } = hiddenRibbon
+      const options = {
+        isolation: true,
+        opacity: false,
+        transform: false,
+        filter: false,
+      }
+      await openScene(
+        page,
+        changeBox(scene, 'hidden-ribbon.quote', { options }),
+      )
+      await expect(
+        page.getByRole('button', { name: 'Next scene' }),
+      ).toBeVisible()
+      await page.evaluate(() => document.fonts.ready)
+      await page.screenshot({ path: `${folder}/solved.png` })
+    })
+  })
 })

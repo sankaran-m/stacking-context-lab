@@ -75,6 +75,8 @@ export const plainParent = {
 
 /** The Stage and its boxes. Boxes nest one level deep. */
 export interface Scene {
+  /** The name of the scene file it was opened from, so that undo also brings back its texts. */
+  file: string
   display: Display
   boxes: ParentBox[]
 }

@@ -4,27 +4,83 @@
   --code-background: var(--muted);
   --code-padding: 4px;
 
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 210px;
+  gap: 6px 24px;
   padding: 10px 16px;
   border-bottom: 1px solid var(--border);
   font-size: var(--text-reading);
   line-height: 1.5;
+
+  @include compact {
+    grid-template-columns: minmax(0, 1fr);
+  }
 
   @include narrow {
     padding: 8px 14px;
   }
 }
 
-.text {
+.controls {
+  display: grid;
+  align-content: start;
+  justify-items: end;
+  gap: 8px;
+
+  // Room for the button, so the strip keeps its height when the button appears.
+  min-height: calc(2 * var(--control-height) + 8px);
+  font-size: var(--text);
+
+  > :first-child {
+    width: 100%;
+  }
+
+  // Beside the text in a large window, and in one row above it otherwise.
+  @include large {
+    grid-area: 1 / 2;
+  }
+
+  @include compact {
+    grid-template-columns: minmax(0, 240px) auto;
+    justify-content: start;
+    min-height: 0;
+  }
+}
+
+.texts {
+  display: grid;
   max-width: 78ch;
 }
 
-.lead {
+.problem,
+.solution {
+  grid-area: 1 / 1;
+  text-wrap: pretty;
+
+  &[data-hidden] {
+    visibility: hidden;
+  }
+}
+
+.problem > .lead {
   font-weight: 600;
 }
 
-.detail {
+.problem > .detail {
   color: var(--muted-foreground);
+}
 
+.solved {
+  color: var(--passed);
+
+  svg {
+    display: inline;
+    margin-right: 4px;
+    vertical-align: -2px;
+  }
+}
+
+.detail {
   @include narrow {
     .introduction:not([data-open]) & {
       display: none;

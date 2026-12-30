@@ -189,9 +189,9 @@ test.describe('Box movement', () => {
           type: type as 'touchStart',
           touchPoints: x === undefined ? [] : [{ x, y: y! }],
         })
-      await touch('touchStart', start.x + 20, start.y + 200)
+      await touch('touchStart', start.x + 20, start.y + 100)
       for (const step of [5, 15, 30]) {
-        await touch('touchMove', start.x + 20 + step, start.y + 200 + step)
+        await touch('touchMove', start.x + 20 + step, start.y + 100 + step)
       }
       await touch('touchEnd')
       await expect.poll(async () => (await readBox(page, 'card')).x).toBe(30)

@@ -199,12 +199,87 @@
     "isolate": "Add <css>isolation: isolate</css> to <b>{{name}}</b>"
   },
   "scene": {
+    "menu": "Scene",
+    "solved": "Solved",
+    "next": "Next scene",
     "showMore": "Show more",
     "showLess": "Show less",
     "zIndexTrap": {
       "title": "z-index trap",
       "lead": "<b>Modal</b> has <css>z-index: 9999</css>, but <b>Header</b> covers it with just 10.",
-      "detail": "<b>Modal</b> is inside <b>Card</b>, which is a stacking context with <css>z-index: 1</css>. To the rest of the page, <b>Modal</b> is only as high as <b>Card</b>."
+      "detail": "<b>Modal</b> is inside <b>Card</b>, which is a stacking context with <css>z-index: 1</css>. To the rest of the page, <b>Modal</b> is only as high as <b>Card</b>.",
+      "solvedLead": "A <css>z-index</css> only counts inside the stacking context that the box is in.",
+      "solvedDetail": "To bring <b>Modal</b> to the front, change <b>Card</b> or move <b>Modal</b> out of it."
+    },
+    "photoAndCaption": {
+      "title": "Photo and caption",
+      "lead": "<b>Caption</b> should be in front of <b>Photo</b>, but <b>Photo</b> covers it.",
+      "detail": "None of these boxes has a <css>z-index</css>. <b>Menu</b> should stay in front of both, so see if the order or the <css>position</css> of a box is enough.",
+      "solvedLead": "When levels match, the box that comes later in the DOM is in front, so moving <b>Caption</b> after <b>Photo</b> is enough.",
+      "solvedDetail": "If you give one box a <css>z-index</css>, the boxes around it soon need one too."
+    },
+    "bannerBehindPhoto": {
+      "title": "Banner behind a photo",
+      "lead": "<b>Banner</b> has <css>z-index: 50</css>, but <b>Photo</b> still covers it.",
+      "detail": "A higher number changes nothing. Find out why the browser ignores this one.",
+      "solvedLead": "A <css>z-index</css> only counts if the <css>position</css> of the box isn’t <css>static</css>, or if its parent uses <css>flex</css> or <css>grid</css>.",
+      "solvedDetail": "Check that first when a number does nothing."
+    },
+    "stickyToolbar": {
+      "title": "Sticky toolbar",
+      "lead": "<b>Toolbar</b> should stay in front while you scroll, but <b>Article</b> slides over it.",
+      "detail": "Scroll the Stage to see it. Then find the smallest <css>z-index</css> that keeps <b>Toolbar</b> in front.",
+      "solvedLead": "A <css>z-index</css> of 1 is enough, because no other box here has one.",
+      "solvedDetail": "A higher number wouldn’t do more. It would only make the next box need an even higher one."
+    },
+    "galleryArrow": {
+      "title": "Gallery arrow",
+      "lead": "<b>Arrow</b> belongs to <b>Gallery</b>, but it shows in front of <b>Toolbar</b>.",
+      "detail": "If you raise <b>Toolbar</b>, it covers <b>Menu</b> as well. Change <b>Gallery</b> instead, so that the numbers inside it stop counting for the rest of the page.",
+      "solvedLead": "With <css>isolation: isolate</css>, the numbers inside a box only count in there.",
+      "solvedDetail": "The rest of the page doesn’t have to go higher than them."
+    },
+    "hiddenRibbon": {
+      "title": "Hidden ribbon",
+      "lead": "<b>Ribbon</b> has <css>z-index: -1</css> to be behind <b>Text</b>, but it ends up behind <b>Quote</b> too.",
+      "detail": "It should be in front of <b>Quote</b> and behind <b>Text</b>. A higher number puts it in front of both, so see what you can change on <b>Quote</b>.",
+      "solvedLead": "A negative number is safe inside a stacking context, because it can’t put a box behind that context.",
+      "solvedDetail": "Adding <css>isolation: isolate</css> to <b>Quote</b> makes it one, and changes nothing else."
+    },
+    "datePickerInRow": {
+      "title": "Date picker in a row",
+      "lead": "<b>Date picker</b> has <css>z-index: 10</css>, but <b>Row 2</b> covers it.",
+      "detail": "This started when both rows got <css>opacity: 0.95</css>. A higher number doesn’t help, so look at the row that <b>Date picker</b> is in.",
+      "solvedLead": "An <css>opacity</css> below 1 makes a box a stacking context, and so do <css>transform</css> and <css>filter</css>.",
+      "solvedDetail": "If <b>Row 1</b> needs the effect, move <b>Date picker</b> out of it."
+    },
+    "fixedVideoPlayer": {
+      "title": "Fixed video player",
+      "lead": "<b>Player</b> is <css>fixed</css>, but it scrolls away with <b>Article</b>.",
+      "detail": "Scroll the Stage to see it. A <css>fixed</css> box should stay put, so find out what <b>Article</b> does to it.",
+      "solvedLead": "With <css>transform</css> or <css>filter</css> on its parent, a <css>fixed</css> box is positioned from that parent instead of the viewport.",
+      "solvedDetail": "If <b>Article</b> needs the effect, move <b>Player</b> out of it."
+    },
+    "drawerAndAlert": {
+      "title": "Drawer and alert",
+      "lead": "<b>Alert</b> should be in front of everything, but <b>Drawer</b> covers it.",
+      "detail": "Both have <css>z-index: 20</css>, and <b>Drawer</b> comes later in the DOM. <b>Drawer</b> still has to be in front of <b>Toolbar</b>.",
+      "solvedLead": "When levels match, the order in the DOM decides, and that order can change.",
+      "solvedDetail": "Give each part of a page its own level, such as 10 for toolbars, 20 for drawers and 30 for alerts."
+    },
+    "cutOffMenu": {
+      "title": "Cut-off menu",
+      "lead": "<b>Menu</b> should reach over <b>Details</b>, but part of it is missing.",
+      "detail": "It looks covered, but a higher <css>z-index</css> doesn’t bring it back. <b>Panel</b> should still cut off <b>Photo</b>.",
+      "solvedLead": "<b>Menu</b> wasn’t covered, it was cut off, and no <css>z-index</css> changes that.",
+      "solvedDetail": "Move the box out of the parent that cuts it off, or make it <css>fixed</css>."
+    },
+    "modalAndMenu": {
+      "title": "Modal and menu",
+      "lead": "<b>Header</b> covers <b>Modal</b>, and <b>Card</b> cuts off <b>Menu</b>.",
+      "detail": "Raising <b>Card</b> would put all of it in front of <b>Header</b>. Under Properties, open <b>Modal</b> and <b>Menu</b> in the top layer instead.",
+      "solvedLead": "Use <css>dialog</css> for something people have to answer first, and <css>popover</css> for menus and hints.",
+      "solvedDetail": "Keep <css>z-index</css> for everything else, because nothing on the page can go in front of the top layer."
     }
   },
   "message": {
@@ -226,7 +301,8 @@
     "positionedFromViewport_other": "<names/> are now positioned from the viewport",
     "cssCopied": "CSS copied",
     "htmlCopied": "HTML copied. Save it as an .html file to open it in a browser.",
-    "copyBlocked": "Your browser blocked copying. Allow clipboard access for this page, then try again."
+    "copyBlocked": "Your browser blocked copying. Allow clipboard access for this page, then try again.",
+    "sceneOpened": "You opened another scene. Undo brings back your changes."
   },
   "shortcut": {
     "undoRedo": "Undo or redo",
@@ -256,5 +332,34 @@
     "advice": "Reload the page to continue where you left off. If this happens again, start over with the first scene.",
     "reload": "Reload the page",
     "startOver": "Start over"
+  },
+  "clip": {
+    "note": "Cuts off everything outside <b>{{name}}</b>, so <b>{{name}}</b> doesn’t grow. This doesn’t create a stacking context.",
+    "notCutOff_one": "<names/> isn’t cut off, because it isn’t positioned from <b>{{parent}}</b>.",
+    "notCutOff_other": "<names/> aren’t cut off, because they aren’t positioned from <b>{{parent}}</b>.",
+    "hint": "Cut off",
+    "title": "<b>{{name}}</b> is cut off by <b>{{parent}}</b>",
+    "entry": "Cut off by <b>{{parent}}</b>",
+    "partly": "<b>{{parent}}</b> has <css>overflow: clip</css>, so the part of <b>{{name}}</b> outside it isn’t drawn.",
+    "completely": "<b>{{parent}}</b> has <css>overflow: clip</css>, and <b>{{name}}</b> is completely outside it, so none of it is drawn.",
+    "noLevelHelps": "A <css>z-index</css> can’t bring it back.",
+    "setFixed": "Set <b>{{name}}</b> to <css>position: fixed</css>"
+  },
+  "topLayer": {
+    "name": "top layer",
+    "field": "Top layer",
+    "off": "Off",
+    "dialogNote": "In front of everything on the page. The rest of the page can’t be used until the dialog closes.",
+    "popoverNote": "In front of everything on the page. The rest of the page can still be used.",
+    "positionNote": "A box in the top layer is positioned from the viewport.",
+    "levelNote": "<css>z-index</css> has no effect in the top layer. The box that opened last is in front.",
+    "dialogCss": "On a real page, this is a <css>dialog</css> element opened with <css>showModal()</css>. Here, the lab draws it last in its frame, because a real one would cover the lab too.",
+    "popoverCss": "On a real page, this box has the <css>popover</css> attribute and opens with <css>showPopover()</css>. Here, the lab draws it last in its frame, because a real one would cover the lab too.",
+    "childAnchor": "<b>{{name}}</b> is in the top layer, so its parent and its <css>z-index</css> don’t matter.",
+    "boxAnchor": "<b>{{name}}</b> is in the top layer, so its <css>z-index</css> doesn’t matter.",
+    "heldDetail": "<b>{{parent}}</b> is a stacking context because of <reasons/>. To the rest of the page, everything in <b>{{parent}}</b> is in the top layer.",
+    "overPage": "<b>{{front}}</b> is in the top layer, which is in front of everything on the page.",
+    "both": "<b>{{front}}</b> and <b>{{back}}</b> are both in the top layer. The box that opened last is in front. The lab opens them in DOM order, so here that’s <b>{{front}}</b>.",
+    "spoken": "<b>{{name}}</b>, <css>{{position}}</css>, top layer, stacking context"
   }
 }

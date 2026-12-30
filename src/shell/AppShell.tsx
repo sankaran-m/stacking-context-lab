@@ -1,7 +1,7 @@
 import { Stage } from '../stage/Stage.tsx'
 import { StageToolbar } from '../stage/StageToolbar.tsx'
 import { ExplanationProvider } from '../state/ExplanationProvider.tsx'
-import { Announcer } from './Announcer.tsx'
+import { Announcer, SolvedAnnouncer } from './Announcer.tsx'
 import { Introduction } from './Introduction.tsx'
 import { Panels } from './Panels.tsx'
 import { TopBar } from './TopBar.tsx'
@@ -20,6 +20,7 @@ export function AppShell() {
         </main>
         <Panels />
         <Announcer />
+        <SolvedAnnouncer />
       </div>
     </ExplanationProvider>
   )

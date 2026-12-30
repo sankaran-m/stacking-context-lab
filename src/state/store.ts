@@ -6,8 +6,6 @@ import { zIndexTrap } from '../scenes/z-index-trap.ts'
 import { startHistory, type History } from './history.ts'
 
 export interface AppState {
-  /** The scene that was opened last, as it is before any change. */
-  file: SceneFile
   /** What the Stage shows. */
   scene: Scene
   history: History
@@ -52,10 +50,11 @@ export interface Session {
 
 export const defaultInspectorWidth = 316
 
-export function createState(file: SceneFile): AppState {
-  const { scene, selected } = file
+export function createState({
+  scene,
+  selected,
+}: Pick<SceneFile, 'scene' | 'selected'>): AppState {
   return {
-    file,
     scene,
     history: startHistory(scene),
     view: {

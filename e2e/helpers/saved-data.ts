@@ -5,7 +5,7 @@ import { storageKey, type SavedData } from '../../src/state/saving.ts'
 import { createState } from '../../src/state/store.ts'
 
 /** Opens the lab as if this text had been saved there before. */
-export async function openSaved(page: Page, text: string) {
+export async function openSaved(page: Page, text: string, address = './') {
   await page.addInitScript(
     ([key, value]) => {
       // This runs for every load, but only the first one starts from the text.
@@ -14,11 +14,11 @@ export async function openSaved(page: Page, text: string) {
     },
     [storageKey, text],
   )
-  await page.goto('./')
+  await page.goto(address)
 }
 
-export function openScene(page: Page, scene: Scene) {
-  return openSaved(page, JSON.stringify({ scene, view: {} }))
+export function openScene(page: Page, scene: Scene, address?: string) {
+  return openSaved(page, JSON.stringify({ scene, view: {} }), address)
 }
 
 /** What the lab has saved, or what it starts with if nothing was saved yet. */
