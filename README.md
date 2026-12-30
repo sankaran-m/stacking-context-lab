@@ -79,3 +79,11 @@ To enable it in a GitHub repository:
 1. Open **Settings -> Pages -> Source** and select **GitHub Actions**.
 2. Push to `main` (or trigger **Publish to GitHub Pages** manually).
 3. Copy the published URL from the workflow run summary into this section once the first deploy succeeds.
+
+## Contributing
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) for setup, workflow and pull request checks, [`AGENTS.md`](AGENTS.md) for coding agent instructions (with [`CLAUDE.md`](CLAUDE.md) pointing to it), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) for community expectations, and [`SECURITY.md`](SECURITY.md) for reporting security issues via GitHub Issues.
+
+## License
+
+Free to use, modify and share under the [MIT License](LICENSE).
