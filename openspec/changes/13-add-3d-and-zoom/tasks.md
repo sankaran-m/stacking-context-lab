@@ -16,4 +16,4 @@
 ## 3. Checks
 
 - [ ] 3.1 Verify every shortcut listed in help works
-- [ ] 3.2 Compare the 3D view and outlines with the `view-3d` and `outlines` screens; verify layout and labels match
+- [ ] 3.2 Compare the 3D view and outlines with the `view-3d` and `outlines` screens; verify the layout matches, then replace both with `npm run screens`

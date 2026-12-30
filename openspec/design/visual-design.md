@@ -4,7 +4,7 @@ The intended look of Stacking Context Lab. Specs define behaviour; this file def
 
 ## Colour
 
-The palette is Vercel's [Geist](https://vercel.com/geist/colors), written in OKLCH. General tokens use the names from [shadcn/ui](https://ui.shadcn.com/docs/theming). The others are named after what they mean in the lab. `screens/design-system.png` shows both themes. The other screens show the layout, in earlier colours.
+The palette is Vercel's [Geist](https://vercel.com/geist/colors), written in OKLCH. General tokens use the names from [shadcn/ui](https://ui.shadcn.com/docs/theming). The others are named after what they mean in the lab. `screens/design-system.png` shows both themes. The other screens show only the layout, until screenshots of the app replace them.
 
 Panels, fields and buttons stay neutral. Colour is kept for meaning: purple for stacking contexts, red for covered, green for passed, amber for no effect, blue for selection.
 

@@ -21,3 +21,4 @@
 ## 4. Checks
 
 - [ ] 4.1 Run the integrity check, and compare notes, CSS, explanations and fixes for every box in the 61 expected scene cases; verify they pass
+- [ ] 4.2 Add `npm run screens`, which takes the design images from the app, and replace `desktop-light`, `desktop-dark`, `laptop`, `tablet` and `phone`; verify each new image has the layout of the old one

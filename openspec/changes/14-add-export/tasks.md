@@ -9,7 +9,7 @@
 ## 2. Whole-app checks
 
 - [ ] 2.1 Run every unit, browser and integrity test, and all 424 expected cases, against the production build served from a sub-folder; verify all pass
-- [ ] 2.2 Compare the app with every screen in `openspec/design/screens/`; verify any difference is minor or required by a spec
+- [ ] 2.2 Run `npm run screens` and compare every image in `openspec/design/screens/` with its committed version; verify each difference is intended and no image predates the app
 - [ ] 2.3 Run the main path in the Safari and Firefox engines; verify fixes, drag, 3D, undo, reload and export work
 - [ ] 2.4 Review `README.md` against the finished app; verify each command runs as written
 - [ ] 2.5 Run the whole app in the made-up test language at 1440 and 390px; verify no English text and no overlaps
