@@ -50,6 +50,14 @@ export type PanelTab = (typeof panelTabs)[number]
 export const explanationViews = ['explain', 'css'] as const
 export type ExplanationView = (typeof explanationViews)[number]
 
+export interface ContextMenuRequest {
+  kind: 'box' | 'stage'
+  boxId: string | null
+  source: 'stage' | 'layers'
+  point: { x: number; y: number } | null
+  anchor: HTMLElement
+}
+
 export interface Session {
   geometry: Geometry | null
   /** The scene that `geometry` belongs to. For a moment, it can be older than `scene`. */
@@ -63,6 +71,10 @@ export interface Session {
   is3d: boolean
   /** Zoom percentage calculated to fit the current scene inside the visible Stage area. */
   fitZoom: number
+  /** Active right-click or keyboard context menu, if any. */
+  contextMenu: ContextMenuRequest | null
+  /** Requests inline renaming in the Layers tree. */
+  renameLayerId: string | null
 }
 
 export const defaultInspectorWidth = 316
@@ -94,6 +106,8 @@ export function createState({
       pointed: null,
       is3d: false,
       fitZoom: 100,
+      contextMenu: null,
+      renameLayerId: null,
     },
   }
 }

@@ -29,6 +29,7 @@ For translation:
 | Page description   | Find out why z-index isn’t doing what you expect. Move real CSS boxes around, see which one ends up in front, and learn what to change. |
 | Tooltips           | Undo · Redo · Reset the scene · Hide panels · Show panels · Copy the scene as an HTML page · Keyboard shortcuts                         |
 | Button with text   | Copy HTML                                                                                                                               |
+| Context menu       | Rename · Move to Stage · Move into · Switch to 3D · Switch to 2D                                                                        |
 | Narrow layout tabs | Layers · Properties · Explain                                                                                                           |
 | Inspector edge     | Drag to resize, double-click to reset                                                                                                   |
 

@@ -21,6 +21,7 @@ export function NameField({ id, name, color }: NameFieldProps) {
         {...field}
         className={`${fieldStyles.control} ${styles.name}`}
         aria-label={text('properties.name')}
+        data-field="name"
         autoComplete="off"
         spellCheck={false}
         onBlur={showName}

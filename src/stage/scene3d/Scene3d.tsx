@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { paintOrder, stackBoxes } from '../../engine/paint-order.ts'
 import { useText } from '../../i18n/use-text.ts'
 import { select } from '../../state/commands.ts'
-import type { ViewAngle } from '../../state/store.ts'
+import { changeSession, type ViewAngle } from '../../state/store.ts'
 import { useApp } from '../../state/use-app.ts'
 import { orbitAngle, setAngle } from '../../state/view-commands.ts'
 import { RichText } from '../../ui/RichText/RichText.tsx'
@@ -122,6 +122,27 @@ export function Scene3d() {
     stopDrag.current = stop
   }
 
+  function handleContextMenu(event: React.MouseEvent) {
+    event.preventDefault()
+    const sheet =
+      event.target instanceof Element
+        ? event.target.closest<HTMLElement>('[data-sheet]')
+        : null
+    const id = sheet?.dataset.sheet ?? null
+    const anchor = sheet ?? container.current
+    if (!anchor) return
+    if (id !== null) select(id)
+    changeSession({
+      contextMenu: {
+        kind: id === null ? 'stage' : 'box',
+        boxId: id,
+        source: 'stage',
+        point: { x: event.clientX, y: event.clientY },
+        anchor,
+      },
+    })
+  }
+
   const stageStyle = {
     '--scene-scale': String(scale),
   } as React.CSSProperties
@@ -136,6 +157,7 @@ export function Scene3d() {
       data-turn={angle.turn}
       aria-hidden="true"
       onPointerDown={handlePointerDown}
+      onContextMenu={handleContextMenu}
     >
       <p className={styles.tip}>{text('view3d.tip')}</p>
       <div className={styles.stage} style={stageStyle}>

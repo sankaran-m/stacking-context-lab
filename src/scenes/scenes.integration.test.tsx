@@ -311,7 +311,10 @@ const scenes: [SceneFile, unsolved: Change[], solved: Change[]][] = [
   [
     portaledTooltip,
     [
-      ['Tooltip to 9999', () => setZIndex(id(portaledTooltip, 'tooltip'), 9999)],
+      [
+        'Tooltip to 9999',
+        () => setZIndex(id(portaledTooltip, 'tooltip'), 9999),
+      ],
       ['Card to 100', () => setZIndex(id(portaledTooltip, 'card'), 100)],
       [
         'Tooltip as a popover',
@@ -319,7 +322,10 @@ const scenes: [SceneFile, unsolved: Change[], solved: Change[]][] = [
       ],
     ],
     [
-      ['Tooltip portaled', () => setPortal(id(portaledTooltip, 'tooltip'), true)],
+      [
+        'Tooltip portaled',
+        () => setPortal(id(portaledTooltip, 'tooltip'), true),
+      ],
       ['Tooltip to the Stage', toStage(id(portaledTooltip, 'tooltip'))],
     ],
   ],

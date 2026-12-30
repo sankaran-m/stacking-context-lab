@@ -139,7 +139,50 @@ export function Stage() {
     if (id) startMove(event.nativeEvent, id, getElements())
   }
 
+  function handleContextMenu(event: React.MouseEvent) {
+    if (store.get().session.gesture !== null) return
+    event.preventDefault()
+    const id = findBoxId(event.target)
+    if (id !== null) select(id)
+    const anchor =
+      event.target instanceof Element
+        ? (event.target.closest<HTMLElement>('[data-box]') ??
+          getElements().scroller)
+        : getElements().scroller
+    changeSession({
+      contextMenu: {
+        kind: id === null ? 'stage' : 'box',
+        boxId: id,
+        source: 'stage',
+        point: { x: event.clientX, y: event.clientY },
+        anchor,
+      },
+    })
+  }
+
   function handleKeyDown(event: React.KeyboardEvent) {
+    if (
+      event.key === 'ContextMenu' ||
+      (event.shiftKey && event.key === 'F10')
+    ) {
+      event.preventDefault()
+      const id = findBoxId(event.target)
+      const anchor =
+        event.target instanceof HTMLElement
+          ? event.target
+          : getElements().scroller
+      if (id !== null) select(id)
+      changeSession({
+        contextMenu: {
+          kind: id === null ? 'stage' : 'box',
+          boxId: id,
+          source: 'stage',
+          point: null,
+          anchor,
+        },
+      })
+      return
+    }
     const id = findBoxId(event.target)
     if (!id) return
     if (event.key === 'Escape') {
@@ -219,6 +262,7 @@ export function Stage() {
         data-shortcuts
         inert={is3d}
         onPointerDown={handlePointerDown}
+        onContextMenu={handleContextMenu}
         onKeyDown={handleKeyDown}
         onFocus={(event) => {
           const id = findBoxId(event.target)

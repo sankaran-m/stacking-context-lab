@@ -29,7 +29,11 @@ export function LayerTree() {
   const scene = useApp((state) => state.scene)
   const selected = useApp((state) => state.view.selected)
   const folded = useApp((state) => state.view.folded)
-  const [renaming, setRenaming] = useState<string | null>(null)
+  const renaming = useApp((state) => state.session.renameLayerId)
+  const setRenaming = useCallback(
+    (id: string | null) => changeSession({ renameLayerId: id }),
+    [],
+  )
   const [dragged, setDragged] = useState<string | null>(null)
   const [place, setPlace] = useState<Place | null>(null)
   const tree = useRef<HTMLDivElement>(null)
@@ -44,7 +48,7 @@ export function LayerTree() {
     if (hasFocus.current && renaming === null) current?.focus()
   }, [selected, renaming])
 
-  const stopRenaming = useCallback(() => setRenaming(null), [])
+  const stopRenaming = useCallback(() => setRenaming(null), [setRenaming])
 
   function choose(id: string | null) {
     select(id)
@@ -53,6 +57,24 @@ export function LayerTree() {
 
   function handleKeyDown(event: React.KeyboardEvent) {
     if (event.target instanceof HTMLInputElement) return
+    if (
+      event.key === 'ContextMenu' ||
+      (event.shiftKey && event.key === 'F10')
+    ) {
+      event.preventDefault()
+      const anchor = findRow(tree.current, selected)
+      if (!anchor) return
+      changeSession({
+        contextMenu: {
+          kind: selected === null ? 'stage' : 'box',
+          boxId: selected,
+          source: 'layers',
+          point: null,
+          anchor,
+        },
+      })
+      return
+    }
     if (event.altKey || event.ctrlKey || event.metaKey) return
     const step = stepInTree(layers, selected, event.key)
     if (step) {
@@ -121,6 +143,22 @@ export function LayerTree() {
       onDoubleClick={(event) => {
         const element = findRowElement(event.target)
         if (element && !isControl(event.target)) setRenaming(readId(element))
+      }}
+      onContextMenu={(event) => {
+        const element = findRowElement(event.target)
+        if (!element) return
+        event.preventDefault()
+        const id = readId(element)
+        if (id !== null) select(id)
+        changeSession({
+          contextMenu: {
+            kind: id === null ? 'stage' : 'box',
+            boxId: id,
+            source: 'layers',
+            point: { x: event.clientX, y: event.clientY },
+            anchor: element,
+          },
+        })
       }}
       onKeyDown={handleKeyDown}
       onPointerOver={(event) => {

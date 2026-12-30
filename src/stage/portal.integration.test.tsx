@@ -122,9 +122,9 @@ describe('Portal', () => {
     )
     const doc = new DOMParser().parseFromString(html, 'text/html')
     const flow = doc.querySelector('.flow')!
-    const topNames = [...flow.querySelectorAll(':scope > .blk > .tagline > b')].map(
-      (element) => element.textContent,
-    )
+    const topNames = [
+      ...flow.querySelectorAll(':scope > .blk > .tagline > b'),
+    ].map((element) => element.textContent)
     expect(topNames).toEqual(['Header', 'Card', 'Tooltip'])
     expect(html).not.toContain('<script>')
   })
