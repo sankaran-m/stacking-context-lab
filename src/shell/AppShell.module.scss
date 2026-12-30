@@ -24,6 +24,7 @@
 }
 
 .stage {
+  position: relative;
   display: grid;
   grid-area: stage;
   min-width: 0;

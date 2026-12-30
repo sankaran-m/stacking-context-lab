@@ -6,23 +6,18 @@ import { stackBoxes } from '../engine/paint-order.ts'
 import type { Handle } from '../engine/resize.ts'
 import { findBox } from '../engine/scene.ts'
 import { useText } from '../i18n/use-text.ts'
-import type { Shortcut } from '../shell/shortcuts.ts'
 import { useShortcuts } from '../shell/use-shortcuts.ts'
+import { deleteBox } from '../state/box-commands.ts'
 import { nudge, select } from '../state/commands.ts'
 import { changeSession, store } from '../state/store.ts'
 import { useApp } from '../state/use-app.ts'
+import { findBoxId } from './box-elements.ts'
 import { DemoBox } from './DemoBox.tsx'
 import { explainStaticBox, startMove, startResize } from './gestures.ts'
 import { layOutStage, measureStage } from './lay-out-stage.ts'
 import { Selection } from './overlay/Selection.tsx'
+import { stageShortcuts } from './stage-shortcuts.ts'
 import styles from './Stage.module.scss'
-
-/** The Stage handles these keys itself. They are listed for help. */
-const stageShortcuts: Shortcut[] = [
-  { label: 'shortcut.move', keys: ['Arrows'] },
-  { label: 'shortcut.moveFar', keys: ['Shift Arrows'] },
-  { label: 'shortcut.freeResize', keys: ['Shift drag'] },
-]
 
 /**
  * Draws the scene with real CSS. The frame stands for the browser window and the canvas for the
@@ -36,6 +31,7 @@ export function Stage() {
   const frame = useRef<HTMLDivElement>(null)
   const scroller = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLDivElement>(null)
+  const focused = useRef<string | null>(null)
   const boxes = stackBoxes(scene)
   const selection = selected === null ? undefined : findBox(scene, selected)
   useShortcuts(stageShortcuts)
@@ -50,6 +46,12 @@ export function Stage() {
     changeSession({
       geometry: layOutStage(scene, scroller.current, canvas.current),
     })
+  }, [scene])
+
+  // Without this, keyboard focus would be lost together with a box that is deleted or undone.
+  useLayoutEffect(() => {
+    if (focused.current === null || findBox(scene, focused.current)) return
+    scroller.current?.focus()
   }, [scene])
 
   useEffect(() => {
@@ -89,8 +91,14 @@ export function Stage() {
       scroller.current?.focus()
       return
     }
+    if (event.altKey || event.ctrlKey || event.metaKey) return
+    if (event.key === 'Delete' || event.key === 'Backspace') {
+      event.preventDefault()
+      deleteBox(id)
+      return
+    }
     const direction = directions[event.key]
-    if (!direction || event.altKey || event.ctrlKey || event.metaKey) return
+    if (!direction) return
     event.preventDefault()
     const box = findBox(scene, id)?.box
     if (!box) return
@@ -131,7 +139,11 @@ export function Stage() {
         onKeyDown={handleKeyDown}
         onFocus={(event) => {
           const id = findBoxId(event.target)
+          focused.current = id
           if (id) select(id)
+        }}
+        onBlur={() => {
+          focused.current = null
         }}
       >
         <div
@@ -158,12 +170,6 @@ const directions: Record<string, Vector> = {
   ArrowRight: { x: 1, y: 0 },
   ArrowUp: { x: 0, y: -1 },
   ArrowDown: { x: 0, y: 1 },
-}
-
-/** The innermost demo box at an element, or null. */
-function findBoxId(target: EventTarget | null) {
-  if (!(target instanceof Element)) return null
-  return target.closest('[data-box]')?.getAttribute('data-box') ?? null
 }
 
 /** The browser does not scroll the Stage when the pointer is over a box that holds still. */

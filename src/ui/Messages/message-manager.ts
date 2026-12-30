@@ -10,10 +10,15 @@ export const messageManager = Toast.createToastManager<ShownMessage>()
 
 let current: string | undefined
 
-/** Shows a short message near the bottom of the window, in place of any earlier one. */
+/**
+ * Shows a short message near the bottom of the window, in place of any earlier one. Returns a
+ * function that closes this message, and does nothing if it is already gone.
+ */
 export function showMessage(message: Message, action?: ShownMessage['action']) {
   closeMessage()
-  current = messageManager.add({ data: { message, action } })
+  const id = messageManager.add({ data: { message, action } })
+  current = id
+  return () => messageManager.close(id)
 }
 
 export function closeMessage() {

@@ -128,9 +128,13 @@ describe('AppShell', () => {
       await expect.element(edge).not.toBeInTheDocument()
     })
 
-    it('moves focus from the Stage to the tabs and then into the panel', async () => {
+    it('moves focus from the Stage to its tools, the tabs and the panel', async () => {
       await renderApp({ width: 800 })
       getBox('section-2').focus()
+      await userEvent.tab()
+      await expect
+        .element(page.getByRole('button', { name: 'Add a box' }))
+        .toHaveFocus()
       await userEvent.tab()
       await expect.element(tab('Explain')).toHaveFocus()
       await tab('Layers').click()

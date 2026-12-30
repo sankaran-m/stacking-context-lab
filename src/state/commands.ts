@@ -19,7 +19,7 @@ function draw(change: Partial<AppState>) {
   flushSync(() => store.set(change))
 }
 
-function readGeometry(): Geometry {
+export function readGeometry(): Geometry {
   return assertDefined(store.get().session.geometry, 'geometry of the Stage')
 }
 

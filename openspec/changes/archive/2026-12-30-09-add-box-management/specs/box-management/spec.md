@@ -13,7 +13,7 @@ A toolbar over the Stage SHALL offer "Box" to add a box and "Child" to add a chi
 #### Scenario: Nothing selected
 
 - **WHEN** the selection is cleared
-- **THEN** "Child" is disabled and its tooltip reads "Select a box first"
+- **THEN** "Child" is disabled, its tooltip reads "Select a box first", and screen readers get the same reason
 
 #### Scenario: Box under the toolbar
 
@@ -22,7 +22,7 @@ A toolbar over the Stage SHALL offer "Box" to add a box and "Child" to add a chi
 
 ### Requirement: Adding boxes
 
-Adding a box SHALL place a 200 × 200 `absolute` box with `z-index: 1` in the visible part of the Stage and select it. Names SHALL use the first free of Box A to Box Z, then Box 27 onward. Adding a child SHALL target the selected box, or its parent if a child is selected.
+Adding a box SHALL place a 200 × 200 `absolute` box with `z-index: 1` in the visible part of the Stage and select it. Names SHALL use the first free of Box A to Box Z, then Box 27 onward. Adding a child SHALL target the selected box, or its parent if a child is selected. A new box SHALL follow the same limits as a box that is moved, so it never starts outside the Stage canvas.
 
 #### Scenario: Add a box, then two children
 
@@ -45,12 +45,22 @@ A new box SHALL be placed 80px right and 60px down from the visible corner of th
 
 ### Requirement: Duplicating
 
-Duplicating SHALL insert a copy directly after the original, with its children, a "copy" suffix, a name cut to 40 characters, and an offset of 24px right and down unless it is `static`. The copy SHALL be selected. Ctrl+D SHALL duplicate the selected box.
+Duplicating SHALL insert a copy directly after the original, with its children, a "copy" suffix, a name cut to 40 characters, and an offset of 24px right and down unless it is `static`, or less where a movement limit stops it. A long name SHALL be shortened before the suffix, so that "copy" stays readable. The copy SHALL be selected. Ctrl+D SHALL duplicate the selected box once for each key press. If the original has keyboard focus on the Stage, the copy SHALL take it over.
 
 #### Scenario: Duplicate Card
 
 - **WHEN** Card at 0, 110 is duplicated
 - **THEN** "Card copy" follows Card in the DOM, at 24, 134 and contains a copy of Modal
+
+#### Scenario: Move the copy
+
+- **WHEN** Card has focus on the Stage and the user presses Ctrl+D and then Right
+- **THEN** "Card copy" moves by 4px, and Card stays in place
+
+#### Scenario: Undo a focused copy
+
+- **WHEN** the user then undoes both changes, which removes the copy
+- **THEN** focus moves to the Stage region
 
 ### Requirement: Deleting
 

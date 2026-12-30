@@ -1,0 +1,13 @@
+@use '../styles/mixins' as *;
+
+.place {
+  position: absolute;
+  inset: auto 0 16px;
+  display: flex;
+  width: fit-content;
+  margin: 0 auto;
+
+  @include narrow {
+    bottom: 10px;
+  }
+}

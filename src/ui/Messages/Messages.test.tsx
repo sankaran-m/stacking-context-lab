@@ -41,6 +41,16 @@ describe('Messages', () => {
     await expectDeletedToClose()
   })
 
+  it('leaves the next message alone when an earlier one is closed late', async () => {
+    const closeFirst = showMessage({ key: 'message.sceneReset' })
+    showMessage({ key: 'message.deleted', values: { name: 'Header' } })
+    const header = page.getByText('Header deleted')
+    await expect.element(header).toBeVisible()
+    closeFirst()
+    vi.advanceTimersByTime(1000)
+    await expect.element(header).toBeVisible()
+  })
+
   it('gives a message that replaces another its own 6 seconds', async () => {
     vi.advanceTimersByTime(4000)
     showMessage({ key: 'message.sceneReset' })

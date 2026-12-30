@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import { page } from 'vitest/browser'
+import { getCanvas } from '../test/interact.ts'
 import { changeScene, renderApp } from '../test/render-app.tsx'
+import { expectedContexts } from '../../tests/helpers/expected-contexts.ts'
 import {
   actionCases,
   differences,
@@ -7,11 +10,18 @@ import {
   type ActionCase,
   type Edges,
 } from '../../tests/helpers/expected-results.ts'
+import { findContexts } from '../../tests/helpers/find-contexts.ts'
 import { toScene } from '../../tests/helpers/scene-from-case.ts'
 import { moveBox } from '../engine/move.ts'
 import { resizeBox } from '../engine/resize.ts'
-import type { Scene } from '../engine/scene.ts'
-import { commit } from '../state/commands.ts'
+import { findBox, type Scene } from '../engine/scene.ts'
+import {
+  addBox,
+  addChild,
+  deleteBox,
+  duplicateBox,
+} from '../state/box-commands.ts'
+import { commit, select } from '../state/commands.ts'
 import { store } from '../state/store.ts'
 
 /** The window size that leaves 880 × 792px for the Stage, as in the recorded cases. */
@@ -40,6 +50,41 @@ function act(scene: Scene, { action }: ActionCase) {
   }
   throw new Error(`${action.type} is not built yet`)
 }
+
+/** Runs a recorded action that adds or removes boxes, the way the interface does. */
+function manage({ action }: ActionCase) {
+  if (action.type === 'duplicate') duplicateBox(action.box)
+  else if (action.type === 'delete') deleteBox(action.box)
+  else if (action.type === 'addBox') repeat(action.times, addBox)
+  else if (action.type === 'addChild') {
+    select(action.to)
+    repeat(action.times, () => addChild(store.get().view.selected!))
+  } else throw new Error(`${action.type} does not add or remove a box`)
+}
+
+function repeat(times: number, act: () => void) {
+  for (let i = 0; i < times; i++) act()
+}
+
+const nameOf = (id: string) => findBox(store.get().scene, id)!.box.name
+
+/** The scene with names as ids, like the recorded ones. New boxes have random ids. */
+function sceneByName(): Scene {
+  const { scene } = store.get()
+  return {
+    ...scene,
+    boxes: scene.boxes.map((box) => ({
+      ...box,
+      id: box.name,
+      children: box.children.map((child) => ({ ...child, id: child.name })),
+    })),
+  }
+}
+
+const positionsByName = () =>
+  Object.fromEntries(
+    Object.entries(positions()).map(([id, edges]) => [nameOf(id), edges]),
+  )
 
 describe('Recorded cases', () => {
   it('draws every scene, with parents grown around their children', async () => {
@@ -74,6 +119,37 @@ describe('Recorded cases', () => {
         wrong.push(...found.map((line) => `${expected.case} > ${line}`))
       }
       expect(wrong).toEqual([])
+    },
+  )
+
+  it.each([
+    ['duplicate', 3],
+    ['delete', 5],
+    ['addBox', 1],
+    ['addChild', 2],
+  ] as const)(
+    'matches every recorded %s, all %s of them',
+    async (type, count) => {
+      await renderApp(size)
+      const cases = actionCases.filter(({ action }) => action.type === type)
+      expect(cases).toHaveLength(count)
+      for (const expected of cases) {
+        changeScene(toScene(expected.scene))
+        manage(expected)
+        expect(sceneByName(), expected.case).toEqual(toScene(expected.result))
+        expect(
+          differences(expected.positions, positionsByName(), 1),
+          expected.case,
+        ).toEqual([])
+        expect(nameOf(store.get().view.selected!), expected.case).toBe(
+          expected.selected,
+        )
+        expect(findContexts(getCanvas()), expected.case).toEqual(
+          expectedContexts(store.get().scene),
+        )
+        if (expected.message === null) continue
+        await expect.element(page.getByText(expected.message)).toBeVisible()
+      }
     },
   )
 })

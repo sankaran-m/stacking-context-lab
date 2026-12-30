@@ -176,21 +176,21 @@ A name is created in the current language. After that it belongs to the user and
 
 ## Names for screen readers
 
-| Item                       | Name                                                                                                                                      |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Regions                    | Layers · Introduction · Inspector · Properties · Explanation · Messages                                                                   |
-| Stage                      | Stage. Press Tab to reach a box, then use the arrow keys to move it.                                                                      |
-| Box, and its row in Layers | {name}, {position}, z-index {value}, stacking context, trapped in {parent}                                                                |
-| Layer tree                 | Layers, in DOM order                                                                                                                      |
-| Row buttons                | Collapse {name} · Expand {name} · Add a child to {name}                                                                                   |
-| Rename field               | Layer name                                                                                                                                |
-| Stage toolbar              | Stage tools · Add a box · Add a child to {name} · View · Zoom to fit, currently {zoom}%                                                   |
-| Tab lists                  | Panels · Explanation or CSS                                                                                                               |
-| Inspector edge             | Resize the inspector                                                                                                                      |
-| Properties                 | Name · Color · Display · Stage display · Duplicate {name} · Delete {name} · Move {name} earlier in the DOM · Move {name} later in the DOM |
-| Comparison                 | Compared on the Stage · Compared inside {name}                                                                                            |
-| Close buttons              | Dismiss _(messages)_ · Close _(help)_                                                                                                     |
-| Announcements              | Nothing covers {name} · {name} is covered by {names}                                                                                      |
+| Item                       | Name                                                                                                                                                                |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Regions                    | Layers · Introduction · Inspector · Properties · Explanation · Messages                                                                                             |
+| Stage                      | Stage. Press Tab to reach a box, then use the arrow keys to move it.                                                                                                |
+| Box, and its row in Layers | {name}, {position}, z-index {value}, stacking context, trapped in {parent}                                                                                          |
+| Layer tree                 | Layers, in DOM order                                                                                                                                                |
+| Row buttons                | Collapse {name} · Expand {name} · Add a child to {name}                                                                                                             |
+| Rename field               | Layer name                                                                                                                                                          |
+| Stage toolbar              | Stage tools · Add a box · Add a child to {name} · Add a child _(nothing selected)_ · Select a box first _(its description)_ · View · Zoom to fit, currently {zoom}% |
+| Tab lists                  | Panels · Explanation or CSS                                                                                                                                         |
+| Inspector edge             | Resize the inspector                                                                                                                                                |
+| Properties                 | Name · Color · Display · Stage display · Duplicate {name} · Delete {name} · Move {name} earlier in the DOM · Move {name} later in the DOM                           |
+| Comparison                 | Compared on the Stage · Compared inside {name}                                                                                                                      |
+| Close buttons              | Dismiss _(messages)_ · Close _(help)_                                                                                                                               |
+| Announcements              | Nothing covers {name} · {name} is covered by {names}                                                                                                                |
 
 A box leaves out the parts that don’t apply. In the tree, the Stage is level 1, boxes are level 2 and children level 3.
 

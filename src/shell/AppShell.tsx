@@ -1,4 +1,5 @@
 import { Stage } from '../stage/Stage.tsx'
+import { StageToolbar } from '../stage/StageToolbar.tsx'
 import { Panels } from './Panels.tsx'
 import { TopBar } from './TopBar.tsx'
 import styles from './AppShell.module.scss'
@@ -10,6 +11,7 @@ export function AppShell() {
       <TopBar />
       <main className={styles.stage}>
         <Stage />
+        <StageToolbar />
       </main>
       <Panels />
     </div>

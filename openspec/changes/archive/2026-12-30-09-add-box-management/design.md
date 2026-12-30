@@ -29,6 +29,14 @@ Boxes keep their React keys, so a reordered box is the same element. In a trial,
 
 It is a sibling of the frame, which contains its own stacking, so no demo `z-index` can cover the toolbar.
 
+### 4. New boxes are placed by moving them
+
+A new box is drawn at the visible corner, in its parent or over its original, and then moved by its offset with the same function that dragging uses. Limits and room in the parent therefore work the same everywhere.
+
+### 5. Focus never gets lost with a box
+
+The Stage remembers which box has focus. When that box is gone, whether deleted or undone, focus moves to the Stage region. After Ctrl+D it moves to the copy, because the copy is selected and the next key should act on it.
+
 ## Risks / Trade-offs
 
 - [Many boxes could slow the Stage] → The 40-box budget from `07-add-box-movement` still applies.

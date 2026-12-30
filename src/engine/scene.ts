@@ -66,6 +66,8 @@ export const sizeLimits = {
   child: { width: [48, 900], height: [40, 900] },
 } as const
 
+export const maxNameLength = 40
+
 /** Browsers store z-index as a 32-bit integer. */
 export const maxZIndex = 2147483647
 export const maxStickyTop = 1000
