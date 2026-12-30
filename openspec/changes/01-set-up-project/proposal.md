@@ -28,5 +28,5 @@ None.
 
 - **Code:** `src/styles/`, folder structure under `src/`, tests and config files. It builds on the empty Vite, React, TypeScript and SCSS project in this folder.
 - **Runtime dependencies:** `@fontsource-variable/inter`.
-- **Development dependencies:** Vitest, Playwright and Stylelint.
+- **Development dependencies:** Vitest, Playwright, and Stylelint with `postcss-scss`, which lets it read SCSS.
 - **Browsers:** Chrome and Edge 123+, Safari 17.5+, Firefox 128+.

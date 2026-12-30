@@ -1,0 +1,31 @@
+// Layout breakpoints and input types. Use with: @use '../styles/mixins' as *;
+
+@mixin compact {
+  @media (max-width: 1240px) {
+    @content;
+  }
+}
+
+@mixin narrow {
+  @media (max-width: 960px) {
+    @content;
+  }
+}
+
+@mixin phone {
+  @media (max-width: 480px) {
+    @content;
+  }
+}
+
+@mixin touch {
+  @media (pointer: coarse) {
+    @content;
+  }
+}
+
+@mixin can-hover {
+  @media (hover: hover) {
+    @content;
+  }
+}

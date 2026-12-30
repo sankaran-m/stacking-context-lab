@@ -35,7 +35,9 @@ src/
 
 ### 2. Stylelint guards the Stage styles
 
-In the stylesheets for demo boxes and their ancestors, these are blocked: `opacity`, `transform`, `translate`, `rotate`, `scale`, `filter`, `backdrop-filter`, `perspective`, `isolation`, `contain`, `container-type`, `will-change`, `mix-blend-mode`, `clip-path`, `mask`, `view-transition-name`, `z-index`, `animation`, and `position: fixed` or `sticky`. Approved exceptions must be commented in place.
+These are blocked: `opacity`, `transform`, `translate`, `rotate`, `scale`, `filter`, `backdrop-filter`, `backface-visibility`, `transform-style`, `perspective`, `isolation`, `contain`, `container`, `container-type`, `content-visibility`, `will-change`, `mix-blend-mode`, `clip-path`, `mask`, `offset-path`, `view-transition-name`, `z-index`, `animation`, and `position: fixed` or `sticky`.
+
+Every stylesheet is checked unless its folder can never contain a demo box: `panels/`, `ui/`, `shell/` apart from `AppShell`, and `overlay/`, `scene3d/` and `toolbar/` inside `stage/`. A new folder is therefore checked by default. An approved exception needs a comment in place that gives the reason.
 
 _Alternative:_ code review alone. A single missed property would make the lab teach something false.
 
