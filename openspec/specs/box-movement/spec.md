@@ -68,12 +68,17 @@ Trying to move a `static` box SHALL leave it in place and show a message explain
 
 ### Requirement: Resize handles
 
-The selected box SHALL show resize handles on its corners and edges. `static` and `sticky` boxes SHALL show only the right, bottom and bottom-right handles. An edge handle SHALL be hidden when that edge is shorter than 64px.
+The selected box SHALL show resize handles on its corners and edges. `static` and `sticky` boxes SHALL show only the right, bottom and bottom-right handles. An edge handle SHALL be hidden when that edge is shorter than 64px. On touch devices each handle SHALL react to a touch within an area of 40px that grows away from the box, so the inside of a small box stays free for dragging.
 
 #### Scenario: Handles by position
 
 - **WHEN** Card (`relative`) and then Section 1 (`static`) is selected
 - **THEN** Card shows eight handles and Section 1 shows three
+
+#### Scenario: Smallest box on a touch device
+
+- **WHEN** a child of 48 × 40 is selected on a touch device, and the user drags from its middle
+- **THEN** the child moves and is not resized
 
 ### Requirement: Resizing
 

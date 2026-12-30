@@ -141,3 +141,12 @@ The app SHALL need no backend and SHALL make no requests to other servers, inclu
 
 - **WHEN** the built app is served from `/stacking-context-lab/` instead of the root of a site
 - **THEN** it loads fully, including styles and fonts, with no failed requests
+
+### Requirement: Failure screen
+
+If the app stops working, it SHALL show a screen that says so, with the buttons "Reload the page" and "Start over". Reloading SHALL keep the saved scene. Starting over SHALL delete it and open the starting scene.
+
+#### Scenario: Saved scene that breaks the app
+
+- **WHEN** the app fails each time it opens the saved scene, and the user presses "Start over"
+- **THEN** the lab opens with the starting scene
