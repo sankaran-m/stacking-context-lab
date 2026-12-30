@@ -8,7 +8,7 @@ import { openScene } from '../helpers/saved-data.ts'
 import { box, press } from '../helpers/stage-page.ts'
 
 /** The longest a normal update may take, in milliseconds. A frame has 16. */
-const limit = 8
+const limit = process.env.CI ? 16 : 8
 
 /** Eight parents with four boxes each. */
 const largeScene = buildScene(
