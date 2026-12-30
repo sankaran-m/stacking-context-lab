@@ -14,13 +14,13 @@ Boxes sit on the Stage or inside one parent, so the scene is a two-level tree. E
 **Non-Goals:**
 
 - CSS features the lab does not offer, such as blend modes or masks.
-- Drawing anything. Comparison with a real browser comes with the Stage in `03-add-stage`.
+- Drawing anything. Comparison with a real browser comes with the Stage in `04-add-stage`.
 
 ## Decisions
 
 ### 1. Each box carries a path
 
-For every box, the calculation builds the list of boxes that compete on its behalf, outermost first. Two boxes are compared at the first place their paths differ. The same path later supplies the explanation ("Card carries Modal").
+For every box, the calculation builds the list of boxes that compete on its behalf, outermost first. Two boxes are compared at the first place their paths differ. The same path later supplies the explanation ("Card contains Modal").
 
 _Alternative:_ sort with nested `z-index` lists. It gives the order but loses the reason.
 
@@ -34,4 +34,4 @@ Giving normal flow its own level keeps the comparison to one rule: higher level 
 
 ## Risks / Trade-offs
 
-- [The rules could be subtly wrong] → I tried these rules on 1,500 random scenes in a browser, and they agreed on all 13,158 overlapping pairs. `03-add-stage` makes that a permanent test.
+- [The rules could be subtly wrong] → I tried these rules on 1,500 random scenes in a browser, and they agreed on all 13,158 overlapping pairs. `04-add-stage` makes that a permanent test.

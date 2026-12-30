@@ -1,8 +1,8 @@
 # Design files
 
 - `visual-design.md`: colours, type, sizes, layout, components, motion, default view and icons.
-- `wording.md`: all text in the app, including names for screen readers.
-- `screens/`: how the finished app should look.
+- `wording.md`: all text in the app, including names for screen readers, and the writing rules.
+- `screens/`: how the finished app should look. The text in them is a draft; `wording.md` has the approved text.
 - `expected-results.jsonl`: expected results for the tests, one case per line.
 - `example-export.txt`: the page that "Copy HTML" produces for the starting scene.
 
