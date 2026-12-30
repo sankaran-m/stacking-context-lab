@@ -22,7 +22,7 @@ import {
   reorderBox,
 } from './box-commands.ts'
 import { nudge, redo, undo } from './commands.ts'
-import { store } from './store.ts'
+import { changeView, store } from './store.ts'
 
 const getScene = () => store.get().scene
 const countSteps = () => store.get().history.past.length
@@ -66,6 +66,7 @@ describe('Box commands', () => {
     })
 
     it('stays on the canvas in a corner of a small window', async () => {
+      changeView({ zoom: 100 })
       await page.viewport(390, 844)
       const scroller = page.getByRole('region', { name: /^Stage/ }).element()
       scroller.scrollTo(9999, 0)

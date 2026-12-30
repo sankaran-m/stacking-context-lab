@@ -1,0 +1,99 @@
+@use '../../styles/box-colors' as *;
+@use '../../styles/mixins' as *;
+
+.view {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--canvas);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+
+  &[data-orbiting],
+  &[data-orbiting] * {
+    cursor: grabbing;
+  }
+}
+
+.tip {
+  position: absolute;
+  top: 12px;
+  left: 16px;
+  color: var(--muted-foreground);
+  font-size: var(--text);
+  pointer-events: none;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  perspective: 1800px;
+}
+
+.world {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  transform-style: preserve-3d;
+
+  @include motion {
+    transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .view[data-orbiting] & {
+    transition: none;
+  }
+}
+
+.floor {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(var(--canvas-dot) 0.9px, transparent 1px) 0 0 /
+    20px 20px;
+  pointer-events: none;
+}
+
+.sheet {
+  position: absolute;
+  padding: calc(10px / var(--scene-scale, 1)) calc(14px / var(--scene-scale, 1));
+  border: calc(2px / var(--scene-scale, 1)) solid;
+  border-radius: 6px;
+  color: var(--box-ink);
+  pointer-events: auto;
+
+  @include motion {
+    transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .view[data-orbiting] & {
+    transition: none;
+  }
+
+  @each $color in $box-colors {
+    &[data-color='#{$color}'] {
+      border-color: var(--box-#{$color}-border);
+      background: var(--box-#{$color}-soft);
+
+      &[data-solid] {
+        background: var(--box-#{$color}-solid);
+      }
+    }
+  }
+
+  &[data-selected] {
+    outline: calc(3px / var(--scene-scale, 1)) solid var(--ring);
+    outline-offset: calc(2px / var(--scene-scale, 1));
+  }
+}
+
+.name {
+  font-size: calc(17px / var(--scene-scale, 1));
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.level {
+  font-size: calc(13px / var(--scene-scale, 1));
+  line-height: 1.3;
+}

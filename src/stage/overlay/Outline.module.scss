@@ -1,4 +1,4 @@
 .outline {
   position: absolute;
-  outline: 1.5px solid var(--ring);
+  outline: calc(1.5px / var(--zoom, 1)) solid var(--ring);
 }

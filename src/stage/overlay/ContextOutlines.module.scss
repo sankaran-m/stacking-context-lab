@@ -1,0 +1,7 @@
+.outline {
+  --hint-color: var(--context-label);
+
+  position: absolute;
+  border: calc(2px / var(--zoom, 1)) dashed var(--hint-color);
+  border-radius: calc(10px / var(--zoom, 1));
+}

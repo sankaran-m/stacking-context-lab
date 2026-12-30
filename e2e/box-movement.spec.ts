@@ -194,7 +194,12 @@ test.describe('Box movement', () => {
         await touch('touchMove', start.x + 20 + step, start.y + 100 + step)
       }
       await touch('touchEnd')
-      await expect.poll(async () => (await readBox(page, 'card')).x).toBe(30)
+      const zoom = Number(
+        await page.locator('[data-part="frame"]').getAttribute('data-zoom'),
+      )
+      await expect
+        .poll(async () => (await readBox(page, 'card')).x)
+        .toBe(Math.round(30 / (zoom / 100)))
       expect(await readSelected(page)).toBe('card')
       await context.close()
     })
@@ -222,7 +227,7 @@ test.describe('Box movement', () => {
 
     test('stays in place when dragged, and explains why', async ({ page }) => {
       const before = await box(page, 'section-2').boundingBox()
-      await press(page, 'section-2', { x: 300, y: 60 }, { x: 40, y: 20 })
+      await press(page, 'section-2', { x: 60, y: 60 }, { x: 40, y: 20 })
       await expect(page.getByText(explanation)).toBeVisible()
       await page.mouse.up()
       expect(await box(page, 'section-2').boundingBox()).toEqual(before)

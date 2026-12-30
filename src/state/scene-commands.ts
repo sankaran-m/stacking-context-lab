@@ -28,7 +28,7 @@ export function openScene(file: SceneFile) {
 
 function showStart({ scene, selected }: SceneFile) {
   commit(scene)
-  changeView({ selected, folded: [] })
+  changeView({ selected, folded: [], zoom: null })
   document
     .querySelector('[data-part="scroller"]')
     ?.scrollTo({ left: 0, top: 0, behavior: 'instant' })

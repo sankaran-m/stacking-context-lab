@@ -12,11 +12,17 @@ import { stackBoxes } from '../engine/paint-order.ts'
 import type { Handle } from '../engine/resize.ts'
 import { findBox, type ChildBox, type ParentBox } from '../engine/scene.ts'
 import { useText } from '../i18n/use-text.ts'
+import { fileOf } from '../scenes/scene-files.ts'
 import { useShortcuts } from '../shell/use-shortcuts.ts'
 import { deleteBox } from '../state/box-commands.ts'
 import { nudge, select } from '../state/commands.ts'
 import { changeSession, store } from '../state/store.ts'
 import { useApp } from '../state/use-app.ts'
+import {
+  effectiveZoom,
+  setFitZoom,
+  zoomByWheel,
+} from '../state/view-commands.ts'
 import { findBoxId, focusBox } from './box-elements.ts'
 import { DemoBox } from './DemoBox.tsx'
 import { explainStaticBox, startMove, startResize } from './gestures.ts'
@@ -26,10 +32,12 @@ import {
   type StageElements,
 } from './lay-out-stage.ts'
 import { AnchorHint } from './overlay/AnchorHint.tsx'
+import { ContextOutlines } from './overlay/ContextOutlines.tsx'
 import { CoveredAreas } from './overlay/CoveredAreas.tsx'
 import { MissingParts } from './overlay/MissingParts.tsx'
 import { Outline } from './overlay/Outline.tsx'
 import { Selection } from './overlay/Selection.tsx'
+import { Scene3d } from './scene3d/Scene3d.tsx'
 import { stageShortcuts } from './stage-shortcuts.ts'
 import styles from './Stage.module.scss'
 
@@ -42,8 +50,12 @@ export function Stage() {
   const text = useText()
   const scene = useApp((state) => state.scene)
   const selected = useApp((state) => state.view.selected)
+  const showContexts = useApp((state) => state.view.showContexts)
+  const zoom = useApp(effectiveZoom)
+  const is3d = useApp((state) => state.session.is3d)
   const isMoving = useApp((state) => state.session.gesture === 'move')
   const pointed = useApp((state) => state.session.pointed)
+  const scale = zoom / 100
   const frame = useRef<HTMLDivElement>(null)
   const scroller = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLDivElement>(null)
@@ -61,13 +73,21 @@ export function Stage() {
     [],
   )
   const measure = useCallback(() => {
-    changeSession({ geometry: measureStage(getElements()) })
+    const currentScale = effectiveZoom(store.get()) / 100
+    changeSession({ geometry: measureStage(getElements(), currentScale) })
   }, [getElements])
 
   useLayoutEffect(() => {
-    const geometry = layOutStage(scene, getElements())
-    changeSession({ geometry, measured: scene })
+    const { frame, scroller } = getElements()
+    const fitArea = frame.parentElement ?? scroller
+    const { width, height } = fitArea.getBoundingClientRect()
+    setFitZoom({ width, height }, fileOf(scene).fit)
   }, [scene, getElements])
+
+  useLayoutEffect(() => {
+    const geometry = layOutStage(scene, getElements(), scale)
+    changeSession({ geometry, measured: scene })
+  }, [scene, scale, getElements])
 
   // Without this, keyboard focus would be lost together with a box that is deleted or undone. A
   // box that enters or leaves the top layer gets a new element.
@@ -79,21 +99,29 @@ export function Stage() {
   }, [scene])
 
   useEffect(() => {
-    if (!scroller.current) return
-    const observer = new ResizeObserver(measure)
-    observer.observe(scroller.current)
-    return () => observer.disconnect()
-  }, [measure])
+    const { frame, scroller } = getElements()
+    const fitArea = frame.parentElement ?? scroller
+    const fitObserver = new ResizeObserver(() => {
+      const { width, height } = fitArea.getBoundingClientRect()
+      setFitZoom({ width, height }, fileOf(store.get().scene).fit)
+    })
+    fitObserver.observe(fitArea)
+    const measureObserver = new ResizeObserver(measure)
+    measureObserver.observe(scroller)
+    return () => {
+      fitObserver.disconnect()
+      measureObserver.disconnect()
+    }
+  }, [measure, getElements])
 
   useEffect(() => {
     const { frame, scroller } = getElements()
     const listeners = new AbortController()
     // React would attach this as a passive listener, which cannot prevent the default action.
-    frame.addEventListener(
-      'wheel',
-      (event) => scrollOverPinnedBox(event, scroller),
-      { passive: false, signal: listeners.signal },
-    )
+    frame.addEventListener('wheel', (event) => handleWheel(event, scroller), {
+      passive: false,
+      signal: listeners.signal,
+    })
     return () => listeners.abort()
   }, [getElements])
 
@@ -162,60 +190,91 @@ export function Stage() {
     </>
   )
 
+  const frameStyle =
+    zoom === 100
+      ? undefined
+      : ({
+          width: `${100 / scale}%`,
+          height: `${100 / scale}%`,
+          transform: `scale(${scale})`,
+          transformOrigin: '0 0',
+          '--zoom': String(scale),
+        } as React.CSSProperties)
+
   return (
-    // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- Handles events of the boxes inside, which can all be reached with a keyboard.
-    <div
-      ref={frame}
-      className={styles.frame}
-      data-part="frame"
-      data-moving={isMoving ? '' : undefined}
-      data-shortcuts
-      onPointerDown={handlePointerDown}
-      onKeyDown={handleKeyDown}
-      onFocus={(event) => {
-        const id = findBoxId(event.target)
-        focused.current = id
-        if (id) select(id)
-      }}
-      onBlur={() => {
-        focused.current = null
-      }}
-    >
+    <>
+      {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- Handles events of the boxes inside, which can all be reached with a keyboard. */}
       <div
-        ref={scroller}
-        className={styles.scroller}
-        data-part="scroller"
-        role="region"
-        aria-label={text('stage.region')}
-        tabIndex={0}
-        onScroll={measure}
+        ref={frame}
+        className={styles.frame}
+        style={frameStyle}
+        data-part="frame"
+        data-zoom={zoom}
+        data-moving={isMoving ? '' : undefined}
+        data-shortcuts
+        inert={is3d}
+        onPointerDown={handlePointerDown}
+        onKeyDown={handleKeyDown}
+        onFocus={(event) => {
+          const id = findBoxId(event.target)
+          focused.current = id
+          if (id) select(id)
+        }}
+        onBlur={() => {
+          focused.current = null
+        }}
       >
         <div
-          ref={canvas}
-          className={styles.canvas}
-          data-part="canvas"
-          data-display={scene.display}
+          ref={scroller}
+          className={styles.scroller}
+          data-part="scroller"
+          role="region"
+          aria-label={text('stage.region')}
+          tabIndex={0}
+          onScroll={measure}
         >
-          {boxes
-            .filter(({ box, parent }) => !parent && !box.topLayer)
-            .map((stacked) => (
-              <DemoBox key={stacked.box.id} stacked={stacked} boxes={boxes} />
-            ))}
-        </div>
-        {!isPointedPinned && pointedOutline}
-        {!isSelectionPinned && outline}
-      </div>
-      {inTopLayer.map((stacked) => (
-        <Fragment key={stacked.box.id}>
-          {stacked.box.topLayer === 'dialog' && (
-            <div className={styles.backdrop} data-part="backdrop" />
+          <div
+            ref={canvas}
+            className={styles.canvas}
+            data-part="canvas"
+            data-display={scene.display}
+          >
+            {boxes
+              .filter(({ box, parent }) => !parent && !box.topLayer)
+              .map((stacked) => (
+                <DemoBox key={stacked.box.id} stacked={stacked} boxes={boxes} />
+              ))}
+          </div>
+          {showContexts && (
+            <ContextOutlines
+              boxes={boxes}
+              inFrame={inTopLayer.length > 0}
+              pinned={false}
+            />
           )}
-          <DemoBox stacked={stacked} boxes={boxes} />
-        </Fragment>
-      ))}
-      {isPointedPinned && pointedOutline}
-      {isSelectionPinned && outline}
-    </div>
+          {!isPointedPinned && pointedOutline}
+          {!isSelectionPinned && outline}
+        </div>
+        {inTopLayer.map((stacked) => (
+          <Fragment key={stacked.box.id}>
+            {stacked.box.topLayer === 'dialog' && (
+              <div className={styles.backdrop} data-part="backdrop" />
+            )}
+            <DemoBox stacked={stacked} boxes={boxes} />
+          </Fragment>
+        ))}
+        {showContexts && (
+          <ContextOutlines
+            boxes={boxes}
+            inFrame={inTopLayer.length > 0}
+            pinned
+          />
+        )}
+        {isPointedPinned && pointedOutline}
+        {isSelectionPinned && outline}
+      </div>
+      {is3d && <Scene3d />}
+    </>
   )
 }
 
@@ -226,12 +285,23 @@ const directions: Record<string, Vector> = {
   ArrowDown: { x: 0, y: 1 },
 }
 
+function handleWheel(event: WheelEvent, scroller: Element) {
+  if (store.get().session.is3d) return
+  if (event.ctrlKey || event.metaKey) {
+    event.preventDefault()
+    const unit = [1, 16, scroller.clientHeight][event.deltaMode] ?? 1
+    zoomByWheel(event.deltaY * unit)
+    return
+  }
+  scrollOverPinnedBox(event, scroller)
+}
+
 /** The browser does not scroll the Stage when the pointer is over a box that holds still. */
 function scrollOverPinnedBox(event: WheelEvent, scroller: Element) {
   const id = findBoxId(event.target)
   if (id === null) return
   const found = findBox(store.get().scene, id)
-  if (!found || event.ctrlKey || !isPinned(found.box, found.parent)) return
+  if (!found || !isPinned(found.box, found.parent)) return
   event.preventDefault()
   const unit = [1, 16, scroller.clientHeight][event.deltaMode] ?? 1
   scroller.scrollBy({

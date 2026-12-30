@@ -87,7 +87,7 @@ test.describe('App shell', () => {
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('./')
-    const edge = page.getByRole('separator')
+    const edge = page.getByRole('separator', { name: 'Resize the inspector' })
     const { x, y, width } = (await edge.boundingBox())!
     await page.mouse.move(x + width / 2, y + 300)
     await page.mouse.down()

@@ -1,7 +1,7 @@
 .viewport,
 .original {
   position: absolute;
-  border: 2px dashed var(--hint-color);
+  border: calc(2px / var(--zoom, 1)) dashed var(--hint-color);
 }
 
 .viewport {
@@ -11,7 +11,7 @@
 .original {
   --hint-color: var(--selection);
 
-  border-width: 1.5px;
+  border-width: calc(1.5px / var(--zoom, 1));
   border-color: var(--ring);
-  border-radius: 6px;
+  border-radius: calc(6px / var(--zoom, 1));
 }

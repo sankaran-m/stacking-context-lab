@@ -11,3 +11,18 @@
     bottom: 10px;
   }
 }
+
+.zoomStep {
+  display: inline-flex;
+  align-items: center;
+
+  @include phone {
+    display: none;
+  }
+}
+
+.zoomValue {
+  min-width: 34px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}

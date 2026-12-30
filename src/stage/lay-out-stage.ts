@@ -16,7 +16,11 @@ export interface StageElements {
  * Sizes every parent around its children and reads where the browser put everything. Nothing
  * else writes the size of a parent. The browser is the only source of positions.
  */
-export function layOutStage(scene: Scene, stage: StageElements): Geometry {
+export function layOutStage(
+  scene: Scene,
+  stage: StageElements,
+  scale = 1,
+): Geometry {
   const elements = findBoxElements(stage)
   const parents = scene.boxes.map((parent) => {
     const element = elementOf(elements, parent.id)
@@ -27,7 +31,7 @@ export function layOutStage(scene: Scene, stage: StageElements): Geometry {
     return { parent, element, unfinished, width, height }
   })
 
-  let geometry = readGeometry(elements, stage)
+  let geometry = readGeometry(elements, stage, scale)
   let hasGrown = false
   const grown = parents.map((entry) => {
     const needed = neededSize(entry.parent, geometry.boxes)
@@ -45,20 +49,20 @@ export function layOutStage(scene: Scene, stage: StageElements): Geometry {
     }
     return { ...entry, width, height, room }
   })
-  if (hasGrown) geometry = readGeometry(elements, stage)
+  if (hasGrown) geometry = readGeometry(elements, stage, scale)
 
   for (const entry of grown) animateGrowth(entry, elements)
   return geometry
 }
 
 /** Reads positions again after scrolling, as if every parent had finished growing. */
-export function measureStage(stage: StageElements): Geometry {
+export function measureStage(stage: StageElements, scale = 1): Geometry {
   const running = stage.frame
     .getAnimations({ subtree: true })
     .filter(({ id }) => id === growthId)
     .map((animation) => ({ animation, time: animation.currentTime }))
   for (const { animation } of running) animation.currentTime = duration
-  const geometry = readGeometry(findBoxElements(stage), stage)
+  const geometry = readGeometry(findBoxElements(stage), stage, scale)
   for (const { animation, time } of running) animation.currentTime = time
   return geometry
 }
@@ -83,15 +87,17 @@ function setSize(element: HTMLElement, width: number, height: number) {
 function readGeometry(
   elements: Map<string, HTMLElement>,
   { scroller, canvas }: StageElements,
+  scale: number,
 ): Geometry {
   const origin = canvas.getBoundingClientRect()
+  const round = (value: number) => Math.round(value * 100) / 100
   const read = (element: Element): Edges => {
     const rect = element.getBoundingClientRect()
     return {
-      left: rect.left - origin.left,
-      top: rect.top - origin.top,
-      right: rect.right - origin.left,
-      bottom: rect.bottom - origin.top,
+      left: round((rect.left - origin.left) / scale),
+      top: round((rect.top - origin.top) / scale),
+      right: round((rect.right - origin.left) / scale),
+      bottom: round((rect.bottom - origin.top) / scale),
     }
   }
   const boxes: Geometry['boxes'] = {}
@@ -104,8 +110,8 @@ function readGeometry(
     frame: {
       left,
       top,
-      right: left + scroller.clientWidth,
-      bottom: top + scroller.clientHeight,
+      right: round(left + scroller.clientWidth),
+      bottom: round(top + scroller.clientHeight),
     },
   }
 }

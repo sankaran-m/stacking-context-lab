@@ -4,7 +4,7 @@ import { changeBox, findBox } from '../engine/scene.ts'
 import { getBox } from '../test/interact.ts'
 import { renderApp } from '../test/render-app.tsx'
 import { bringBack, commit, fold, nudge, select, undo } from './commands.ts'
-import { store } from './store.ts'
+import { changeView, store } from './store.ts'
 
 const readBox = (id: string) => findBox(store.get().scene, id)!.box
 const countSteps = () => store.get().history.past.length
@@ -67,6 +67,7 @@ describe('Commands', () => {
     })
 
     it('shows the start of a box that is larger than the window', async () => {
+      changeView({ zoom: 100 })
       await page.viewport(390, 844)
       place(2000, 24)
       await expect

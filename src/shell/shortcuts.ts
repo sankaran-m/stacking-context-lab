@@ -14,6 +14,8 @@ export interface Shortcut {
   actions?: Record<string, (event: KeyboardEvent) => void>
   /** Lets a single key work outside the Stage and the layer tree too. */
   anywhere?: boolean
+  /** When false, the shortcut is skipped and the browser keeps the key. */
+  when?: () => boolean
 }
 
 /** Only some browsers have `userAgentData`, so TypeScript does not know it. */
@@ -84,6 +86,7 @@ export function runShortcut(event: KeyboardEvent) {
   for (const shortcut of listShortcuts()) {
     const action = shortcut.actions?.[keys]
     if (!action || !worksAt(event.target, keys, shortcut)) continue
+    if (shortcut.when && !shortcut.when()) continue
     event.preventDefault()
     action(event)
     return

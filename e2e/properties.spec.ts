@@ -14,6 +14,7 @@ async function choose(page: Page, name: string, value: string) {
 /** Drags the label of a field sideways, as people do with the mouse. */
 async function dragLabel(page: Page, name: string, by: number) {
   const label = panel(page).locator('label').getByText(name, { exact: true })
+  await label.scrollIntoViewIfNeeded()
   const { x, y, width, height } = (await label.boundingBox())!
   await page.mouse.move(x + width / 2, y + height / 2)
   await page.mouse.down()

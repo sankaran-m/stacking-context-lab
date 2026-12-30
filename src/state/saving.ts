@@ -19,7 +19,9 @@ import {
   panelTabs,
   store,
   type View,
+  type ViewAngle,
 } from './store.ts'
+import { maxTilt, maxZoom, minTilt, minZoom } from './view-commands.ts'
 
 export interface SavedData {
   scene: Scene
@@ -192,4 +194,10 @@ const viewChecks: Checks<View> = {
   folded: (value) => Array.isArray(value) && value.every(isText),
   explanation: isOneOf(explanationViews),
   introductionOpen: isBoolean,
+  showContexts: isBoolean,
+  zoom: (value) => value === null || isBetween(minZoom, maxZoom)(value),
+  angle: hasShape<ViewAngle>({
+    tilt: isBetween(minTilt, maxTilt),
+    turn: isOffset,
+  }),
 }

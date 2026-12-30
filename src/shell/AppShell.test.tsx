@@ -6,6 +6,8 @@ import { findPlainEnglish } from '../../tests/helpers/find-plain-english.ts'
 import { i18n } from '../i18n/i18n.ts'
 import { pseudoLanguage } from '../i18n/pseudo.ts'
 import { zIndexTrap } from '../scenes/z-index-trap.ts'
+import { store } from '../state/store.ts'
+import { effectiveZoom } from '../state/view-commands.ts'
 import { focus, getBox, getFrame, pressWithCtrl } from '../test/interact.ts'
 import { renderApp } from '../test/render-app.tsx'
 import { showMessage } from '../ui/Messages/message-manager.ts'
@@ -159,13 +161,17 @@ describe('AppShell', () => {
       'adds none at %spx, with a message or help open',
       async (width) => {
         await renderApp({ width })
+        const expectedAtWidth =
+          effectiveZoom(store.get()) === 100
+            ? expected
+            : { ...expected, frame: ['contain', 'transform'] }
         showMessage({ key: 'message.sceneReset' })
         await expect.element(page.getByText('Scene reset')).toBeVisible()
-        expect(findContexts(getFrame())).toEqual(expected)
+        expect(findContexts(getFrame())).toEqual(expectedAtWidth)
         getBox('card').focus()
         await userEvent.keyboard('?')
         await expect.element(help).toBeVisible()
-        expect(findContexts(getFrame())).toEqual(expected)
+        expect(findContexts(getFrame())).toEqual(expectedAtWidth)
       },
     )
 

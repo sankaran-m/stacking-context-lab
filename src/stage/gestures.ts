@@ -6,6 +6,7 @@ import { findBox, type Scene } from '../engine/scene.ts'
 import { beginGesture, endGesture, probe } from '../state/commands.ts'
 import { makeRelative } from '../state/property-commands.ts'
 import { store } from '../state/store.ts'
+import { effectiveZoom } from '../state/view-commands.ts'
 import { showMessage } from '../ui/Messages/message-manager.ts'
 import type { StageElements } from './lay-out-stage.ts'
 import { trackPointer, type PointerMove } from './track-pointer.ts'
@@ -15,12 +16,19 @@ const dragDistance = 4
 
 /** What a gesture works from until it ends, so that going back undoes it exactly. */
 function takeSnapshot(id: string) {
-  const { scene, session } = store.get()
+  const state = store.get()
+  const { scene, session } = state
   const found = findBox(scene, id)
   if (!found || !session.geometry) return null
   const { box, parent } = found
   const { geometry } = session
-  return { scene, geometry, box, pinned: isPinned(box, parent) }
+  return {
+    scene,
+    geometry,
+    box,
+    pinned: isPinned(box, parent),
+    scale: effectiveZoom(state) / 100,
+  }
 }
 
 export function startMove(
@@ -47,7 +55,7 @@ export function startMove(
         frame.setPointerCapture(event.pointerId)
         beginGesture('move', stop)
       }
-      const by = distanceOf(move, start.pinned)
+      const by = distanceOf(move, start.pinned, start.scale)
       latest = moveBox(start.scene, id, by, start.geometry)
       probe(latest)
     },
@@ -73,7 +81,7 @@ export function startResize(
     event,
     scroller,
     (move) => {
-      const by = distanceOf(move, start.pinned)
+      const by = distanceOf(move, start.pinned, start.scale)
       latest = resizeBox(
         start.scene,
         id,
@@ -93,10 +101,11 @@ export function startResize(
 function distanceOf(
   { pointer, scrolled }: PointerMove,
   pinned: boolean,
+  scale: number,
 ): Vector {
-  return pinned
-    ? pointer
-    : { x: pointer.x + scrolled.x, y: pointer.y + scrolled.y }
+  const x = pointer.x / scale
+  const y = pointer.y / scale
+  return pinned ? { x, y } : { x: x + scrolled.x, y: y + scrolled.y }
 }
 
 export function explainStaticBox(id: string, name: string) {

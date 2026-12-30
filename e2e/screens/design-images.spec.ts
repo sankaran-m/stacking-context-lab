@@ -54,4 +54,36 @@ test.describe('Design images', () => {
       await page.screenshot({ path: `${folder}/solved.png` })
     })
   })
+
+  test.describe('outlines', () => {
+    test.use({ viewport: { width: 1440, height: 900 } })
+
+    test('takes outlines.png', async ({ page }) => {
+      await page.goto('./')
+      await expect(box(page, 'modal')).toBeVisible()
+      await page.getByRole('button', { name: 'Show stacking contexts' }).click()
+      await expect(page.locator('[data-part="context-outline"]')).toHaveCount(4)
+      await page.evaluate(() => document.fonts.ready)
+      await page.screenshot({
+        path: `${folder}/outlines.png`,
+        animations: 'disabled',
+      })
+    })
+  })
+
+  test.describe('view-3d', () => {
+    test.use({ viewport: { width: 1440, height: 900 } })
+
+    test('takes view-3d.png', async ({ page }) => {
+      await page.goto('./')
+      await expect(box(page, 'modal')).toBeVisible()
+      await page.getByRole('button', { name: '3D' }).click()
+      await expect(page.locator('[data-part="view-3d"]')).toBeVisible()
+      await page.evaluate(() => document.fonts.ready)
+      await page.screenshot({
+        path: `${folder}/view-3d.png`,
+        animations: 'disabled',
+      })
+    })
+  })
 })

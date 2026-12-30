@@ -34,11 +34,14 @@ export function findFront(
   const boxes = visibleBoxes(scene, session.geometry!.boxes)
   const point = sharedPoint(boxes[a]!, boxes[b]!, frame)
   if (!point) return null
-  const origin = page
-    .querySelector('[data-part="canvas"]')!
-    .getBoundingClientRect()
+  const canvas = page.querySelector<HTMLElement>('[data-part="canvas"]')!
+  const origin = canvas.getBoundingClientRect()
+  const scale = origin.width / canvas.offsetWidth || 1
   return page
-    .elementsFromPoint(origin.left + point.x, origin.top + point.y)
+    .elementsFromPoint(
+      origin.left + point.x * scale,
+      origin.top + point.y * scale,
+    )
     .map((element) => element.getAttribute('data-box'))
     .filter((id) => id !== null)
     .filter((id) => id === a || id === b)

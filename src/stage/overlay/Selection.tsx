@@ -8,6 +8,7 @@ import {
 import type { ChildBox } from '../../engine/scene.ts'
 import { useText } from '../../i18n/use-text.ts'
 import { useApp } from '../../state/use-app.ts'
+import { effectiveZoom } from '../../state/view-commands.ts'
 import { Outline } from './Outline.tsx'
 import styles from './Selection.module.scss'
 
@@ -49,6 +50,7 @@ export function Selection({ box, pinned, onPull }: SelectionProps) {
 
 function SizeLabel({ edges, frame }: { edges: Edges; frame: Edges }) {
   const text = useText()
+  const zoom = useApp(effectiveZoom)
   const size = sizeOf(edges)
   const width = Math.round(size.width)
   const height = Math.round(size.height)
@@ -57,7 +59,9 @@ function SizeLabel({ edges, frame }: { edges: Edges; frame: Edges }) {
       className={styles.size}
       data-part="size"
       // Below the box, unless that is outside the visible part of the Stage.
-      data-inside={edges.bottom + 32 > frame.bottom ? '' : undefined}
+      data-inside={
+        edges.bottom + 32 / (zoom / 100) > frame.bottom ? '' : undefined
+      }
     >
       {text({
         key: width === height ? 'box.sizeSquare' : 'box.size',

@@ -38,6 +38,7 @@
 // that is partly outside would scroll it. This one never scrolls: the frame fills it, and cuts
 // off everything that is outside.
 .stage {
+  position: relative;
   display: grid;
   overflow: hidden;
 }

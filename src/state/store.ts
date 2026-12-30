@@ -15,6 +15,13 @@ export interface AppState {
   session: Session
 }
 
+export interface ViewAngle {
+  tilt: number
+  turn: number
+}
+
+export const defaultAngle: ViewAngle = { tilt: 54, turn: -32 }
+
 export interface View {
   selected: string | null
   /** Only counts in the wide layout. */
@@ -29,6 +36,12 @@ export interface View {
   explanation: ExplanationView
   /** Shows the whole introduction in the narrow layout. The wide layout always does. */
   introductionOpen: boolean
+  /** Shows dashed outlines around every stacking context on the 2D Stage. */
+  showContexts: boolean
+  /** Manual zoom percentage (50 to 200), or null when fitted to the Stage. */
+  zoom: number | null
+  /** Camera angle of the 3D view, in degrees. */
+  angle: ViewAngle
 }
 
 export const panelTabs = ['layers', 'properties', 'explain'] as const
@@ -46,6 +59,10 @@ export interface Session {
   gesture: 'move' | Handle | null
   /** The box whose row in the layer tree is under the pointer. */
   pointed: string | null
+  /** Whether the 3D view is shown over the 2D Stage. Not saved across reloads. */
+  is3d: boolean
+  /** Zoom percentage calculated to fit the current scene inside the visible Stage area. */
+  fitZoom: number
 }
 
 export const defaultInspectorWidth = 316
@@ -65,6 +82,9 @@ export function createState({
       folded: [],
       explanation: 'explain',
       introductionOpen: false,
+      showContexts: false,
+      zoom: null,
+      angle: { ...defaultAngle },
     },
     session: {
       geometry: null,
@@ -72,6 +92,8 @@ export function createState({
       helpOpen: false,
       gesture: null,
       pointed: null,
+      is3d: false,
+      fitZoom: 100,
     },
   }
 }

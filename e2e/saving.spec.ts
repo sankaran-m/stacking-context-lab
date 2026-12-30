@@ -17,7 +17,9 @@ const { scene, view } = createState(zIndexTrap)
 const undo = (page: Page) => page.getByRole('button', { name: 'Undo' })
 const cardLeft = (page: Page) => drawnOffset(page, 'card', 'left')
 const inspectorWidth = (page: Page) =>
-  page.getByRole('separator').getAttribute('aria-valuenow')
+  page
+    .getByRole('separator', { name: 'Resize the inspector' })
+    .getAttribute('aria-valuenow')
 
 const startCardDrag = (page: Page, distance: number) =>
   press(page, 'card', { x: 20, y: 200 }, { x: distance, y: 0 })
@@ -77,7 +79,9 @@ test.describe('Saving', () => {
       page,
     }) => {
       await box(page, 'header').focus()
-      await page.getByRole('separator').focus()
+      await page
+        .getByRole('separator', { name: 'Resize the inspector' })
+        .focus()
       await page.keyboard.press('ArrowLeft')
       await page.reload()
       expect(await outline(page).boundingBox()).toEqual(

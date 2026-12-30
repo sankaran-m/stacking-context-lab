@@ -13,6 +13,9 @@ const view: View = {
   folded: ['A'],
   explanation: 'css',
   introductionOpen: true,
+  showContexts: true,
+  zoom: 125,
+  angle: { tilt: 48, turn: -62 },
 }
 const saved = {
   scene: scene(
@@ -131,20 +134,29 @@ describe('readSaved', () => {
     ['a box with no name', ['scene', 'boxes', '0', 'name'], ''],
     ['two boxes with one id', ['scene', 'boxes', '1', 'id'], 'C'],
     ['a selected box that is not there', ['view', 'selected'], 'X'],
+    ['a zoom below 50%', ['view', 'zoom'], 49],
+    ['a zoom above 200%', ['view', 'zoom'], 201],
+    ['a tilt below 0', ['view', 'angle', 'tilt'], -1],
+    ['a tilt above 85', ['view', 'angle', 'tilt'], 86],
   ])('ignores data with %s', (_, path, value) => {
     expect(read(replace(path, value))).toBeNull()
   })
 
-  it.each(['panelsHidden', 'inspectorWidth', 'tab', 'folded'] as const)(
-    'uses the default for %s when it was never saved',
-    (setting) => {
-      const defaults = createState(zIndexTrap).view
-      expect(read(replace(['view', setting], undefined))).toEqual({
-        ...saved,
-        view: { ...view, [setting]: defaults[setting] },
-      })
-    },
-  )
+  it.each([
+    'panelsHidden',
+    'inspectorWidth',
+    'tab',
+    'folded',
+    'showContexts',
+    'zoom',
+    'angle',
+  ] as const)('uses the default for %s when it was never saved', (setting) => {
+    const defaults = createState(zIndexTrap).view
+    expect(read(replace(['view', setting], undefined))).toEqual({
+      ...saved,
+      view: { ...view, [setting]: defaults[setting] },
+    })
+  })
 
   it('selects Modal by default', () => {
     const data = { scene: zIndexTrap.scene, view: {} }
