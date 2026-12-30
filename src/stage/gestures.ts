@@ -2,9 +2,14 @@ import { isPinned } from '../engine/containing-block.ts'
 import type { Vector } from '../engine/geometry.ts'
 import { moveBox } from '../engine/move.ts'
 import { resizeBox, type Handle } from '../engine/resize.ts'
-import { findBox } from '../engine/scene.ts'
-import { commit, makeRelative, probe } from '../state/commands.ts'
-import { changeSession, store } from '../state/store.ts'
+import { findBox, type Scene } from '../engine/scene.ts'
+import {
+  beginGesture,
+  endGesture,
+  makeRelative,
+  probe,
+} from '../state/commands.ts'
+import { store } from '../state/store.ts'
 import { showMessage } from '../ui/messages.ts'
 import { trackPointer, type PointerMove } from './track-pointer.ts'
 
@@ -16,41 +21,46 @@ interface StageElements {
   scroller: HTMLElement
 }
 
+/** What a gesture works from until it ends, so that going back undoes it exactly. */
+function takeSnapshot(id: string) {
+  const { scene, session } = store.get()
+  const found = findBox(scene, id)
+  if (!found || !session.geometry) return null
+  const { box, parent } = found
+  const { geometry } = session
+  return { scene, geometry, box, pinned: isPinned(box, parent) }
+}
+
 export function startMove(
   event: PointerEvent,
   id: string,
   { frame, scroller }: StageElements,
 ) {
-  const { scene, session } = store.get()
-  const found = findBox(scene, id)
-  if (!found || !session.geometry) return
-  const { geometry } = session
-  const { box, parent } = found
-  const pinned = isPinned(box, parent)
-  const isStatic = box.position === 'static'
-  let isDragging = false
-  let latest = scene
+  let start: ReturnType<typeof takeSnapshot> = null
+  let latest: Scene | null = null
 
-  trackPointer(
+  const stop = trackPointer(
     event,
     scroller,
     (move) => {
-      if (!isDragging) {
+      if (!start) {
         if (Math.hypot(move.pointer.x, move.pointer.y) < dragDistance) return
-        isDragging = true
-        if (isStatic) return explainStaticBox(id, box.name)
+        start = takeSnapshot(id)
+        if (!start) return stop()
+        if (start.box.position === 'static') {
+          stop()
+          return explainStaticBox(id, start.box.name)
+        }
         // Keeps the cursor and the events on the Stage, wherever the pointer goes.
         frame.setPointerCapture(event.pointerId)
-        changeSession({ gesture: 'move' })
+        beginGesture('move', stop)
       }
-      if (isStatic) return
-      latest = moveBox(scene, id, distanceOf(move, pinned), geometry)
+      const by = distanceOf(move, start.pinned)
+      latest = moveBox(start.scene, id, by, start.geometry)
       probe(latest)
     },
     () => {
-      if (!isDragging || isStatic) return
-      changeSession({ gesture: null })
-      commit(latest)
+      if (latest) endGesture(latest)
     },
   )
 }
@@ -61,29 +71,30 @@ export function startResize(
   handle: Handle,
   { frame, scroller }: StageElements,
 ) {
-  const { scene, session } = store.get()
-  const found = findBox(scene, id)
-  if (!found || !session.geometry) return
-  const { geometry } = session
-  const pinned = isPinned(found.box, found.parent)
-  let latest = scene
+  const start = takeSnapshot(id)
+  if (!start) return
+  let latest = start.scene
 
   // The handles are drawn again while the box changes, so the frame holds the pointer instead.
   frame.setPointerCapture(event.pointerId)
-  changeSession({ gesture: handle })
-  trackPointer(
+  const stop = trackPointer(
     event,
     scroller,
     (move) => {
-      const by = distanceOf(move, pinned)
-      latest = resizeBox(scene, id, handle, by, geometry, !move.shiftKey)
+      const by = distanceOf(move, start.pinned)
+      latest = resizeBox(
+        start.scene,
+        id,
+        handle,
+        by,
+        start.geometry,
+        !move.shiftKey,
+      )
       probe(latest)
     },
-    () => {
-      changeSession({ gesture: null })
-      commit(latest)
-    },
+    () => endGesture(latest),
   )
+  beginGesture(handle, stop)
 }
 
 /** A box that scrolls has to move by the scrolled distance too, to stay under the pointer. */

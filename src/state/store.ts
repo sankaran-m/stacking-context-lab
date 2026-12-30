@@ -3,10 +3,12 @@ import type { Handle } from '../engine/resize.ts'
 import type { Scene } from '../engine/scene.ts'
 import type { SceneFile } from '../scenes/scene-file.ts'
 import { zIndexTrap } from '../scenes/z-index-trap.ts'
+import { startHistory, type History } from './history.ts'
 
 export interface AppState {
-  /** What undo restores. */
+  /** What the Stage shows. */
   scene: Scene
+  history: History
   /** Saved in the browser, but not undone. */
   view: View
   /** Neither saved nor undone. */
@@ -23,7 +25,8 @@ export interface View {
   tab: PanelTab
 }
 
-export type PanelTab = 'layers' | 'properties' | 'explain'
+export const panelTabs = ['layers', 'properties', 'explain'] as const
+export type PanelTab = (typeof panelTabs)[number]
 
 export interface Session {
   geometry: Geometry | null
@@ -37,6 +40,7 @@ export const defaultInspectorWidth = 316
 export function createState({ scene, selected }: SceneFile): AppState {
   return {
     scene,
+    history: startHistory(scene),
     view: {
       selected,
       panelsHidden: false,

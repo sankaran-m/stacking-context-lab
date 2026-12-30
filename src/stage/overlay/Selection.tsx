@@ -50,7 +50,8 @@ export function Selection({ box, pinned, onPull }: SelectionProps) {
               // Keeps focus where it is, and keeps the Stage from clearing the selection.
               event.preventDefault()
               event.stopPropagation()
-              if (event.button === 0) onPull(event.nativeEvent, handle)
+              if (event.button !== 0 || !event.isPrimary) return
+              onPull(event.nativeEvent, handle)
             }}
           />
         ))}

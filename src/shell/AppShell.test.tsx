@@ -231,7 +231,11 @@ it.each([1440, 390])(
       expect(front.closest('[data-box]')).toBeNull()
     }
     expect(bottom).toBeLessThanOrEqual(stageRect().bottom)
-    await page.getByRole('button', { name: 'Undo' }).click()
+    // The top bar has an Undo button too.
+    await page
+      .getByRole('region', { name: 'Messages' })
+      .getByRole('button', { name: 'Undo' })
+      .click()
     expect(run).toHaveBeenCalledOnce()
   },
 )

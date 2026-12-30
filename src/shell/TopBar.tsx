@@ -1,4 +1,5 @@
 import { useText } from '../i18n/use-text.ts'
+import { redo, undo } from '../state/commands.ts'
 import { changeSession, changeView, store } from '../state/store.ts'
 import { useApp } from '../state/use-app.ts'
 import { Icon } from '../ui/Icon.tsx'
@@ -11,7 +12,12 @@ import styles from './TopBar.module.scss'
 /** The same in every language. */
 const appTitle = 'Stacking Context Lab'
 
-const panelShortcuts: Shortcut[] = [
+const shortcuts: Shortcut[] = [
+  {
+    label: 'shortcut.undoRedo',
+    keys: ['Ctrl Z', 'Ctrl Shift Z'],
+    actions: { 'Ctrl Z': undo, 'Ctrl Shift Z': redo, 'Ctrl Y': redo },
+  },
   {
     label: 'shortcut.togglePanels',
     keys: ['Ctrl \\'],
@@ -31,7 +37,9 @@ export function TopBar() {
   const text = useText()
   const readNames = useKeys()
   const panelsHidden = useApp((state) => state.view.panelsHidden)
-  useShortcuts(panelShortcuts)
+  const canUndo = useApp((state) => state.history.past.length > 0)
+  const canRedo = useApp((state) => state.history.future.length > 0)
+  useShortcuts(shortcuts)
   return (
     <header className={styles.bar}>
       <span className={styles.logo}>
@@ -41,6 +49,20 @@ export function TopBar() {
         {appTitle}
       </h1>
       <div className={styles.actions}>
+        <IconButton
+          icon="undo"
+          label={text('shell.undo')}
+          shortcut={readNames('Ctrl Z').join(' ')}
+          disabled={!canUndo}
+          onClick={undo}
+        />
+        <IconButton
+          icon="redo"
+          label={text('shell.redo')}
+          shortcut={readNames('Ctrl Shift Z').join(' ')}
+          disabled={!canRedo}
+          onClick={redo}
+        />
         <span className={styles.panels}>
           <IconButton
             icon="panels"

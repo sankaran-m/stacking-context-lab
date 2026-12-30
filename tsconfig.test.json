@@ -29,7 +29,6 @@
   "include": [
     "*.test.ts",
     "e2e",
-    "src/test-hooks.ts",
     "src/**/*.test.ts",
     "src/**/*.test.tsx",
     "src/**/__tests__"

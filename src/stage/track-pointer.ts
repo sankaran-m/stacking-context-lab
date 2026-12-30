@@ -8,13 +8,16 @@ export interface PointerMove {
   shiftKey: boolean
 }
 
-/** Follows the pointer until it is released, with at most one update for each frame drawn. */
+/**
+ * Follows the pointer until it is released, with at most one update for each frame drawn.
+ * Returns a function that stops it early, without calling `onEnd`.
+ */
 export function trackPointer(
   start: PointerEvent,
   scroller: Element,
   onMove: (move: PointerMove) => void,
   onEnd: () => void,
-) {
+): () => void {
   const startLeft = scroller.scrollLeft
   const startTop = scroller.scrollTop
   let latest = start
@@ -42,10 +45,13 @@ export function trackPointer(
     latest = event
     schedule()
   }
-  function handleEnd(event: PointerEvent) {
-    if (event.pointerId !== start.pointerId) return
+  function stop() {
     listeners.abort()
     cancelAnimationFrame(request)
+  }
+  function handleEnd(event: PointerEvent) {
+    if (event.pointerId !== start.pointerId) return
+    stop()
     // A cancelled pointer has no useful position, so the last one counts.
     if (event.type === 'pointerup') latest = event
     update()
@@ -58,4 +64,5 @@ export function trackPointer(
   window.addEventListener('pointerup', handleEnd, { signal })
   window.addEventListener('pointercancel', handleEnd, { signal })
   scroller.addEventListener('scroll', schedule, { signal })
+  return stop
 }

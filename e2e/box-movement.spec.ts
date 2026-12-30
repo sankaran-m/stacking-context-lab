@@ -4,22 +4,24 @@ import {
   parent,
   scene as buildScene,
 } from '../src/engine/__tests__/build-scene.ts'
-import { findBox, type Scene } from '../src/engine/scene.ts'
+import { findBox } from '../src/engine/scene.ts'
 import { expectedContexts } from '../src/stage/__tests__/expected-contexts.ts'
 import { findContexts } from '../src/stage/__tests__/find-contexts.ts'
+import { openScene, readSaved } from './saved-data.ts'
 
-const readState = (page: Page) => page.evaluate(() => window.testStore!.get())
 const readBox = async (page: Page, id: string) =>
-  findBox((await readState(page)).scene, id)!.box
-const loadScene = (page: Page, scene: Scene) =>
-  page.evaluate((next) => window.testStore!.set({ scene: next }), scene)
+  findBox((await readSaved(page)).scene, id)!.box
+const readSelected = async (page: Page) => (await readSaved(page)).view.selected
 const box = (page: Page, id: string) => page.locator(`[data-box="${id}"]`)
+/** An offset as it is drawn, also in the middle of a drag. */
+const drawn = (page: Page, id: string, side: 'left' | 'top') =>
+  box(page, id).evaluate((element, name) => element.style[name], side)
 const outline = (page: Page) => page.locator('[data-part="outline"]')
 const stage = (page: Page) => page.getByRole('region', { name: /^Stage/ })
 
 /** Checks that nothing but the scene itself creates a stacking context. */
 async function expectNoStrayContext(page: Page) {
-  const { scene } = await readState(page)
+  const { scene } = await readSaved(page)
   const canvas = page.locator('[data-part="canvas"]')
   expect(await canvas.evaluate(findContexts)).toEqual(expectedContexts(scene))
 }
@@ -61,19 +63,19 @@ test('selects by pressing or focusing, and clears with Escape or an empty press'
 }) => {
   await press(page, 'card', cardCorner)
   await page.mouse.up()
-  expect((await readState(page)).view.selected).toBe('card')
+  expect(await readSelected(page)).toBe('card')
   await expect(box(page, 'card')).toBeFocused()
 
   await page.keyboard.press('Escape')
-  expect((await readState(page)).view.selected).toBeNull()
+  expect(await readSelected(page)).toBeNull()
   await expect(stage(page)).toBeFocused()
   await expect(outline(page)).toHaveCount(0)
 
   await page.keyboard.press('Tab')
-  expect((await readState(page)).view.selected).toBe('header')
+  expect(await readSelected(page)).toBe('header')
   const canvas = (await stage(page).boundingBox())!
   await page.mouse.click(canvas.x + 800, canvas.y + 300)
-  expect((await readState(page)).view.selected).toBeNull()
+  expect(await readSelected(page)).toBeNull()
 })
 
 test('the outline stays on its box while the Stage scrolls', async ({
@@ -112,12 +114,12 @@ test('drags a box, but not for a small movement', async ({ page }) => {
   expect(await readBox(page, 'card')).toMatchObject({ x: 0, y: 110 })
 
   await press(page, 'card', cardCorner, { x: 50, y: 30 })
-  await expect.poll(async () => (await readBox(page, 'card')).x).toBe(50)
-  expect((await readState(page)).session.gesture).toBe('move')
+  await expect.poll(() => drawn(page, 'card', 'left')).toBe('50px')
+  await expect(page.locator('[data-moving]')).toHaveCount(1)
   await expectNoStrayContext(page)
   await page.mouse.up()
   expect(await readBox(page, 'card')).toMatchObject({ x: 50, y: 140 })
-  expect((await readState(page)).session.gesture).toBeNull()
+  await expect(page.locator('[data-moving]')).toHaveCount(0)
 
   // The box no longer follows the pointer.
   await page.mouse.move(900, 600)
@@ -137,7 +139,7 @@ test('stays under the pointer when the Stage scrolls during a drag', async ({
 }) => {
   await press(page, 'card', cardCorner, { x: 10, y: 10 })
   await page.mouse.wheel(0, 100)
-  await expect.poll(async () => (await readBox(page, 'card')).y).toBe(220)
+  await expect.poll(() => drawn(page, 'card', 'top')).toBe('220px')
   await page.mouse.up()
   expect(await readBox(page, 'card')).toMatchObject({ x: 10, y: 220 })
 })
@@ -239,7 +241,7 @@ test('adds no stacking context to a plain box in any interaction', async ({
   page,
 }) => {
   const plain = child('C', { zIndex: null, position: 'relative', x: 0, y: 0 })
-  await loadScene(
+  await openScene(
     page,
     buildScene([
       parent('A', { position: 'relative', zIndex: null, children: [plain] }),
@@ -265,7 +267,7 @@ test('adds no stacking context to a plain box in any interaction', async ({
 for (const reducedMotion of ['reduce', 'no-preference'] as const) {
   test(`growth with motion set to ${reducedMotion}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion })
-    await loadScene(page, buildScene([parent('A', { children: [child('C')] })]))
+    await openScene(page, buildScene([parent('A', { children: [child('C')] })]))
     await box(page, 'C').focus()
     // Reads the size in the same task as the key press, before any time has passed.
     const drawn = await box(page, 'C').evaluate((element) => {
@@ -312,7 +314,7 @@ test('works by touch', async ({ browser, baseURL }) => {
   }
   await touch('touchEnd')
   await expect.poll(async () => (await readBox(page, 'card')).x).toBe(30)
-  expect((await readState(page)).view.selected).toBe('card')
+  expect(await readSelected(page)).toBe('card')
   await context.close()
 })
 
@@ -331,7 +333,7 @@ test('updates 40 boxes well within a frame', async ({ page }) => {
       ),
     }),
   )
-  await loadScene(page, buildScene(parents))
+  await openScene(page, buildScene(parents))
   await page.evaluate(() => {
     const times: number[] = []
     const request = window.requestAnimationFrame

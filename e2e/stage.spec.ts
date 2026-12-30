@@ -4,16 +4,13 @@ import {
   parent,
   scene as buildScene,
 } from '../src/engine/__tests__/build-scene.ts'
-import type { Scene } from '../src/engine/scene.ts'
 import { zIndexTrap } from '../src/scenes/z-index-trap.ts'
 import { expectedContexts } from '../src/stage/__tests__/expected-contexts.ts'
 import { findContexts } from '../src/stage/__tests__/find-contexts.ts'
+import { openScene } from './saved-data.ts'
 
 const readContexts = (page: Page) =>
   page.locator('[data-part="canvas"]').evaluate(findContexts)
-
-const loadScene = (page: Page, scene: Scene) =>
-  page.evaluate((next) => window.testStore!.set({ scene: next }), scene)
 
 test('the wheel scrolls the Stage, even over a box that holds still', async ({
   page,
@@ -45,8 +42,7 @@ test('a loaded scene has only the stacking contexts it asks for', async ({
     ],
     'flex',
   )
-  await page.goto('./')
-  await loadScene(page, scene)
+  await openScene(page, scene)
   await expect(page.getByRole('group', { name: /^C, sticky/ })).toBeVisible()
   expect(await readContexts(page)).toEqual(expectedContexts(scene))
 })

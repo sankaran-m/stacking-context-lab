@@ -71,10 +71,9 @@ test('the build keeps light-dark() as written', async ({ page }) => {
   expect((await Promise.all(styles)).join()).toContain('light-dark(')
 })
 
-test('leaves the test language and the scene loader out', async ({ page }) => {
+test('leaves the test language out', async ({ page }) => {
   await page.goto('./?lang=en-XA')
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
-  expect(await page.evaluate(() => window.testStore)).toBeUndefined()
 })
 
 test('draws the starting scene with no stray stacking context', async ({

@@ -8,8 +8,8 @@ const serve = (port: number, options = '') =>
 
 // The production build, and the same app with the test language added.
 const production = 4273
-const withTestHooks = 4274
-const testBuild = '--outDir node_modules/.e2e-build'
+const withTestLanguage = 4274
+const testBuild = '--outDir node_modules/.test-language-build'
 
 export default defineConfig({
   testDir: 'e2e',
@@ -22,13 +22,13 @@ export default defineConfig({
   projects: [
     {
       name: 'production',
-      testMatch: 'build.spec.ts',
+      testIgnore: 'language.spec.ts',
       use: { ...devices['Desktop Chrome'], baseURL: url(production) },
     },
     {
-      name: 'app',
-      testIgnore: 'build.spec.ts',
-      use: { ...devices['Desktop Chrome'], baseURL: url(withTestHooks) },
+      name: 'test language',
+      testMatch: 'language.spec.ts',
+      use: { ...devices['Desktop Chrome'], baseURL: url(withTestLanguage) },
     },
   ],
   // Vite allows one preview per project unless told otherwise. These two are deliberate.
@@ -38,8 +38,8 @@ export default defineConfig({
       url: url(production),
     },
     {
-      command: `npx vite build --mode e2e ${testBuild} && ${serve(withTestHooks, `${testBuild} --bypass-lock`)}`,
-      url: url(withTestHooks),
+      command: `npx vite build --mode test-language ${testBuild} && ${serve(withTestLanguage, `${testBuild} --bypass-lock`)}`,
+      url: url(withTestLanguage),
     },
   ],
 })
