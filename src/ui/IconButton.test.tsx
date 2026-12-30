@@ -7,8 +7,14 @@ const undo = page.getByRole('button', { name: 'Undo' })
 const redo = page.getByRole('button', { name: 'Redo' })
 
 it('shows its name and shortcut on hover', async () => {
-  await render(<IconButton icon="undo" label="Undo" shortcut="Ctrl Z" />)
+  await render(
+    <>
+      <IconButton icon="undo" label="Undo" shortcut="Ctrl Z" />
+      <p>Elsewhere</p>
+    </>,
+  )
   const background = () => getComputedStyle(undo.element()).backgroundColor
+  await page.getByText('Elsewhere').hover()
   const before = background()
   await undo.hover()
   expect(background()).not.toBe(before)
@@ -45,4 +51,15 @@ it('can say why it is disabled, but does nothing', async () => {
 it('tells screen readers whether it is on', async () => {
   await render(<IconButton icon="outline" label="Undo" pressed />)
   await expect.element(undo).toHaveAttribute('aria-pressed', 'true')
+})
+
+it('leaves out its words in a smaller window, but not its name', async () => {
+  await page.viewport(1241, 768)
+  await render(<IconButton icon="undo" label="Undo" text="Undo it" />)
+  await expect.element(page.getByText('Undo it')).toBeVisible()
+  await page.viewport(1240, 768)
+  await expect.element(page.getByText('Undo it')).not.toBeVisible()
+  await expect.element(undo).toBeVisible()
+  const { width, height } = undo.element().getBoundingClientRect()
+  expect(width).toBe(height)
 })

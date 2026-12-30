@@ -7,7 +7,6 @@
     "showPanels": "Show panels",
     "copyHtml": "Copy HTML",
     "copyHtmlHint": "Copy the scene as an HTML page",
-    "help": "Keyboard shortcuts",
     "close": "Close",
     "dismiss": "Dismiss",
     "messages": "Messages",
@@ -244,7 +243,8 @@
     "showContexts": "Show stacking contexts",
     "zoom": "Zoom in or out",
     "zoomFit": "Zoom to fit",
-    "togglePanels": "Hide or show panels"
+    "togglePanels": "Hide or show panels",
+    "help": "Keyboard shortcuts"
   },
   "key": {
     "ctrl": "Ctrl",

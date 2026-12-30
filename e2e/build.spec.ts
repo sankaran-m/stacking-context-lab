@@ -22,6 +22,15 @@ test('loads from a sub-folder with no failed or outside requests', async ({
     return loaded.length
   })
 
+  // Use what the app has so far.
+  await page.keyboard.press('?')
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Hide panels' }).click()
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.getByRole('tab', { name: 'Layers' }).click()
+  await expect(page.getByRole('heading', { name: 'Layers' })).toBeVisible()
+
   expect(fonts).toBeGreaterThan(0)
   expect(problems).toEqual([])
   expect(requests.some((url) => url.endsWith('.woff2'))).toBe(true)

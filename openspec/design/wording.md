@@ -205,3 +205,4 @@ The title is "Keyboard shortcuts".
 | Zoom in or out                   | `Ctrl +` or `Ctrl -`       |
 | Zoom to fit                      | `Ctrl 0`                   |
 | Hide or show panels              | `Ctrl \`                   |
+| Keyboard shortcuts               | `?`                        |

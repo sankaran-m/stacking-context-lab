@@ -1,7 +1,31 @@
+@use '../styles/mixins' as *;
+
 .shell {
   display: grid;
+  grid-template-areas:
+    'bar bar bar'
+    'layers stage inspector';
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) auto;
   height: 100%;
 
   // stylelint-disable-next-line property-disallowed-list -- Approved ancestor. Keeps messages and dialogs in front of everything in the app.
   isolation: isolate;
+
+  @include narrow {
+    grid-template-areas:
+      'bar'
+      'stage'
+      'tabs'
+      'panel';
+    grid-template-rows: auto minmax(0, 1fr) auto var(--panel-height);
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.stage {
+  display: grid;
+  grid-area: stage;
+  min-width: 0;
+  min-height: 0;
 }

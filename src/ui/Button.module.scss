@@ -1,5 +1,10 @@
 @use '../styles/mixins' as *;
 
+@mixin icon-only {
+  min-width: var(--control-height);
+  padding: 0 5px;
+}
+
 .button {
   display: inline-flex;
   flex: none;
@@ -15,8 +20,13 @@
   white-space: nowrap;
 
   &[data-icon-only] {
-    min-width: var(--control-height);
-    padding: 0 5px;
+    @include icon-only;
+  }
+
+  &[data-collapses] {
+    @include compact {
+      @include icon-only;
+    }
   }
 
   &[data-variant='outline'] {
@@ -54,5 +64,11 @@
       background: var(--destructive-soft);
       color: var(--destructive);
     }
+  }
+}
+
+.text {
+  @include compact {
+    display: none;
   }
 }

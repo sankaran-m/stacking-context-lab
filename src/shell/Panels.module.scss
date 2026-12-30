@@ -1,0 +1,65 @@
+@use '../styles/mixins' as *;
+
+// Takes no space of its own, so the shell's grid places the panels directly.
+.panels,
+.hiddenPanels {
+  display: contents;
+}
+
+.tabs {
+  --control-height: 40px;
+
+  grid-area: tabs;
+  height: var(--tabs-height);
+  padding: 3px 12px;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+
+  @include wide {
+    display: none;
+  }
+}
+
+.layers,
+.properties,
+.explanation {
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+
+  @include narrow {
+    grid-area: panel;
+  }
+}
+
+.layers {
+  @include wide {
+    grid-area: layers;
+    width: 244px;
+    border-right: 1px solid var(--border);
+  }
+
+  @include compact {
+    width: 216px;
+  }
+
+  @include narrow {
+    width: auto;
+  }
+}
+
+.explanation {
+  @include wide {
+    border-top: 1px solid var(--border);
+  }
+}
+
+.hiddenPanels > :not(.tabs) {
+  @include wide {
+    display: none;
+  }
+}

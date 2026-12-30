@@ -5,7 +5,7 @@ export interface TooltipProps {
   text: React.ReactNode
   /** The keys, already in the user's language. */
   shortcut?: string
-  side?: 'top' | 'bottom'
+  side?: 'top' | 'bottom' | 'left'
   children: React.ReactElement
 }
 

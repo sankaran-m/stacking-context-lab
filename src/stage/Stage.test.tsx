@@ -21,7 +21,7 @@ const start = zIndexTrap.scene
 const getBox = (id: string) =>
   document.querySelector<HTMLElement>(`[data-box="${id}"]`)!
 const getCanvas = () => document.querySelector('[data-part="canvas"]')!
-const getScroller = () => page.getByRole('region').element()
+const getScroller = () => page.getByRole('region', { name: /^Stage/ }).element()
 
 /** Edges on the canvas, as the Stage measured them. */
 function edges(id: string) {
@@ -60,7 +60,7 @@ it('puts the starting scene where the design says', async () => {
 })
 
 it('matches the position of every box in the 61 expected scenes', async () => {
-  await renderApp({ width: 880 })
+  await renderApp({ width: 880, view: { panelsHidden: true } })
   const wrong: string[] = []
   for (const expected of sceneCases) {
     const scene = toScene(expected.scene)
@@ -152,9 +152,10 @@ it('labels each box with its values', async () => {
 it('is reached with Tab, in scene order, with a name for each box', async () => {
   await renderApp()
   const names: (string | null)[] = []
+  ;(getScroller() as HTMLElement).focus()
   for (let i = 0; i < 6; i++) {
-    await userEvent.tab()
     names.push(document.activeElement!.getAttribute('aria-label'))
+    await userEvent.tab()
   }
   expect(names).toEqual([
     'Stage. Press Tab to reach a box, then use the arrow keys to move it.',

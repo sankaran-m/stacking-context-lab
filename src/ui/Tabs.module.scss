@@ -3,6 +3,12 @@
 .list {
   display: flex;
   gap: 2px;
+
+  &[data-fill] {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
 }
 
 .tab {

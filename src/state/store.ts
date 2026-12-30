@@ -21,13 +21,41 @@ export interface AppState {
   /** What undo restores. */
   scene: Scene
   /** Saved in the browser, but not undone. */
-  view: { selected: string | null }
+  view: View
   /** Neither saved nor undone. */
-  session: { geometry: Geometry | null }
+  session: Session
 }
 
+export interface View {
+  selected: string | null
+  /** Only counts in the wide layout. */
+  panelsHidden: boolean
+  /** The width the user chose. A small window can show less. */
+  inspectorWidth: number
+  /** The panel shown under the Stage in the narrow layout. */
+  tab: PanelTab
+}
+
+export type PanelTab = 'layers' | 'properties' | 'explain'
+
+export interface Session {
+  geometry: Geometry | null
+  helpOpen: boolean
+}
+
+export const defaultInspectorWidth = 316
+
 export function createState({ scene, selected }: SceneFile): AppState {
-  return { scene, view: { selected }, session: { geometry: null } }
+  return {
+    scene,
+    view: {
+      selected,
+      panelsHidden: false,
+      inspectorWidth: defaultInspectorWidth,
+      tab: 'explain',
+    },
+    session: { geometry: null, helpOpen: false },
+  }
 }
 
 export function createStore<State extends object>(initial: State) {
@@ -47,3 +75,11 @@ export function createStore<State extends object>(initial: State) {
 }
 
 export const store = createStore(createState(zIndexTrap))
+
+export function changeView(change: Partial<View>) {
+  store.set({ view: { ...store.get().view, ...change } })
+}
+
+export function changeSession(change: Partial<Session>) {
+  store.set({ session: { ...store.get().session, ...change } })
+}

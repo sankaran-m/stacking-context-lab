@@ -14,12 +14,15 @@ export interface ButtonProps extends Omit<
   icon?: IconName
   /** For buttons that stay on or off. */
   pressed?: boolean
+  /** Shows only the icon in smaller windows. The button then needs an `aria-label`. */
+  collapses?: boolean
 }
 
 export function Button({
   variant = 'ghost',
   icon,
   pressed,
+  collapses,
   children,
   ...props
 }: ButtonProps) {
@@ -33,9 +36,10 @@ export function Button({
       className={styles.button}
       data-variant={variant}
       data-icon-only={children ? undefined : ''}
+      data-collapses={collapses ? '' : undefined}
     >
       {icon && <Icon name={icon} />}
-      {children}
+      {collapses ? <span className={styles.text}>{children}</span> : children}
     </Base>
   )
 }

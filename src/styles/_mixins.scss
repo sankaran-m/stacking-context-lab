@@ -6,6 +6,12 @@
   }
 }
 
+@mixin wide {
+  @media (width > 960px) {
+    @content;
+  }
+}
+
 @mixin narrow {
   @media (max-width: 960px) {
     @content;

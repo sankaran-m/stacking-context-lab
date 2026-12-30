@@ -1,0 +1,58 @@
+@use '../styles/mixins' as *;
+
+.inspector {
+  position: relative;
+  display: grid;
+  grid-area: inspector;
+
+  // Properties take the space they need, but leave at least 45% to the explanation.
+  grid-template-rows: fit-content(55%) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+  border-left: 1px solid var(--border);
+
+  // Takes no space of its own, so its width does not count here.
+  @include narrow {
+    display: contents;
+  }
+}
+
+.edge {
+  position: absolute;
+  inset: 0 auto 0 -4px;
+  width: 8px;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+
+  @include touch {
+    left: -10px;
+    width: 20px;
+  }
+
+  // A thin line in the middle of the area that can be dragged.
+  &::after {
+    position: absolute;
+    inset: 0 auto 0 calc(50% - 1px);
+    width: 2px;
+    content: '';
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    &::after {
+      background: var(--ring);
+    }
+  }
+
+  @include can-hover {
+    &:hover::after {
+      background: var(--ring);
+    }
+  }
+
+  @include narrow {
+    display: none;
+  }
+}

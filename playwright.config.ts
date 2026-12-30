@@ -13,6 +13,7 @@ const testBuild = '--outDir node_modules/.e2e-build'
 
 export default defineConfig({
   testDir: 'e2e',
+  fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   reporter: 'list',
   use: {

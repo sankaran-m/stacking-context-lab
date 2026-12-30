@@ -25,7 +25,6 @@ const notBuiltYet = [
   'scene',
   'message',
   'shortcut',
-  'key',
 ]
 
 type Texts = { [key: string]: string | Texts }

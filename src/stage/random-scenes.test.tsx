@@ -8,8 +8,8 @@ import { createRandom, randomScene } from './__tests__/random-scene.ts'
 
 const sceneCount = 1000
 
-/** The middle of the area two boxes share, unless it is too small or outside the window. */
-function sharedPoint(a: Edges, b: Edges) {
+/** The middle of the area two boxes share, unless it is too small or cannot be seen. */
+function sharedPoint(a: Edges, b: Edges, frame: Edges) {
   const left = Math.max(a.left, b.left)
   const right = Math.min(a.right, b.right)
   const top = Math.max(a.top, b.top)
@@ -18,7 +18,10 @@ function sharedPoint(a: Edges, b: Edges) {
   if (right - left < 14 || bottom - top < 14) return null
   const point = { x: (left + right) / 2, y: (top + bottom) / 2 }
   const isVisible =
-    point.x > 0 && point.y > 0 && point.x < innerWidth && point.y < innerHeight
+    point.x > 0 &&
+    point.y > 0 &&
+    point.x < frame.right &&
+    point.y < frame.bottom
   return isVisible ? point : null
 }
 
@@ -29,8 +32,13 @@ it(
     const random = createRandom(1)
     const wrong: string[] = []
     let pairs = 0
-    await renderApp({ width: 1700, height: 1600 })
+    await renderApp({
+      width: 1700,
+      height: 1650,
+      view: { panelsHidden: true },
+    })
     const canvas = document.querySelector('[data-part="canvas"]')!
+    const origin = canvas.getBoundingClientRect()
 
     for (let index = 0; index < sceneCount; index++) {
       const scene = randomScene(random)
@@ -41,14 +49,14 @@ it(
       }
 
       const boxes = stackBoxes(scene)
-      const geometry = store.get().session.geometry!.boxes
+      const { boxes: edges, frame } = store.get().session.geometry!
       for (const [position, a] of boxes.entries()) {
         for (const b of boxes.slice(position + 1)) {
-          const point = sharedPoint(geometry[a.box.id]!, geometry[b.box.id]!)
+          const point = sharedPoint(edges[a.box.id]!, edges[b.box.id]!, frame)
           if (!point) continue
           pairs++
           const painted = document
-            .elementsFromPoint(point.x, point.y)
+            .elementsFromPoint(origin.left + point.x, origin.top + point.y)
             .map((element) => element.getAttribute('data-box'))
             .filter((id) => id === a.box.id || id === b.box.id)
           const front = comparePaint(a, b) > 0 ? a.box.id : b.box.id

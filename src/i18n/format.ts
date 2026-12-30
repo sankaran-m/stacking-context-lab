@@ -2,10 +2,12 @@ import type { i18n as I18n } from 'i18next'
 import type { Message } from './message.ts'
 
 /** The parts of a list with the words between them, such as "A", ", ", "B", ", and ", "C". */
-export function listParts(language: string, items: string[]) {
-  return new Intl.ListFormat(language, {
-    type: 'conjunction',
-  }).formatToParts(items)
+export function listParts(
+  language: string,
+  items: string[],
+  type: 'conjunction' | 'disjunction' = 'conjunction',
+) {
+  return new Intl.ListFormat(language, { type }).formatToParts(items)
 }
 
 /** For places that only take plain text, such as `aria-label`. Everywhere else, use RichText. */

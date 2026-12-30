@@ -3,7 +3,7 @@ import { isPinned } from '../engine/containing-block.ts'
 import { stackBoxes } from '../engine/paint-order.ts'
 import { findBox } from '../engine/scene.ts'
 import { useText } from '../i18n/use-text.ts'
-import { store } from '../state/store.ts'
+import { changeSession, store } from '../state/store.ts'
 import { useApp } from '../state/use-app.ts'
 import { DemoBox } from './DemoBox.tsx'
 import { measureStage } from './measure-stage.ts'
@@ -22,8 +22,7 @@ export function Stage() {
 
   function measure() {
     if (!scroller.current || !canvas.current) return
-    const geometry = measureStage(scroller.current, canvas.current)
-    store.set({ session: { ...store.get().session, geometry } })
+    changeSession({ geometry: measureStage(scroller.current, canvas.current) })
   }
 
   useLayoutEffect(measure, [scene])
@@ -42,7 +41,7 @@ export function Stage() {
   }, [])
 
   return (
-    <div className={styles.frame} data-part="frame">
+    <div className={styles.frame} data-part="frame" data-shortcuts>
       <div
         ref={scroller}
         className={styles.scroller}

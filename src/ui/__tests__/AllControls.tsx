@@ -35,7 +35,7 @@ export function AllControls() {
               data-testid="help"
               onClick={() => setHelpOpen(true)}
             >
-              {text('shell.help')}
+              {text('shortcut.help')}
             </Button>
             <Button variant="outline">{text('explain.copyCss')}</Button>
             <Button variant="primary" icon="code">
@@ -96,7 +96,7 @@ export function AllControls() {
         </div>
       </div>
       <Dialog
-        title={text('shell.help')}
+        title={text('shortcut.help')}
         open={isHelpOpen}
         onOpenChange={setHelpOpen}
       >

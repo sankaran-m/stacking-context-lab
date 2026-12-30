@@ -21,10 +21,11 @@ test('the wheel scrolls the Stage, even over a box that holds still', async ({
   await page.goto('./')
   const stage = page.getByRole('region', { name: /^Stage/ })
   const scrollTop = () => stage.evaluate((element) => element.scrollTop)
-  await page.mouse.move(600, 60)
+  const { x, y } = (await stage.boundingBox())!
+  await page.mouse.move(x + 200, y + 60)
   await page.mouse.wheel(0, 120)
   await expect.poll(scrollTop).toBe(120)
-  await page.mouse.move(300, 700)
+  await page.mouse.move(x + 200, y + 500)
   await page.mouse.wheel(0, 120)
   await expect.poll(scrollTop).toBe(240)
   expect(await readContexts(page)).toEqual(expectedContexts(zIndexTrap.scene))

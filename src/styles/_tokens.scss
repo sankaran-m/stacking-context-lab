@@ -109,6 +109,10 @@
   --text: 12px;
   --text-reading: 13px;
 
+  // The narrow layout, where messages have to stay above the panel.
+  --tabs-height: 48px;
+  --panel-height: max(36dvh, 180px);
+
   --radius-control: 6px;
   --radius-card: 8px;
   --radius-dialog: 12px;

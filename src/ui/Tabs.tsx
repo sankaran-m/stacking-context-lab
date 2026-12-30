@@ -17,11 +17,21 @@ interface TabListProps<T extends string> {
   /** The name of the whole group, for screen readers. */
   label: string
   tabs: { value: T; label: string }[]
+  /** Shares the full width between the tabs. */
+  fill?: boolean
 }
 
-export function TabList<T extends string>({ label, tabs }: TabListProps<T>) {
+export function TabList<T extends string>({
+  label,
+  tabs,
+  fill,
+}: TabListProps<T>) {
   return (
-    <BaseTabs.List aria-label={label} className={styles.list}>
+    <BaseTabs.List
+      aria-label={label}
+      className={styles.list}
+      data-fill={fill ? '' : undefined}
+    >
       {tabs.map((tab) => (
         <BaseTabs.Tab key={tab.value} value={tab.value} className={styles.tab}>
           {tab.label}
@@ -33,11 +43,21 @@ export function TabList<T extends string>({ label, tabs }: TabListProps<T>) {
 
 interface TabPanelProps {
   value: string
+  /** Turns the panel into a region with this name, for a layout that shows all panels at once. */
+  region?: string
   className?: string
   children: React.ReactNode
 }
 
 /** Stays mounted while hidden, so it keeps its scroll position and open sections. */
-export function TabPanel(props: TabPanelProps) {
-  return <BaseTabs.Panel {...props} keepMounted />
+export function TabPanel({ region, ...props }: TabPanelProps) {
+  const alwaysShown = region && {
+    role: 'region',
+    'aria-label': region,
+    'aria-labelledby': undefined,
+    hidden: false,
+    inert: false,
+    tabIndex: undefined,
+  }
+  return <BaseTabs.Panel {...props} {...alwaysShown} keepMounted />
 }
