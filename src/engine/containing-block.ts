@@ -12,6 +12,7 @@ export function anchorsFixedChildren({ options }: ParentBox) {
 }
 
 export function findAnchor(box: ChildBox, parent: ParentBox | null): Anchor {
+  if (box.topLayer) return 'frame'
   if (box.position === 'fixed') {
     return parent && anchorsFixedChildren(parent) ? 'parent' : 'frame'
   }

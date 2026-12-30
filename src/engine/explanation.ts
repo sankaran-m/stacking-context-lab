@@ -27,6 +27,7 @@ import {
   findComparison,
   normalFlow,
   stackBoxes,
+  topLevel,
   type StackedBox,
 } from './paint-order.ts'
 import { explainLevels, explainOrder } from './reasons.ts'
@@ -84,7 +85,7 @@ export interface ComparedBox {
   /** The child it stands in for. */
   carries: ChildBox | null
   /** Its level, or null in normal flow. */
-  level: number | null
+  level: number | 'topLayer' | null
 }
 
 /** Explains what covers a box, what it covers, and what would bring it to the front. */
@@ -164,7 +165,8 @@ function summarize(
   const { name } = box
   const announcement = summarizeCover(name, parent, covering, cutOff)
 
-  if (box.position !== 'fixed' || !parent || !selected.parent) {
+  const hasChecks = box.position === 'fixed' && !box.topLayer
+  if (!hasChecks || !parent || !selected.parent) {
     const anchor = describeAnchor(found)
     return { title: announcement, announcement, anchor, checks: [] }
   }
@@ -263,7 +265,12 @@ function describeSide(
   const carries = overlapping.some((other) => other.box === box)
     ? null
     : overlapping[0].box
-  return { box, carries, level: level === normalFlow ? null : level }
+  return {
+    box,
+    carries,
+    level:
+      level === topLevel ? 'topLayer' : level === normalFlow ? null : level,
+  }
 }
 
 const namesOf = (boxes: StackedBox[]) => boxes.map(({ box }) => box.name)

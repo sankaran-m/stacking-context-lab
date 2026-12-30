@@ -3,13 +3,19 @@ import { page, userEvent } from 'vitest/browser'
 import { expectedContexts } from '../../../tests/helpers/expected-contexts.ts'
 import { findContexts } from '../../../tests/helpers/find-contexts.ts'
 import { findPlainEnglish } from '../../../tests/helpers/find-plain-english.ts'
-import { changeBox, findBox, type ChildBox } from '../../engine/scene.ts'
+import {
+  changeBox,
+  findBox,
+  positions,
+  type ChildBox,
+} from '../../engine/scene.ts'
 import { i18n } from '../../i18n/i18n.ts'
 import { pseudoLanguage } from '../../i18n/pseudo.ts'
+import { sceneFiles } from '../../scenes/scene-files.ts'
 import { zIndexTrap } from '../../scenes/z-index-trap.ts'
 import { commit, select, undo } from '../../state/commands.ts'
 import { store } from '../../state/store.ts'
-import { getBox, getCanvas, pressWithCtrl } from '../../test/interact.ts'
+import { getBox, getFrame, pressWithCtrl } from '../../test/interact.ts'
 import { changeScene, renderApp } from '../../test/render-app.tsx'
 
 const start = zIndexTrap.scene
@@ -70,6 +76,53 @@ describe('LayersPanel', () => {
       expect(marks('modal')).toBe(2)
       expect(marks('section-1')).toBe(1)
       expect(getRow('modal').dataset.rail).toBe('context')
+    })
+
+    it('shows a dialog in its parent, without a lock', async () => {
+      change('modal', { topLayer: 'dialog' })
+      await expect.poll(rowTexts).toContain('Modal fixed top layer')
+      expect(getRow('modal').querySelectorAll('svg')).toHaveLength(1)
+      expect(getRow('modal').dataset.rail).toBe('context')
+      expect(getRow('modal').getAttribute('aria-level')).toBe('3')
+    })
+
+    it.each([1440, 1240, 961])(
+      'shows every name and level in full at %spx',
+      async (width) => {
+        for (const file of sceneFiles) {
+          await renderApp({ scene: file.scene, width })
+          const cut = [
+            ...document.querySelectorAll<HTMLElement>('[data-layer] span'),
+          ].filter((span) => span.scrollWidth > span.clientWidth)
+          // The position is allowed to give way, and a fold arrow is not text.
+          const allowed = ['', ...positions] as string[]
+          const texts = cut
+            .map((span) => span.innerText.trim())
+            .filter((text) => !allowed.includes(text))
+          expect(texts, file.scene.file).toEqual([])
+        }
+      },
+    )
+
+    it('shortens the position before a long name, and never the level', async () => {
+      await renderApp({ width: 1240 })
+      change('modal', {
+        name: 'A name that is far too long',
+        zIndex: 99999,
+      })
+      const row = getRow('modal')
+      await expect.poll(() => row.innerText).toMatch(/99999/)
+      const widths = [...row.querySelectorAll<HTMLElement>('span')]
+        .filter((span) => /^(A name|fixed$|99999$)/.test(span.innerText))
+        .map((span) => [
+          span.clientWidth > 20,
+          span.scrollWidth > span.clientWidth,
+        ])
+      expect(widths).toEqual([
+        [true, true],
+        [true, true],
+        [true, false],
+      ])
     })
 
     it('takes the lock and the rail away when Card has no z-index', async () => {
@@ -297,7 +350,7 @@ describe('LayersPanel', () => {
       const { left, top } = pointed()!.getBoundingClientRect()
       const box = getBox('header').getBoundingClientRect()
       expect([left, top]).toEqual([box.left, box.top])
-      expect(findContexts(getCanvas())).toEqual(expectedContexts(start))
+      expect(findContexts(getFrame())).toEqual(expectedContexts(start))
       await userEvent.hover(getRow(''))
       await expect.poll(pointed).toBeNull()
     })

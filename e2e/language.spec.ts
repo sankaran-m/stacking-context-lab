@@ -3,6 +3,7 @@ import { findPlainEnglish } from '../tests/helpers/find-plain-english.ts'
 import { findLayoutProblems } from '../tests/helpers/find-layout-problems.ts'
 import { changeBox } from '../src/engine/scene.ts'
 import { cutOffMenu } from '../src/scenes/cut-off-menu.ts'
+import { modalAndMenu } from '../src/scenes/modal-and-menu.ts'
 import { zIndexTrap } from '../src/scenes/z-index-trap.ts'
 import { openScene } from './helpers/saved-data.ts'
 import { box } from './helpers/stage-page.ts'
@@ -10,6 +11,12 @@ import { box } from './helpers/stage-page.ts'
 const scenes = [
   ['a solved scene', changeBox(zIndexTrap.scene, 'card', { zIndex: null })],
   ['a box that is cut off', cutOffMenu.scene],
+  [
+    'a dialog',
+    changeBox(modalAndMenu.scene, 'modal-and-menu.modal', {
+      topLayer: 'dialog',
+    }),
+  ],
 ] as const
 
 test.describe('Test language', () => {

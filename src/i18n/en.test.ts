@@ -30,8 +30,6 @@ import type { Message } from './message.ts'
  * texts are in use, and the list is empty when the first version is complete.
  */
 const notBuiltYet = [
-  'scene',
-  'topLayer',
   'shell',
   'stage',
   'hint',

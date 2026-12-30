@@ -20,6 +20,7 @@ describe('sceneFiles', () => {
       'fixed-video-player',
       'drawer-and-alert',
       'cut-off-menu',
+      'modal-and-menu',
     ])
   })
 

@@ -9,6 +9,9 @@ import {
 /** Normal flow paints above negative levels and below level 0. */
 export const normalFlow = -0.5
 
+/** The top layer is in front of every z-index, however high. */
+export const topLevel = Infinity
+
 export interface StackedBox {
   box: ChildBox | ParentBox
   parent: StackedBox | null
@@ -19,7 +22,7 @@ export interface StackedBox {
   /** The CSS that makes this box a stacking context. Empty if it is not one. */
   reasons: string[]
   createsContext: boolean
-  /** Level inside the stacking context it belongs to, or `normalFlow`. */
+  /** Level inside the stacking context it belongs to, `normalFlow` or `topLevel`. */
   level: number
   /** The boxes that compete on this box's behalf, outermost first and ending with itself. */
   path: StackedBox[]
@@ -32,11 +35,14 @@ export function stackBoxes(scene: Scene): StackedBox[] {
   function add(box: ChildBox | ParentBox, parent: StackedBox | null) {
     const container =
       parent && 'display' in parent.box ? parent.box.display : scene.display
-    const zIndexApplies = box.position !== 'static' || container === 'flex'
+    const zIndexApplies =
+      !box.topLayer && (box.position !== 'static' || container === 'flex')
     const zIndex = zIndexApplies ? box.zIndex : null
 
     const reasons: string[] = []
-    if (box.position === 'fixed' || box.position === 'sticky') {
+    if (box.topLayer) {
+      reasons.push(box.topLayer)
+    } else if (box.position === 'fixed' || box.position === 'sticky') {
       reasons.push(`position: ${box.position}`)
     } else if (zIndex !== null) reasons.push(`z-index: ${zIndex}`)
     if ('options' in box) {
@@ -54,14 +60,16 @@ export function stackBoxes(scene: Scene): StackedBox[] {
       zIndexApplies,
       reasons,
       createsContext,
-      level: inFlow ? normalFlow : (zIndex ?? 0),
+      level: box.topLayer ? topLevel : inFlow ? normalFlow : (zIndex ?? 0),
       path: [],
     }
 
     // The parent stands in for a child when it is a stacking context, or when it is
-    // positioned and the child is plain content that paints as part of it.
+    // positioned and the child is plain content that paints as part of it. A child in the top
+    // layer has left its parent.
     const parentStandsIn =
       parent &&
+      !box.topLayer &&
       (parent.createsContext || (inFlow && parent.level !== normalFlow))
     result.path = parentStandsIn ? [...parent.path, result] : [result]
 
@@ -101,9 +109,10 @@ export function comparePaint(a: StackedBox, b: StackedBox): number {
   // A box paints its own background before anything inside it.
   if (!compared.a) return compared.b ? -1 : 0
   if (!compared.b) return 1
-  return (
-    compared.a.level - compared.b.level || compared.a.order - compared.b.order
-  )
+  const { a: front, b: back } = compared
+  return front.level === back.level
+    ? front.order - back.order
+    : front.level - back.level
 }
 
 /** Every box from back to front. */

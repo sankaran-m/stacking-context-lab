@@ -72,7 +72,7 @@ Demo boxes look the same in both themes. Text is `oklch(20.44% 0 0)`. Boxes on t
 
 ## Layout
 
-- Top bar 48px. Left panel 244px, or 216px at 1240px or less. Inspector 316px by default.
+- Top bar 48px. Left panel 244px, which leaves the Stage the 680px that scenes need in a window of 1240px. Inspector 316px by default.
 - Introduction strip: padding 10px 16px, or 8px 14px in the narrow layout. Text up to 78 characters wide. Above 1240px, the scene menu is 210px wide, to the right of the text, with "Next scene" below it. Otherwise it is up to 240px wide, and both are in one row above the text. The strip is as high as the longer of its two texts.
 - Solved scene: a check mark and "Solved" in 600, both in `--passed`, before what to remember.
 - The explanation takes at least 45% of the inspector height.
@@ -80,7 +80,7 @@ Demo boxes look the same in both themes. Text is `oklch(20.44% 0 0)`. Boxes on t
 - Stage toolbar: centred, 16px from the bottom, or 10px in the narrow layout.
 - Messages: centred, 80px from the bottom, up to 460px wide. In the narrow layout they sit above the panel.
 - Help dialog: 440px wide, or the window width minus 32px.
-- Tree rows: 28px high. Boxes are indented 20px and children 54px, with a rail at 43px that turns 2px purple when the parent is a stacking context.
+- Tree rows: 28px high. Boxes are indented 20px and children 54px, with a rail at 43px that turns 2px purple when the parent is a stacking context. Without enough room, the position gets shorter first, then the name. The `z-index` is always shown in full.
 
 ## Boxes on the Stage
 
@@ -90,6 +90,7 @@ Demo boxes look the same in both themes. Text is `oklch(20.44% 0 0)`. Boxes on t
 - Selection and hover outline: 1.5px. Handles: 8px white squares with a 1.25px border, and a further 7px of touch area on each side.
 - Stacking context outlines: 2px dashed, 6px outside the box, 10px radius.
 - "Reserved flow slot" outline: 1.5px dashed.
+- Backdrop of a `dialog`: black at 10% over the whole frame, in both themes, because that is what browsers draw.
 - Cut-off part: 1.5px dashed outline in the covered color, with the white label "Cut off" on it. It is empty inside, while covered areas are hatched, so the two differ without color.
 
 ## 3D view

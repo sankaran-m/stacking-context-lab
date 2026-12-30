@@ -7,6 +7,8 @@ export const focus = (locator: Locator) =>
 export const getBox = (id: string) =>
   document.querySelector<HTMLElement>(`[data-box="${id}"]`)!
 
+export const getFrame = () => document.querySelector('[data-part="frame"]')!
+
 export const getCanvas = () => document.querySelector('[data-part="canvas"]')!
 
 /** Presses keys while holding Ctrl, or Cmd on a Mac. */

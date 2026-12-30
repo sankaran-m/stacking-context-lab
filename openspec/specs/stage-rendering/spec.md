@@ -36,7 +36,7 @@ The Stage canvas SHALL be at least 1600 × 1500px, with 40px of padding. In a bl
 
 ### Requirement: Real CSS on every box
 
-Each demo box SHALL be a real element whose `position`, `z-index`, offsets and size are the stored values. When an option is on, the box SHALL carry its CSS: `isolation: isolate`, `opacity: 0.95`, `transform: translateZ(0)` or `filter: contrast(1)`. When it is off, the property SHALL be absent.
+Each demo box SHALL be a real element whose `position`, `z-index`, offsets and size are the stored values. A box in the top layer SHALL leave out its `z-index`, because the top layer ignores it. When an option is on, the box SHALL carry its CSS: `isolation: isolate`, `opacity: 0.95`, `transform: translateZ(0)` or `filter: contrast(1)`. When it is off, the property SHALL be absent.
 
 #### Scenario: Starting scene
 
@@ -47,6 +47,11 @@ Each demo box SHALL be a real element whose `position`, `z-index`, offsets and s
 
 - **WHEN** opacity is turned on for Card and then off
 - **THEN** Card's computed opacity is 0.95 and then 1
+
+#### Scenario: Box in the top layer
+
+- **WHEN** Modal, with `z-index: 9999`, is opened as a `dialog`
+- **THEN** its computed `position` is `fixed` and its computed `z-index` is `auto`
 
 ### Requirement: No accidental stacking context on demo boxes
 
@@ -78,16 +83,21 @@ Outside the demo boxes, only three ancestors SHALL create a stacking context: th
 
 ### Requirement: Structure follows the scene
 
-Top-level boxes SHALL be direct children of the Stage, and child boxes direct children of their parent's content slot, in scene order. The only other siblings SHALL be spacers. No wrapper element SHALL sit between them.
+Top-level boxes SHALL be direct children of the Stage, and child boxes direct children of their parent's content slot, in scene order. The only exception SHALL be boxes in the top layer: they are direct children of the Stage frame, after the page that scrolls, in scene order. Between the boxes, there SHALL be only spacers and, before a `dialog`, its backdrop. No box SHALL have a wrapper element.
 
 #### Scenario: Flex items stay flex items
 
 - **WHEN** the Stage uses `display: flex`
 - **THEN** every top-level `static` box is itself a flex item, and its `z-index` takes effect in the browser
 
+#### Scenario: Out of a transformed parent
+
+- **WHEN** Modal is opened as a `dialog` while its parent Card has transform and opacity on
+- **THEN** its element is in the frame and not in Card, and neither property affects it
+
 ### Requirement: Fixed boxes anchor to the Stage frame
 
-A `fixed` box SHALL anchor to the visible Stage frame and hold still while the Stage scrolls. If its parent has transform or filter on, it SHALL anchor to that parent and scroll with it. Opacity and isolation SHALL NOT change the anchor.
+A `fixed` box SHALL anchor to the visible Stage frame and hold still while the Stage scrolls. If its parent has transform or filter on, and the box is not in the top layer, it SHALL anchor to that parent and scroll with it. Opacity and isolation SHALL NOT change the anchor.
 
 #### Scenario: Scrolling past a fixed box
 
@@ -128,7 +138,7 @@ Turning the wheel over a box that holds still SHALL scroll the Stage beneath it.
 
 ### Requirement: Box labels
 
-Each box SHALL show its name, a stacking-context icon when it creates one, its position and its `z-index`. Labels SHALL add "(no effect)" when the `z-index` has no effect. Labels SHALL NOT be positioned or catch pointer events.
+Each box SHALL show its name, a stacking-context icon when it creates one, its position and its `z-index`. Labels SHALL add "(no effect)" when the `z-index` has no effect. For a box in the top layer, they SHALL show "top layer" instead of the `z-index`. Labels SHALL NOT be positioned or catch pointer events.
 
 #### Scenario: Labels in the starting scene
 
@@ -140,15 +150,25 @@ Each box SHALL show its name, a stacking-context icon when it creates one, its p
 - **WHEN** Section 1 is `static` with `z-index: 5` in a block container
 - **THEN** its label reads "Section 1, static · z 5 (no effect)"
 
+#### Scenario: Box in the top layer
+
+- **WHEN** Modal is opened as a `dialog`
+- **THEN** its label reads "Modal, fixed · top layer"
+
 ### Requirement: Boxes are reachable by keyboard and screen reader
 
-Each box SHALL be focusable, in scene order, with an accessible name that states its name, position, `z-index` and whether it creates a stacking context. The scrolling Stage SHALL be a labelled, focusable region.
+Each box SHALL be focusable, in scene order with boxes in the top layer last, with an accessible name that states its name, position, `z-index` and whether it creates a stacking context. The scrolling Stage SHALL be a labelled, focusable region.
 
 #### Scenario: Accessible name
 
 - **WHEN** Header receives focus
 - **THEN** its accessible name is "Header, fixed, z-index 10, stacking context"
 - **AND** the Stage region is named "Stage. Press Tab to reach a box, then use the arrow keys to move it."
+
+#### Scenario: Accessible name in the top layer
+
+- **WHEN** Modal is a `dialog` and receives focus
+- **THEN** its accessible name is "Modal, fixed, top layer, stacking context"
 
 ### Requirement: Agreement with the browser
 

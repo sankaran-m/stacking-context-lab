@@ -39,6 +39,11 @@ describe('boxStyle', () => {
     expect(padding).toBe('30px 14px 14px 64px')
   })
 
+  it('leaves out the z-index in the top layer, where browsers ignore it', () => {
+    const open = { position: 'fixed', topLayer: 'dialog', zIndex: 5 } as const
+    expect(boxStyle(child('C', open)).zIndex).toBe('auto')
+  })
+
   it('writes auto for a box without a z-index', () => {
     expect(boxStyle(child('C', { zIndex: null })).zIndex).toBe('auto')
   })

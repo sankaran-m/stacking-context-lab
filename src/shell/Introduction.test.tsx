@@ -68,6 +68,7 @@ describe('Introduction', () => {
       'Fixed video player',
       'Drawer and alert',
       'Cut-off menu',
+      'Modal and menu',
     ])
     await page.getByRole('option', { name: 'Hidden ribbon' }).click()
     await expect.element(menu).toHaveTextContent('Hidden ribbon')
@@ -106,7 +107,10 @@ describe('Introduction', () => {
   it('has no next scene after the last one', async () => {
     const last = sceneFiles.at(-1)!
     await renderApp({ scene: last.scene })
-    moveLayer(last.selected, { side: 'inside', target: null })
+    for (const box of ['modal', 'menu']) {
+      const id = `${last.scene.file}.${box}`
+      moveLayer(id, { side: 'inside', target: null })
+    }
     await expect.poll(readText).toMatch(/^Solved/)
     await expect.element(nextScene).not.toBeInTheDocument()
   })

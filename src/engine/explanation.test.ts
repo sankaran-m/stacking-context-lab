@@ -11,7 +11,7 @@ import {
   startingScene,
 } from '../../tests/helpers/build-scene.ts'
 import { explain, type ComparedBox, type Entry } from './explanation.ts'
-import type { Scene } from './scene.ts'
+import { changeBox, type Scene } from './scene.ts'
 
 const explainIn = (input: Scene, name: string) =>
   explain(input, overlapping(input), name)
@@ -244,6 +244,34 @@ describe('explain', () => {
       expect(cutOff!.fixes.map(({ label }) => label.key)).toEqual([
         'fix.removeOptions',
       ])
+    })
+  })
+
+  describe('Top layer', () => {
+    const open = changeBox(startingScene(), 'Modal', { topLayer: 'dialog' })
+
+    it('has no checks, and says where the box is', () => {
+      const { title, anchor, checks, trappedFixes } = explainIn(open, 'Modal')
+      expect(title.key).toBe('explain.notCovered')
+      expect(anchor.map(({ key }) => key)).toEqual([
+        'topLayer.childAnchor',
+        'positioned.fixed',
+      ])
+      expect([checks, trappedFixes]).toEqual([[], []])
+    })
+
+    it('is compared without a level, and no fix gets in front of it', () => {
+      const [first] = explainIn(open, 'Header').entries
+      expect(summaryOf(first!)).toEqual({
+        isCovered: true,
+        names: ['Modal'],
+        compared: [
+          ['Modal', null, 'topLayer'],
+          ['Header', null, 10],
+        ],
+      })
+      expect(first!.reason.map(({ key }) => key)).toEqual(['topLayer.overPage'])
+      expect(first!.fixes).toEqual([])
     })
   })
 

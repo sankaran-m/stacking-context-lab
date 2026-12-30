@@ -8,7 +8,7 @@ Defines which demo boxes create stacking contexts and which box paints above ano
 
 ### Requirement: Where z-index applies
 
-The system SHALL treat `z-index` as effective only when a box is not `static`, or when its container (the Stage or its parent box) uses `display: flex`. In every other case the stored value SHALL be kept but have no effect.
+The system SHALL treat `z-index` as effective only when a box is not `static`, or when its container (the Stage or its parent box) uses `display: flex`. It SHALL NOT be effective for a box in the top layer. In every other case the stored value SHALL be kept but have no effect.
 
 #### Scenario: Static box in a block container
 
@@ -20,9 +20,14 @@ The system SHALL treat `z-index` as effective only when a box is not `static`, o
 - **WHEN** the Stage is switched to `display: flex`
 - **THEN** the same box creates a stacking context at level 5, with `z-index: 5` given as the reason
 
+#### Scenario: Box in the top layer
+
+- **WHEN** Header has `z-index: 10` and is opened as a `popover`
+- **THEN** its `z-index` has no effect, and its stored value is still 10
+
 ### Requirement: What creates a stacking context
 
-The system SHALL treat a box as a stacking context when it is `sticky` or `fixed`, when it has an effective `z-index` other than `auto`, or when any of its isolation, opacity, transform or filter options is on. It SHALL record the reasons: the position for a `sticky` or `fixed` box, otherwise an effective `z-index`, and then every option that is on.
+The system SHALL treat a box as a stacking context when it is `sticky` or `fixed`, when it has an effective `z-index` other than `auto`, when it is in the top layer, or when any of its isolation, opacity, transform or filter options is on. It SHALL record the reasons: `dialog` or `popover` for a box in the top layer, the position for any other `sticky` or `fixed` box, otherwise an effective `z-index`, and then every option that is on.
 
 #### Scenario: Fixed with auto
 
@@ -44,9 +49,14 @@ The system SHALL treat a box as a stacking context when it is `sticky` or `fixed
 - **WHEN** Header is `fixed` with `z-index: 10`
 - **THEN** its level is 10 and its only reason is `position: fixed`, because it would create a stacking context even with `auto`
 
+#### Scenario: Popover
+
+- **WHEN** a `fixed` box with opacity on is opened as a `popover`
+- **THEN** its reasons are `popover` and `opacity: 0.95`
+
 ### Requirement: Paint levels
 
-Within one stacking context, the system SHALL order boxes from bottom to top as negative levels, normal flow, level 0, then positive levels. Boxes on the same level SHALL be ordered by DOM position, with the later box on top.
+Within one stacking context, the system SHALL order boxes from bottom to top as negative levels, normal flow, level 0, then positive levels. Boxes on the same level SHALL be ordered by DOM position, with the later box on top. On the Stage, boxes in the top layer SHALL come after every positive level, ordered by DOM position among themselves.
 
 #### Scenario: Tie on the same level
 
@@ -58,9 +68,19 @@ Within one stacking context, the system SHALL order boxes from bottom to top as 
 - **WHEN** a `relative` box with `z-index: auto` overlaps a later `static` box
 - **THEN** the `relative` box is on top
 
+#### Scenario: Top layer against the largest number
+
+- **WHEN** a `popover` overlaps a later `fixed` box with `z-index: 2147483647`
+- **THEN** the `popover` is on top
+
+#### Scenario: Two boxes in the top layer
+
+- **WHEN** Modal is a `dialog` with `z-index: 9999` and Menu, which comes later in the DOM, is a `popover` with `auto`
+- **THEN** Menu is on top where they overlap
+
 ### Requirement: Children of a stacking context move with it
 
-The system SHALL compare boxes at the first point where their ancestors differ. A child of a stacking context SHALL be represented outside it by that parent. A `static` child with no level of its own SHALL paint as part of a positioned parent.
+The system SHALL compare boxes at the first point where their ancestors differ. A child of a stacking context SHALL be represented outside it by that parent. A child in the top layer SHALL stand for itself, whatever its parent is. A `static` child with no level of its own SHALL paint as part of a positioned parent.
 
 #### Scenario: Trapped modal
 
@@ -71,6 +91,11 @@ The system SHALL compare boxes at the first point where their ancestors differ. 
 
 - **WHEN** Card is changed to `z-index: auto`
 - **THEN** Modal is compared with Header directly and is on top
+
+#### Scenario: Modal in the top layer
+
+- **WHEN** Card has `z-index: 1` and Modal inside it is opened as a `dialog`
+- **THEN** Modal is on top of Header, and Card is still beneath Header
 
 ### Requirement: Parent and child order
 

@@ -1,39 +1,29 @@
-import { Choice } from '../../ui/Choice/Choice.tsx'
+import { Choice, type ChoiceOption } from '../../ui/Choice/Choice.tsx'
 import { FieldLabel } from '../../ui/Field/FieldLabel.tsx'
 import styles from './ChoiceField.module.scss'
 
 interface ChoiceFieldProps<T extends string> {
-  property: string
-  /** The name of the group for screen readers, if it is not the property. */
-  label?: string
-  values: readonly T[]
+  /** The CSS property it changes, which is then what users see. */
+  property?: string
+  /** The name of the group for screen readers. */
+  label: string
+  options: ChoiceOption<T>[]
   value: T
   onChange: (value: T) => void
 }
 
-/** A CSS property with two values to choose from. */
+/** A short choice with its name beside it. */
 export function ChoiceField<T extends string>({
   property,
-  label = property,
-  values,
-  value,
-  onChange,
+  label,
+  ...choice
 }: ChoiceFieldProps<T>) {
   return (
     <div className={styles.field}>
       <span className={styles.label} aria-hidden="true">
-        <FieldLabel property={property} />
+        {property ? <FieldLabel property={property} /> : label}
       </span>
-      <Choice
-        label={label}
-        options={values.map((value) => ({
-          value,
-          label: value,
-          translate: 'no',
-        }))}
-        value={value}
-        onChange={onChange}
-      />
+      <Choice label={label} {...choice} />
     </div>
   )
 }

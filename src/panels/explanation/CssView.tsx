@@ -1,9 +1,16 @@
 import { cssLines, ignoredNote } from '../../engine/css-lines.ts'
 import { findBox } from '../../engine/scene.ts'
 import { useApp } from '../../state/use-app.ts'
+import { Note } from '../../ui/Note/Note.tsx'
 import { NothingSelected } from './NothingSelected.tsx'
 import { Title } from './Title.tsx'
 import styles from './CssView.module.scss'
+
+/** How a real page opens the box, and why the lab does it in another way. */
+const topLayerNotes = {
+  dialog: 'topLayer.dialogCss',
+  popover: 'topLayer.popoverCss',
+} as const
 
 /** The CSS of the selected box, with the size it is drawn at. */
 export function CssView() {
@@ -15,7 +22,7 @@ export function CssView() {
   if (!scene || !geometry || !found) {
     return <NothingSelected hint="explain.selectForCss" />
   }
-  const { id, name } = found.box
+  const { id, name, topLayer } = found.box
   return (
     <>
       <Title message={{ key: 'explain.cssFor', values: { name } }} />
@@ -30,6 +37,7 @@ export function CssView() {
           </code>
         ))}
       </pre>
+      {topLayer && <Note message={{ key: topLayerNotes[topLayer] }} />}
     </>
   )
 }

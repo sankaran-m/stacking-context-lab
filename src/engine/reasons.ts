@@ -1,6 +1,6 @@
 import type { Message, MessageKey } from '../i18n/message.ts'
 import { messageInContext } from './message-in-context.ts'
-import { normalFlow, type StackedBox } from './paint-order.ts'
+import { normalFlow, topLevel, type StackedBox } from './paint-order.ts'
 import type { ChildBox } from './scene.ts'
 
 /** The two boxes that are really compared, and the stacking context they are compared in. */
@@ -33,6 +33,17 @@ export function explainLevels({ front, back, context }: Compared): Message[] {
       back: back.box.name,
       ...levels,
     })
+
+  // Nothing is in front of the top layer, so the box behind is only in it if both are.
+  if (front.level === topLevel) {
+    const isBoth = back.level === topLevel
+    return [
+      {
+        key: isBoth ? 'topLayer.both' : 'topLayer.overPage',
+        values: { front: front.box.name, back: back.box.name },
+      },
+    ]
+  }
 
   if (front.level === back.level) {
     return front.level === normalFlow

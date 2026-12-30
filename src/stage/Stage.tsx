@@ -1,20 +1,30 @@
-import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+} from 'react'
 import { assertDefined } from '../engine/assert-defined.ts'
 import { isPinned } from '../engine/containing-block.ts'
 import type { Vector } from '../engine/geometry.ts'
 import { stackBoxes } from '../engine/paint-order.ts'
 import type { Handle } from '../engine/resize.ts'
-import { findBox } from '../engine/scene.ts'
+import { findBox, type ChildBox, type ParentBox } from '../engine/scene.ts'
 import { useText } from '../i18n/use-text.ts'
 import { useShortcuts } from '../shell/use-shortcuts.ts'
 import { deleteBox } from '../state/box-commands.ts'
 import { nudge, select } from '../state/commands.ts'
 import { changeSession, store } from '../state/store.ts'
 import { useApp } from '../state/use-app.ts'
-import { findBoxId } from './box-elements.ts'
+import { findBoxId, focusBox } from './box-elements.ts'
 import { DemoBox } from './DemoBox.tsx'
 import { explainStaticBox, startMove, startResize } from './gestures.ts'
-import { layOutStage, measureStage } from './lay-out-stage.ts'
+import {
+  layOutStage,
+  measureStage,
+  type StageElements,
+} from './lay-out-stage.ts'
 import { AnchorHint } from './overlay/AnchorHint.tsx'
 import { CoveredAreas } from './overlay/CoveredAreas.tsx'
 import { MissingParts } from './overlay/MissingParts.tsx'
@@ -25,7 +35,8 @@ import styles from './Stage.module.scss'
 
 /**
  * Draws the scene with real CSS. The frame stands for the browser window and the canvas for the
- * page inside it, so fixed boxes hold still while the canvas scrolls.
+ * page inside it, so fixed boxes hold still while the canvas scrolls. A box in the real top layer
+ * would cover the lab itself, so the lab draws it last in the frame, where it looks the same.
  */
 export function Stage() {
   const text = useText()
@@ -41,23 +52,30 @@ export function Stage() {
   const selection = selected === null ? undefined : findBox(scene, selected)
   useShortcuts(stageShortcuts)
 
+  const getElements = useCallback(
+    (): StageElements => ({
+      frame: assertDefined(frame.current, 'frame of the Stage'),
+      scroller: assertDefined(scroller.current, 'scroller of the Stage'),
+      canvas: assertDefined(canvas.current, 'canvas of the Stage'),
+    }),
+    [],
+  )
   const measure = useCallback(() => {
-    if (!scroller.current || !canvas.current) return
-    changeSession({ geometry: measureStage(scroller.current, canvas.current) })
-  }, [])
+    changeSession({ geometry: measureStage(getElements()) })
+  }, [getElements])
 
   useLayoutEffect(() => {
-    if (!scroller.current || !canvas.current) return
-    changeSession({
-      geometry: layOutStage(scene, scroller.current, canvas.current),
-      measured: scene,
-    })
-  }, [scene])
+    const geometry = layOutStage(scene, getElements())
+    changeSession({ geometry, measured: scene })
+  }, [scene, getElements])
 
-  // Without this, keyboard focus would be lost together with a box that is deleted or undone.
+  // Without this, keyboard focus would be lost together with a box that is deleted or undone. A
+  // box that enters or leaves the top layer gets a new element.
   useLayoutEffect(() => {
-    if (focused.current === null || findBox(scene, focused.current)) return
-    scroller.current?.focus()
+    const id = focused.current
+    if (id === null || findBoxId(document.activeElement) === id) return
+    if (findBox(scene, id)) focusBox(id, { preventScroll: true })
+    else scroller.current?.focus()
   }, [scene])
 
   useEffect(() => {
@@ -68,17 +86,16 @@ export function Stage() {
   }, [measure])
 
   useEffect(() => {
-    const element = scroller.current
-    if (!element) return
+    const { frame, scroller } = getElements()
+    const listeners = new AbortController()
     // React would attach this as a passive listener, which cannot prevent the default action.
-    element.addEventListener('wheel', scrollOverPinnedBox, { passive: false })
-    return () => element.removeEventListener('wheel', scrollOverPinnedBox)
-  }, [])
-
-  const getElements = () => ({
-    frame: assertDefined(frame.current, 'frame of the Stage'),
-    scroller: assertDefined(scroller.current, 'scroller of the Stage'),
-  })
+    frame.addEventListener(
+      'wheel',
+      (event) => scrollOverPinnedBox(event, scroller),
+      { passive: false, signal: listeners.signal },
+    )
+    return () => listeners.abort()
+  }, [getElements])
 
   function handlePointerDown(event: React.PointerEvent) {
     if (event.button !== 0 || !event.isPrimary) return
@@ -113,18 +130,23 @@ export function Stage() {
     nudge(id, { x: direction.x * distance, y: direction.y * distance })
   }
 
+  const inTopLayer = boxes.filter(({ box }) => box.topLayer)
+  // A box in the top layer would cover the outline of a box that scrolls with the canvas.
+  const isDrawnOnFrame = (box: ChildBox, parent: ParentBox | null) =>
+    inTopLayer.length > 0 || isPinned(box, parent)
+
   const underPointer =
     pointed === null || pointed === selected
       ? undefined
       : findBox(scene, pointed)
   const isPointedPinned =
     underPointer !== undefined &&
-    isPinned(underPointer.box, underPointer.parent)
+    isDrawnOnFrame(underPointer.box, underPointer.parent)
   const pointedOutline = underPointer && (
     <Outline id={underPointer.box.id} pinned={isPointedPinned} part="pointed" />
   )
   const isSelectionPinned =
-    selection !== undefined && isPinned(selection.box, selection.parent)
+    selection !== undefined && isDrawnOnFrame(selection.box, selection.parent)
   const outline = selection && (
     <>
       <AnchorHint found={selection} pinned={isSelectionPinned} />
@@ -141,14 +163,24 @@ export function Stage() {
   )
 
   return (
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- Handles events of the boxes inside, which can all be reached with a keyboard.
     <div
       ref={frame}
       className={styles.frame}
       data-part="frame"
       data-moving={isMoving ? '' : undefined}
       data-shortcuts
+      onPointerDown={handlePointerDown}
+      onKeyDown={handleKeyDown}
+      onFocus={(event) => {
+        const id = findBoxId(event.target)
+        focused.current = id
+        if (id) select(id)
+      }}
+      onBlur={() => {
+        focused.current = null
+      }}
     >
-      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Handles events of the boxes inside, which can all be reached with a keyboard. */}
       <div
         ref={scroller}
         className={styles.scroller}
@@ -157,16 +189,6 @@ export function Stage() {
         aria-label={text('stage.region')}
         tabIndex={0}
         onScroll={measure}
-        onPointerDown={handlePointerDown}
-        onKeyDown={handleKeyDown}
-        onFocus={(event) => {
-          const id = findBoxId(event.target)
-          focused.current = id
-          if (id) select(id)
-        }}
-        onBlur={() => {
-          focused.current = null
-        }}
       >
         <div
           ref={canvas}
@@ -175,7 +197,7 @@ export function Stage() {
           data-display={scene.display}
         >
           {boxes
-            .filter((stacked) => !stacked.parent)
+            .filter(({ box, parent }) => !parent && !box.topLayer)
             .map((stacked) => (
               <DemoBox key={stacked.box.id} stacked={stacked} boxes={boxes} />
             ))}
@@ -183,6 +205,14 @@ export function Stage() {
         {!isPointedPinned && pointedOutline}
         {!isSelectionPinned && outline}
       </div>
+      {inTopLayer.map((stacked) => (
+        <Fragment key={stacked.box.id}>
+          {stacked.box.topLayer === 'dialog' && (
+            <div className={styles.backdrop} data-part="backdrop" />
+          )}
+          <DemoBox stacked={stacked} boxes={boxes} />
+        </Fragment>
+      ))}
       {isPointedPinned && pointedOutline}
       {isSelectionPinned && outline}
     </div>
@@ -197,10 +227,9 @@ const directions: Record<string, Vector> = {
 }
 
 /** The browser does not scroll the Stage when the pointer is over a box that holds still. */
-function scrollOverPinnedBox(event: WheelEvent) {
-  const scroller = event.currentTarget
+function scrollOverPinnedBox(event: WheelEvent, scroller: Element) {
   const id = findBoxId(event.target)
-  if (id === null || !(scroller instanceof Element)) return
+  if (id === null) return
   const found = findBox(store.get().scene, id)
   if (!found || event.ctrlKey || !isPinned(found.box, found.parent)) return
   event.preventDefault()

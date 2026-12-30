@@ -32,7 +32,8 @@ export function boxStyle(box: ChildBox | ParentBox): BoxStyle {
   const { position, x, y, width, height } = box
   return {
     position,
-    zIndex: box.zIndex ?? 'auto',
+    // The browser ignores it in the top layer, but not in the frame, where the lab draws the box.
+    zIndex: box.topLayer ? 'auto' : (box.zIndex ?? 'auto'),
     // The opposite margins cancel the move out, so the boxes around a sticky box stay in place.
     ...(position === 'sticky'
       ? { top: box.stickyTop, margin: `${y}px ${-x}px ${-y}px ${x}px` }

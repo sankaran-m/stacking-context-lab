@@ -76,6 +76,34 @@ describe('checkAnchor', () => {
   )
 })
 
+describe('Top layer', () => {
+  const open = { position: 'fixed', topLayer: 'popover' } as const
+
+  it('is mentioned before the offsets, with or without a parent', () => {
+    const box = child('C', open)
+    const messages = [
+      describeAnchor({ box, parent: parentWith(['transform']) }),
+      describeAnchor({ box: parent('C', open), parent: null }),
+    ]
+    expect(messages.map((list) => list.map(({ key }) => key))).toEqual([
+      ['topLayer.childAnchor', 'positioned.fixed'],
+      ['topLayer.boxAnchor', 'positioned.fixed'],
+    ])
+  })
+
+  it('replaces the level of a parent that holds a fixed child', () => {
+    const [stacked] = stackBoxes(scene([parent('A', open)]))
+    expect(checkLevel(fixed, stacked!)).toMatchObject({
+      hasPassed: false,
+      detail: {
+        key: 'topLayer.heldDetail',
+        values: { parent: 'A' },
+        list: ['popover'],
+      },
+    })
+  })
+})
+
 describe('checkLevel', () => {
   const check = (options: Option[], zIndex: number | null) => {
     const [stacked] = stackBoxes(scene([parentWith(options, zIndex)]))

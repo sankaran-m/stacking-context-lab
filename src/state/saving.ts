@@ -6,6 +6,7 @@ import {
   maxZIndex,
   options,
   positions,
+  topLayers,
   type ChildBox,
   type ParentBox,
   type Scene,
@@ -146,12 +147,14 @@ const childChecks: Checks<ChildBox> = {
   height: isSize,
   stickyTop: isBetween(0, maxStickyTop),
   positionBefore: (value) => value === undefined || isPosition(value),
+  topLayer: isOneOf([null, ...topLayers]),
 }
 
 const isDisplay = isOneOf(displays)
 const isFile = isOneOf(sceneFiles.map(({ scene }) => scene.file))
-const isChild = hasShape(childChecks)
-const isParent = hasShape<ParentBox>({
+const isChild = (value: unknown): value is ChildBox =>
+  hasShape(childChecks)(value) && isFixedInTopLayer(value)
+const hasParentShape = hasShape<ParentBox>({
   ...childChecks,
   options: (value) =>
     isRecord(value) && options.every((option) => isBoolean(value[option])),
@@ -162,6 +165,13 @@ const isParent = hasShape<ParentBox>({
   children: (value) => Array.isArray(value) && value.every(isChild),
   solid: (value) => value === undefined || isBoolean(value),
 })
+
+const isParent = (value: unknown): value is ParentBox =>
+  hasParentShape(value) && isFixedInTopLayer(value)
+
+function isFixedInTopLayer({ topLayer, position }: ChildBox) {
+  return topLayer === null || position === 'fixed'
+}
 
 function isScene(value: unknown): value is Scene {
   if (!isRecord(value) || !isDisplay(value.display)) return false

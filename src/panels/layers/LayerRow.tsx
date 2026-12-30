@@ -32,8 +32,9 @@ export const LayerRow = memo(function LayerRow({
   onRenamed,
 }: LayerRowProps) {
   const text = useText()
-  const { id, name, parent, position, zIndex, isFolded } = layer
+  const { id, name, parent, position, zIndex, isInTopLayer, isFolded } = layer
   const isPlain = position === 'static' && zIndex === null
+  const level = zIndex ?? 'auto'
   return (
     <div
       className={styles.row}
@@ -102,8 +103,19 @@ export const LayerRow = memo(function LayerRow({
         </Tooltip>
       )}
       <Tooltip text={<RichText message={{ key: 'layers.values' }} />}>
-        <span className={styles.values} translate="no">
-          {isPlain ? position : `${position} ${zIndex ?? 'auto'}`}
+        <span className={styles.values}>
+          <span className={styles.position} translate="no">
+            {position}
+          </span>{' '}
+          {isInTopLayer ? (
+            <span className={styles.level}>{text('topLayer.name')}</span>
+          ) : (
+            !isPlain && (
+              <span className={styles.level} translate="no">
+                {level}
+              </span>
+            )
+          )}
         </span>
       </Tooltip>
       {!parent && (

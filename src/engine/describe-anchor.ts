@@ -1,10 +1,15 @@
 import type { Message } from '../i18n/message.ts'
 import { findAnchor } from './containing-block.ts'
-import type { StackedBox } from './paint-order.ts'
+import { topLevel, type StackedBox } from './paint-order.ts'
 import type { ChildBox, FoundBox, ParentBox } from './scene.ts'
 
 /** What the offsets of a box are measured from, with a message for each sentence. */
 export function describeAnchor({ box, parent }: FoundBox): Message[] {
+  const { name, topLayer } = box
+  if (topLayer) {
+    const key = parent ? 'topLayer.childAnchor' : 'topLayer.boxAnchor'
+    return [{ key, values: { name } }, { key: 'positioned.fixed' }]
+  }
   switch (box.position) {
     case 'static':
       return [{ key: 'positioned.static' }]
@@ -75,10 +80,17 @@ export function checkLevel(box: ChildBox, parent: StackedBox): Check {
   return {
     hasPassed: false,
     title: { key: 'check.heldTitle', values: { value, parent: name } },
-    detail: {
-      key: 'check.heldDetail',
-      values: { parent: name, level: parent.level },
-      list: parent.reasons,
-    },
+    detail:
+      parent.level === topLevel
+        ? {
+            key: 'topLayer.heldDetail',
+            values: { parent: name },
+            list: parent.reasons,
+          }
+        : {
+            key: 'check.heldDetail',
+            values: { parent: name, level: parent.level },
+            list: parent.reasons,
+          },
   }
 }

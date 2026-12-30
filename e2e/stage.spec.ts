@@ -7,7 +7,7 @@ import {
 import { expectedContexts } from '../tests/helpers/expected-contexts.ts'
 import { findContexts } from '../tests/helpers/find-contexts.ts'
 import { openScene } from './helpers/saved-data.ts'
-import { canvas, stage } from './helpers/stage-page.ts'
+import { frame, stage } from './helpers/stage-page.ts'
 
 test.describe('Stage', () => {
   for (const [place, y] of [
@@ -41,7 +41,7 @@ test.describe('Stage', () => {
     )
     await openScene(page, scene)
     await expect(page.getByRole('group', { name: /^C, sticky/ })).toBeVisible()
-    expect(await canvas(page).evaluate(findContexts)).toEqual(
+    expect(await frame(page).evaluate(findContexts)).toEqual(
       expectedContexts(scene),
     )
   })

@@ -79,6 +79,19 @@ describe('relocate', () => {
     )
   })
 
+  it.each([null, 'B'])(
+    'leaves a box in the top layer, moved to %s',
+    (target) => {
+      const open = { position: 'fixed', topLayer: 'popover' } as const
+      const from = scene([
+        parent('A', { children: [child('C', open)] }),
+        parent('B'),
+      ])
+      const moved = relocate(from, 'C', { side: 'inside', target })
+      expect(findBox(moved, 'C')!.box).toMatchObject(open)
+    },
+  )
+
   it('makes a small child large enough for the Stage, with its solid fill', () => {
     const small = child('C', { width: 48, height: 40 })
     const moved = relocate(scene([parent('A', { children: [small] })]), 'C', {

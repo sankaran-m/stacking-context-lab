@@ -11,6 +11,7 @@ export interface Layer {
   color: BoxColor
   position: Position
   zIndex: number | null
+  isInTopLayer: boolean
   createsContext: boolean
   isTrapped: boolean
   spokenName: Message
@@ -36,6 +37,7 @@ export function listLayers(scene: Scene, folded: readonly string[]): Layer[] {
         color: box.color,
         position: box.position,
         zIndex: box.zIndex,
+        isInTopLayer: box.topLayer !== null,
         createsContext,
         isTrapped: isTrapped(stacked),
         spokenName: spokenName(stacked),

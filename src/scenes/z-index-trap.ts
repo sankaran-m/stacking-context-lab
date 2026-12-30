@@ -2,7 +2,7 @@ import { askAbout } from '../engine/questions.ts'
 import { plainParent, type ChildBox, type ParentBox } from '../engine/scene.ts'
 import type { SceneFile } from './scene-file.ts'
 
-const parentDefaults = { ...plainParent, stickyTop: 0 }
+const parentDefaults = { ...plainParent, stickyTop: 0, topLayer: null }
 
 const modal: ChildBox = {
   id: 'modal',
@@ -15,6 +15,7 @@ const modal: ChildBox = {
   width: 260,
   height: 190,
   stickyTop: 0,
+  topLayer: null,
 }
 
 const section = {

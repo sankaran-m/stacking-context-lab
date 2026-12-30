@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { findFront } from '../test/find-front.ts'
-import { getCanvas } from '../test/interact.ts'
+import { getFrame } from '../test/interact.ts'
 import { changeScene, renderApp } from '../test/render-app.tsx'
 import { comparePaint, stackBoxes } from '../engine/paint-order.ts'
 import { expectedContexts } from '../../tests/helpers/expected-contexts.ts'
@@ -26,12 +26,12 @@ describe('Paint order', () => {
         height: 1650,
         view: { panelsHidden: true },
       })
-      const canvas = getCanvas()
+      const frame = getFrame()
 
       for (let index = 0; index < sceneCount; index++) {
         const scene = randomScene(random)
         changeScene(scene)
-        const contexts = JSON.stringify(sorted(findContexts(canvas)))
+        const contexts = JSON.stringify(sorted(findContexts(frame)))
         if (contexts !== JSON.stringify(sorted(expectedContexts(scene)))) {
           wrong.push(`scene ${index}: stray stacking context in ${contexts}`)
         }

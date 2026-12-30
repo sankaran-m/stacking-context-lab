@@ -10,7 +10,14 @@ export interface ZIndexNote {
 
 /** What the z-index of a box does at the moment, for the note below its field. */
 export function describeZIndex(stacked: StackedBox): ZIndexNote {
-  const isIgnored = stacked.box.zIndex !== null && !stacked.zIndexApplies
+  const { topLayer, zIndex } = stacked.box
+  if (topLayer) {
+    return {
+      message: { key: 'topLayer.levelNote' },
+      isWarning: zIndex !== null,
+    }
+  }
+  const isIgnored = zIndex !== null && !stacked.zIndexApplies
   return {
     message: isIgnored
       ? messageInContext(stacked.parent, 'note.noEffect', 'note.noEffectInside')

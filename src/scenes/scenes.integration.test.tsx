@@ -3,17 +3,19 @@ import { page } from 'vitest/browser'
 import { expectedContexts } from '../../tests/helpers/expected-contexts.ts'
 import { findContexts } from '../../tests/helpers/find-contexts.ts'
 import { comparePaint, stackBoxes } from '../engine/paint-order.ts'
+import type { TopLayer } from '../engine/scene.ts'
 import { moveLayer } from '../state/box-commands.ts'
 import {
   setClip,
   setDisplay,
   setOption,
   setPosition,
+  setTopLayer,
   setZIndex,
 } from '../state/property-commands.ts'
 import { store } from '../state/store.ts'
 import { findFront } from '../test/find-front.ts'
-import { getBox, getCanvas } from '../test/interact.ts'
+import { getBox, getFrame } from '../test/interact.ts'
 import { renderApp } from '../test/render-app.tsx'
 import { bannerBehindPhoto } from './banner-behind-photo.ts'
 import { cutOffMenu } from './cut-off-menu.ts'
@@ -22,6 +24,7 @@ import { drawerAndAlert } from './drawer-and-alert.ts'
 import { fixedVideoPlayer } from './fixed-video-player.ts'
 import { galleryArrow } from './gallery-arrow.ts'
 import { hiddenRibbon } from './hidden-ribbon.ts'
+import { modalAndMenu } from './modal-and-menu.ts'
 import { photoAndCaption } from './photo-and-caption.ts'
 import type { SceneFile } from './scene-file.ts'
 import { fileOf, sceneFiles } from './scene-files.ts'
@@ -58,7 +61,7 @@ async function checkStacking() {
     expect(findDifferences()).toEqual([])
   }
   await scrollTo(0)
-  expect(findContexts(getCanvas())).toEqual(expectedContexts(store.get().scene))
+  expect(findContexts(getFrame())).toEqual(expectedContexts(store.get().scene))
 }
 
 const isSolved = (file: SceneFile) => file.isSolved(store.get().scene)
@@ -72,6 +75,9 @@ const later = (id: string, target: string) => () =>
   moveLayer(id, { side: 'after', target })
 const toStage = (id: string) => () =>
   moveLayer(id, { side: 'inside', target: null })
+
+const inTopLayer = (id: string, topLayer: TopLayer) => () =>
+  setTopLayer(id, topLayer)
 
 /** For each scene: what does not solve it, then what does. */
 const scenes: [SceneFile, unsolved: Change[], solved: Change[]][] = [
@@ -268,6 +274,38 @@ const scenes: [SceneFile, unsolved: Change[], solved: Change[]][] = [
       ['Menu to fixed', () => setPosition(id(cutOffMenu, 'menu'), 'fixed')],
     ],
   ],
+  [
+    modalAndMenu,
+    [
+      ['Card to 11', () => setZIndex(id(modalAndMenu, 'card'), 11)],
+      ['Card to auto', () => setZIndex(id(modalAndMenu, 'card'), null)],
+      ['Modal as a dialog', inTopLayer(id(modalAndMenu, 'modal'), 'dialog')],
+      ['Menu as a popover', inTopLayer(id(modalAndMenu, 'menu'), 'popover')],
+    ],
+    [
+      [
+        'Modal as a dialog, Menu as a popover',
+        () => {
+          setTopLayer(id(modalAndMenu, 'modal'), 'dialog')
+          setTopLayer(id(modalAndMenu, 'menu'), 'popover')
+        },
+      ],
+      [
+        'Modal and Menu to the Stage',
+        () => {
+          toStage(id(modalAndMenu, 'modal'))()
+          toStage(id(modalAndMenu, 'menu'))()
+        },
+      ],
+      [
+        'Card to auto and visible',
+        () => {
+          setZIndex(id(modalAndMenu, 'card'), null)
+          setClip(id(modalAndMenu, 'card'), false)
+        },
+      ],
+    ],
+  ],
 ]
 
 describe('Scenes', () => {
@@ -316,6 +354,8 @@ describe('Offered fixes', () => {
     ['cut-off-menu', 'Remove overflow: clip from Panel', false],
     ['cut-off-menu', 'Move Menu to the Stage', true],
     ['cut-off-menu', 'Set Menu to position: fixed', true],
+    ['modal-and-menu', 'Set Card to z-index: 11', false],
+    ['modal-and-menu', 'Set Card to z-index: auto', false],
   ])('offers in %s: "%s", which solves it: %s', async (name, label, solves) => {
     const file = fileOf({ file: name })
     await open(file)

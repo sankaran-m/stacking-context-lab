@@ -7,15 +7,11 @@ import { beginGesture, endGesture, probe } from '../state/commands.ts'
 import { makeRelative } from '../state/property-commands.ts'
 import { store } from '../state/store.ts'
 import { showMessage } from '../ui/Messages/message-manager.ts'
+import type { StageElements } from './lay-out-stage.ts'
 import { trackPointer, type PointerMove } from './track-pointer.ts'
 
 /** A press only becomes a drag once the pointer has travelled this far. */
 const dragDistance = 4
-
-interface StageElements {
-  frame: HTMLElement
-  scroller: HTMLElement
-}
 
 /** What a gesture works from until it ends, so that going back undoes it exactly. */
 function takeSnapshot(id: string) {

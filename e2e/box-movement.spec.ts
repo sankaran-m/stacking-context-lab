@@ -9,7 +9,7 @@ import { findContexts } from '../tests/helpers/find-contexts.ts'
 import { openScene, readSaved } from './helpers/saved-data.ts'
 import {
   box,
-  canvas,
+  frame,
   drawnOffset,
   outline,
   press,
@@ -32,7 +32,7 @@ const readSize = async (page: Page, id: string) => {
 /** Checks that nothing but the scene itself creates a stacking context. */
 async function expectNoStrayContext(page: Page) {
   const { scene } = await readSaved(page)
-  expect(await canvas(page).evaluate(findContexts)).toEqual(
+  expect(await frame(page).evaluate(findContexts)).toEqual(
     expectedContexts(scene),
   )
 }

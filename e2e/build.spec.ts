@@ -2,7 +2,7 @@ import { expect, test, type Page, type Response } from '@playwright/test'
 import { zIndexTrap } from '../src/scenes/z-index-trap.ts'
 import { expectedContexts } from '../tests/helpers/expected-contexts.ts'
 import { findContexts } from '../tests/helpers/find-contexts.ts'
-import { box, canvas } from './helpers/stage-page.ts'
+import { box, frame } from './helpers/stage-page.ts'
 
 const light = 'oklch(1 0 0)'
 const dark = 'oklch(0.1457 0 0)'
@@ -102,7 +102,7 @@ test.describe('Production build', () => {
   }) => {
     await page.goto('./')
     await expect(box(page, 'card')).toBeVisible()
-    expect(await canvas(page).evaluate(findContexts)).toEqual(
+    expect(await frame(page).evaluate(findContexts)).toEqual(
       expectedContexts(zIndexTrap.scene),
     )
   })

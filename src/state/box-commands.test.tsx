@@ -10,7 +10,7 @@ import { findContexts } from '../../tests/helpers/find-contexts.ts'
 import { findBox, type Scene } from '../engine/scene.ts'
 import { i18n } from '../i18n/i18n.ts'
 import { zIndexTrap } from '../scenes/z-index-trap.ts'
-import { getCanvas } from '../test/interact.ts'
+import { getFrame } from '../test/interact.ts'
 import { changeScene, renderApp } from '../test/render-app.tsx'
 import {
   addBox,
@@ -291,6 +291,6 @@ describe('Box commands', () => {
   ])('adds no stacking context of its own when %s', (_, act) => {
     act()
     expect(getScene()).not.toBe(zIndexTrap.scene)
-    expect(findContexts(getCanvas())).toEqual(expectedContexts(getScene()))
+    expect(findContexts(getFrame())).toEqual(expectedContexts(getScene()))
   })
 })

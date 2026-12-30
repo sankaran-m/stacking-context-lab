@@ -125,6 +125,8 @@ describe('readSaved', () => {
     ['an unknown position', ['scene', 'boxes', '0', 'position'], 'floating'],
     ['an unknown color', ['scene', 'boxes', '0', 'color'], 'red'],
     ['a level that is not whole', ['scene', 'boxes', '0', 'zIndex'], 1.5],
+    ['an unknown top layer', ['scene', 'boxes', '0', 'topLayer'], 'window'],
+    ['an absolute dialog', ['scene', 'boxes', '0', 'topLayer'], 'dialog'],
     ['a box with no width', ['scene', 'boxes', '0', 'width'], 0],
     ['a box with no name', ['scene', 'boxes', '0', 'name'], ''],
     ['two boxes with one id', ['scene', 'boxes', '1', 'id'], 'C'],

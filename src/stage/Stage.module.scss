@@ -3,6 +3,7 @@
   min-width: 0;
   min-height: 0;
   background: var(--canvas);
+  user-select: none;
 
   // stylelint-disable-next-line property-disallowed-list -- Approved ancestor. Fixed boxes are positioned from the frame, as they would be from the browser window.
   contain: layout paint;
@@ -30,7 +31,6 @@
   min-width: 1600px;
   min-height: max(1500px, 100%);
   padding: 40px;
-  user-select: none;
   background: radial-gradient(var(--canvas-dot) 0.8px, transparent 0.9px) 0 0 /
     20px 20px;
 
@@ -44,4 +44,12 @@
     place-content: flex-start;
     align-items: flex-start;
   }
+}
+
+// What the browser puts behind a modal dialog. The boxes behind it can still be used here.
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--dialog-backdrop);
+  pointer-events: none;
 }

@@ -26,6 +26,12 @@ describe('findClippingParent', () => {
     expect(findClippingParent(find(build({ position: 'static' })))).toBeNull()
   })
 
+  it('leaves out a child in the top layer', () => {
+    const box = child('C', { position: 'fixed', topLayer: 'popover' })
+    const outer = build({ options: ['transform'] })
+    expect(findClippingParent({ box, parent: outer })).toBeNull()
+  })
+
   it('returns nothing for a box on the Stage', () => {
     expect(findClippingParent({ box: build(), parent: null })).toBeNull()
   })

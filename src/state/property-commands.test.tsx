@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
 import { child, parent, scene } from '../../tests/helpers/build-scene.ts'
 import { findBox, maxZIndex, type Position } from '../engine/scene.ts'
+import { modalAndMenu } from '../scenes/modal-and-menu.ts'
 import { zIndexTrap } from '../scenes/z-index-trap.ts'
 import { getBox } from '../test/interact.ts'
 import { changeScene, renderApp } from '../test/render-app.tsx'
@@ -17,6 +18,7 @@ import {
   setPosition,
   setSize,
   setStickyTop,
+  setTopLayer,
   setZIndex,
 } from './property-commands.ts'
 import { store } from './store.ts'
@@ -153,6 +155,18 @@ describe('Property commands', () => {
       const message = 'K1 and K2 are now positioned from the Stage'
       await expect.element(messages.getByText(message)).toBeVisible()
     })
+
+    it.each(['absolute', 'fixed'] as const)(
+      'holds the children of a static parent that becomes %s',
+      (position) => {
+        const children = [child('K', { x: 300, y: 200 })]
+        const plain = { position: 'static', zIndex: null, children } as const
+        changeScene(scene([parent('A', { ...plain, x: 0, y: 0 })]))
+        const start = [readPlace('A'), readPlace('K')]
+        setPosition('A', position)
+        expect([readPlace('A'), readPlace('K')]).toEqual(start)
+      },
+    )
   })
 
   describe('setOption', () => {
@@ -219,6 +233,63 @@ describe('Property commands', () => {
       const place = readPlace('card')
       makeRelative('card')
       expect(readPlace('card')).toEqual(place)
+    })
+  })
+
+  describe('setTopLayer', () => {
+    it('makes a box fixed and holds it in place, in one step', () => {
+      changeScene(modalAndMenu.scene)
+      const menu = 'modal-and-menu.menu'
+      const place = readPlace(menu)
+      setTopLayer(menu, 'popover')
+      expect(readBox(menu)).toMatchObject({
+        topLayer: 'popover',
+        position: 'fixed',
+        x: 222,
+        y: 272,
+      })
+      expect(readPlace(menu)).toEqual(place)
+      expect(countSteps()).toBe(1)
+      undo()
+      expect(readBox(menu)).toMatchObject({
+        topLayer: null,
+        position: 'absolute',
+        x: 180,
+        y: 150,
+      })
+    })
+
+    it('leaves a box fixed and in place when it closes', () => {
+      setOption('card', 'transform', true)
+      setTopLayer('modal', 'dialog')
+      expect(readOffsets('modal')).toEqual([190, 74])
+      const place = readPlace('modal')
+      setTopLayer('modal', null)
+      expect(readBox('modal')).toMatchObject({
+        topLayer: null,
+        position: 'fixed',
+      })
+      // It is positioned from Card again.
+      expect(readOffsets('modal')).not.toEqual([190, 74])
+      expect(readPlace('modal')).toEqual(place)
+    })
+
+    it('changes nothing else between dialog and popover', () => {
+      setTopLayer('header', 'dialog')
+      const before = readBox('header')
+      setTopLayer('header', 'popover')
+      expect(readBox('header')).toEqual({ ...before, topLayer: 'popover' })
+    })
+
+    it('holds the children of a static box in place too', () => {
+      const children = [child('K', { x: 300, y: 200 })]
+      const input = scene([
+        parent('A', { position: 'static', zIndex: null, children }),
+      ])
+      changeScene(input)
+      const start = [readPlace('A'), readPlace('K')]
+      setTopLayer('A', 'popover')
+      expect([readPlace('A'), readPlace('K')]).toEqual(start)
     })
   })
 

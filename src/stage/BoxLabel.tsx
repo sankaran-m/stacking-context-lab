@@ -28,12 +28,16 @@ export function BoxLabel({ stacked }: { stacked: StackedBox }) {
       <span className={styles.values}>
         <span translate="no">{box.position}</span>
         {' · '}
-        <RichText
-          message={{
-            key: hasNoEffect ? 'box.levelNoEffect' : 'box.level',
-            values: { value: box.zIndex ?? 'auto' },
-          }}
-        />
+        {box.topLayer ? (
+          text('topLayer.name')
+        ) : (
+          <RichText
+            message={{
+              key: hasNoEffect ? 'box.levelNoEffect' : 'box.level',
+              values: { value: box.zIndex ?? 'auto' },
+            }}
+          />
+        )}
         {isStretched && ` · ${text('box.stretched')}`}
       </span>
     </div>

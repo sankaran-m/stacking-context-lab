@@ -11,10 +11,13 @@ import {
   normalFlow,
   paintOrder,
   stackBoxes,
+  topLevel,
 } from './paint-order.ts'
-import type { Scene } from './scene.ts'
+import { changeBox, maxZIndex, type Scene } from './scene.ts'
 import { runCases, sceneCases } from '../../tests/helpers/expected-results.ts'
 import { toScene } from '../../tests/helpers/scene-from-case.ts'
+
+const withDialog = changeBox(startingScene(), 'Modal', { topLayer: 'dialog' })
 
 function stack(input: Scene) {
   const boxes = stackBoxes(input)
@@ -190,6 +193,72 @@ describe('Recorded scenes', () => {
         paintOrder(stackBoxes(toScene(c.scene))).map(({ box }) => box.name),
     )
     expect(found).toEqual([])
+  })
+
+  describe('Top layer', () => {
+    const fixed = { position: 'fixed' } as const
+
+    it('is in front of the largest z-index, also from inside a parent', () => {
+      const { order } = stack(
+        scene([
+          parent('A', {
+            zIndex: -1,
+            options: ['isolation'],
+            children: [child('C', { ...fixed, topLayer: 'popover' })],
+          }),
+          parent('B', { ...fixed, zIndex: maxZIndex }),
+        ]),
+      )
+      expect(order).toEqual(['A', 'B', 'C'])
+    })
+
+    it('leaves the parent of the box where it was', () => {
+      const { isInFront } = stack(withDialog)
+      expect(isInFront('Modal', 'Header')).toBe(true)
+      expect(isInFront('Header', 'Card')).toBe(true)
+    })
+
+    it('puts the later of two boxes in front, whatever their z-index', () => {
+      const { isInFront } = stack(
+        scene([
+          parent('A', {
+            children: [
+              child('Modal', { ...fixed, zIndex: 9999, topLayer: 'dialog' }),
+              child('Menu', { ...fixed, zIndex: null, topLayer: 'popover' }),
+            ],
+          }),
+        ]),
+      )
+      expect(isInFront('Menu', 'Modal')).toBe(true)
+    })
+
+    it('takes the children of the box along', () => {
+      const { get, order } = stack(
+        scene([
+          parent('A', {
+            ...fixed,
+            topLayer: 'popover',
+            children: [child('C', { zIndex: 5 })],
+          }),
+          parent('B', { zIndex: 99 }),
+        ]),
+      )
+      expect(order).toEqual(['B', 'A', 'C'])
+      expect(get('C').path.map(({ box }) => box.name)).toEqual(['A', 'C'])
+    })
+
+    it('is the reason for a stacking context, and makes z-index ineffective', () => {
+      const box = { ...fixed, zIndex: 10, options: ['opacity' as const] }
+      const { get } = stack(
+        scene([parent('A', { ...box, topLayer: 'popover' })], 'flex'),
+      )
+      expect(get('A')).toMatchObject({
+        zIndexApplies: false,
+        createsContext: true,
+        reasons: ['popover', 'opacity: 0.95'],
+        level: topLevel,
+      })
+    })
   })
 
   it('matches the recorded stacking contexts, reasons and levels', () => {

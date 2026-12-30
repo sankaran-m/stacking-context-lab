@@ -1,5 +1,5 @@
 import { findAnchor } from '../engine/containing-block.ts'
-import { edgesOf } from '../engine/geometry.ts'
+import { edgesOf, type Geometry } from '../engine/geometry.ts'
 import { makeRoomForAll } from '../engine/growth.ts'
 import { moveBox, moveIntoFrame } from '../engine/move.ts'
 import { sizeOf } from '../engine/resize.ts'
@@ -15,6 +15,7 @@ import {
   type ParentBox,
   type Position,
   type Scene,
+  type TopLayer,
 } from '../engine/scene.ts'
 import { showMessage } from '../ui/Messages/message-manager.ts'
 import { commit, probe, readGeometry } from './commands.ts'
@@ -25,17 +26,22 @@ const readBox = (id: string) => findBox(store.get().scene, id)?.box
 
 /** Changes a box. If its children then count from something else, they stay in place on screen. */
 export function changeProperties(id: string, change: Partial<ParentBox>) {
-  if (readBox(id)) finish(id, changeBox(store.get().scene, id, change))
+  if (!readBox(id)) return
+  const before = readState()
+  finish(id, changeBox(before.scene, id, change), before)
 }
 
-function finish(id: string, changed: Scene) {
-  const { scene } = store.get()
-  const { held, messages } = holdChildrenInPlace(
-    scene,
-    changed,
-    id,
-    readGeometry(),
-  )
+/** The scene and where everything is. Read it before `probe` draws a draft, which replaces both. */
+function readState() {
+  return { scene: store.get().scene, geometry: readGeometry() }
+}
+
+function finish(
+  id: string,
+  changed: Scene,
+  { scene, geometry }: ReturnType<typeof readState>,
+) {
+  const { held, messages } = holdChildrenInPlace(scene, changed, id, geometry)
   commit(isOpened(scene, held, id) ? openUp(held, id) : held)
   if (messages.length > 0) showMessage(messages)
 }
@@ -71,21 +77,52 @@ export function setPosition(id: string, position: Position) {
   const { scene } = store.get()
   const found = findBox(scene, id)
   if (!found || found.box.position === position) return
-  const { box, parent } = found
+  const { box } = found
   if (position === 'static') {
     return changeProperties(id, { position, positionBefore: box.position })
   }
   const change = { position, positionBefore: undefined }
   const changed = changeBox(scene, id, change)
-  const before = box.positionBefore ?? box.position
+  const last = box.positionBefore ?? box.position
   const keepsOffsets =
-    before === position || (startsFromFlow(before) && startsFromFlow(position))
-  if (keepsOffsets) return finish(id, changed)
+    last === position || (startsFromFlow(last) && startsFromFlow(position))
+  const before = readState()
+  finish(
+    id,
+    keepsOffsets ? changed : holdFromNewAnchor(changed, id, before.geometry),
+    before,
+  )
+}
 
-  const { boxes } = readGeometry()
+/** Keeps a box in place that counts its offsets from something else after a change. */
+function holdFromNewAnchor(changed: Scene, id: string, { boxes }: Geometry) {
   const held = holdInPlace(changed, id, edgesOf(boxes, id))
-  const isOnFrame = findAnchor({ ...box, position }, parent) === 'frame'
-  finish(id, isOnFrame ? moveIntoFrame(held, id, probe(held)) : held)
+  const found = findBox(held, id)
+  return found && findAnchor(found.box, found.parent) === 'frame'
+    ? moveIntoFrame(held, id, probe(held))
+    : held
+}
+
+/** Opens a box in the top layer, or closes it with null. It is `fixed` from then on. */
+export function setTopLayer(id: string, topLayer: TopLayer | null) {
+  const { scene } = store.get()
+  const found = findBox(scene, id)
+  if (!found) return
+  const { box, parent } = found
+  const change = {
+    topLayer,
+    position: 'fixed',
+    positionBefore: undefined,
+  } as const
+  const changed = changeBox(scene, id, change)
+  const isSameAnchor =
+    findAnchor(box, parent) === findAnchor({ ...box, ...change }, parent)
+  const before = readState()
+  finish(
+    id,
+    isSameAnchor ? changed : holdFromNewAnchor(changed, id, before.geometry),
+    before,
+  )
 }
 
 /** The offsets of relative and sticky boxes both start from their place in normal flow. */

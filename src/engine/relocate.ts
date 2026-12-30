@@ -83,6 +83,7 @@ function asChild(box: ChildBox | ParentBox): ChildBox {
     width: keepWithin(box.width, width),
     height: keepWithin(box.height, height),
     stickyTop: box.stickyTop,
+    topLayer: box.topLayer,
   }
 }
 

@@ -3,6 +3,7 @@ import {
   boxColors,
   options,
   positions,
+  topLayers,
   type Scene,
 } from '../../src/engine/scene.ts'
 
@@ -23,12 +24,16 @@ export function randomScene(random: () => number): Scene {
     low + Math.floor(random() * (high - low + 1))
   const pick = <T>(items: readonly T[]) => items[between(0, items.length - 1)]!
   const display = () => pick(['block', 'block', 'flex'] as const)
-  const shared = () => ({
-    color: pick(boxColors),
-    position: pick(positions),
-    zIndex: pick([null, null, -1, 0, 1, 2, 10, 9999]),
-    stickyTop: pick([0, 0, 40]),
-  })
+  const shared = () => {
+    const topLayer = random() < 0.12 ? pick(topLayers) : null
+    return {
+      color: pick(boxColors),
+      topLayer,
+      position: topLayer ? 'fixed' : pick(positions),
+      zIndex: pick([null, null, -1, 0, 1, 2, 10, 9999]),
+      stickyTop: pick([0, 0, 40]),
+    }
+  }
 
   const boxes = Array.from({ length: between(2, 4) }, (_, index) => {
     const name = 'ABCD'[index]!

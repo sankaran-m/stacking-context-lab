@@ -13,7 +13,7 @@ import { i18n } from '../i18n/i18n.ts'
 import { pseudoLanguage } from '../i18n/pseudo.ts'
 import { zIndexTrap } from '../scenes/z-index-trap.ts'
 import { store } from '../state/store.ts'
-import { focus, getBox, getCanvas } from '../test/interact.ts'
+import { focus, getBox, getCanvas, getFrame } from '../test/interact.ts'
 import { changeScene, renderApp } from '../test/render-app.tsx'
 
 const start = zIndexTrap.scene
@@ -221,7 +221,7 @@ describe('Stage', () => {
     ])('adds none of its own while %s', async (_, act) => {
       await renderApp({ scene: plain })
       await act()
-      const found = findContexts(getCanvas())
+      const found = findContexts(getFrame())
       expect(found).toEqual(expectedContexts(plain))
       expect(found).not.toHaveProperty('card')
     })

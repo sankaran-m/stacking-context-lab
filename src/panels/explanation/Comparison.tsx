@@ -32,7 +32,9 @@ export function Comparison({ place, compared }: ComparisonProps) {
             )}
           </span>
           <span className={styles.level}>
-            {level ?? text('explain.normalFlow')}
+            {level === 'topLayer'
+              ? text('topLayer.name')
+              : (level ?? text('explain.normalFlow'))}
           </span>
         </li>
       ))}

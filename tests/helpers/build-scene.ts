@@ -21,6 +21,7 @@ export function child(name: string, values: Partial<ChildBox> = {}): ChildBox {
     width: 112,
     height: 112,
     stickyTop: 0,
+    topLayer: null,
     ...values,
   }
 }

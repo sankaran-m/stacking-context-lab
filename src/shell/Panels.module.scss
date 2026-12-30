@@ -43,10 +43,6 @@
     border-right: 1px solid var(--border);
   }
 
-  @include compact {
-    width: 216px;
-  }
-
   @include narrow {
     width: auto;
   }

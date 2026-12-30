@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
-import { getCanvas } from '../test/interact.ts'
+import { getFrame } from '../test/interact.ts'
 import { changeScene, renderApp } from '../test/render-app.tsx'
 import { expectedContexts } from '../../tests/helpers/expected-contexts.ts'
 import {
@@ -166,7 +166,7 @@ describe('Recorded cases', () => {
         expect(selected && nameOf(selected), expected.case).toBe(
           expected.selected,
         )
-        expect(findContexts(getCanvas()), expected.case).toEqual(
+        expect(findContexts(getFrame()), expected.case).toEqual(
           expectedContexts(store.get().scene),
         )
         if (expected.message === null) continue

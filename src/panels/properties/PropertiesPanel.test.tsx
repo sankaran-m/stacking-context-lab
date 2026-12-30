@@ -12,7 +12,7 @@ import { cutOffMenu } from '../../scenes/cut-off-menu.ts'
 import { select, undo } from '../../state/commands.ts'
 import { setPosition, setZIndex } from '../../state/property-commands.ts'
 import { store } from '../../state/store.ts'
-import { getBox, getCanvas, pressWithCtrl } from '../../test/interact.ts'
+import { getBox, getFrame, pressWithCtrl } from '../../test/interact.ts'
 import { changeScene, renderApp } from '../../test/render-app.tsx'
 
 const panel = page.getByRole('region', { name: 'Properties' })
@@ -199,6 +199,35 @@ describe('PropertiesPanel', () => {
         )
     })
 
+    it('opens a box in the top layer, and says what that means', async () => {
+      const topLayer = panel.getByRole('group', { name: 'Top layer' })
+      const open = (name: string) =>
+        topLayer.getByRole('button', { name }).click()
+      expect(readPanel()).not.toContain('in the top layer')
+      await open('dialog')
+      expect(readBox('modal').topLayer).toBe('dialog')
+      expect(readPanel()).toContain(
+        'In front of everything on the page. The rest of the page can’t be used until the dialog closes.',
+      )
+      expect(readPanel()).toContain(
+        'z-index has no effect in the top layer. The box that opened last is in front.',
+      )
+      expect(readPanel()).toContain(
+        'A box in the top layer is positioned from the viewport.',
+      )
+      await expect.element(choice('position')).toBeDisabled()
+      await open('popover')
+      expect(readPanel()).toContain(
+        'In front of everything on the page. The rest of the page can still be used.',
+      )
+      await open('Off')
+      expect(readBox('modal').topLayer).toBeNull()
+      await expect.element(choice('position')).toBeEnabled()
+      expect(store.get().history.past).toHaveLength(3)
+      select('card')
+      await expect.element(topLayer).toBeVisible()
+    })
+
     it('offers the options of a top-level box, open when one is on', async () => {
       const more = button('Other ways to create a stacking context')
       await expect.element(more).not.toBeInTheDocument()
@@ -337,7 +366,7 @@ describe('PropertiesPanel', () => {
     it('leaves them to the values of the boxes, for every field', async () => {
       select('card')
       const check = () =>
-        expect(findContexts(getCanvas())).toEqual(
+        expect(findContexts(getFrame())).toEqual(
           expectedContexts(store.get().scene),
         )
       await button('Other ways to create a stacking context').click()

@@ -118,4 +118,15 @@ describe('describeZIndex', () => {
       })
     })
   })
+
+  it.each([
+    [5, true],
+    [null, false],
+  ])('says that %s has no effect in the top layer', (zIndex, isWarning) => {
+    const open = { position: 'fixed', topLayer: 'dialog' } as const
+    expect(noteOn(scene([parent('A', { ...open, zIndex })]), 'A')).toEqual({
+      message: { key: 'topLayer.levelNote' },
+      isWarning,
+    })
+  })
 })

@@ -47,6 +47,7 @@ export function defineScene({
     x: 0,
     y: 0,
     stickyTop: 0,
+    topLayer: null,
     ...input,
   })
   const toParent = ({

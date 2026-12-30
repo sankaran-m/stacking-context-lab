@@ -10,6 +10,10 @@ export function expectedContexts(scene: Scene): Record<string, string[]> {
   }
   for (const { box, reasons, zIndexApplies } of stackBoxes(scene)) {
     const properties = new Set(reasons.map((css) => css.split(':')[0]!))
+    // The lab cannot use the real top layer, so the box is only as `fixed` as it always is there.
+    if (box.topLayer && properties.delete(box.topLayer)) {
+      properties.add('position')
+    }
     if (zIndexApplies && box.zIndex !== null) properties.add('z-index')
     if (properties.size > 0) contexts[box.id] = [...properties].sort()
   }

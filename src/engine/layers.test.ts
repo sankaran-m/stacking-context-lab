@@ -55,4 +55,22 @@ describe('listLayers', () => {
       parent: { name: 'Card', createsContext: false },
     })
   })
+
+  it('knows which boxes are in the top layer, and keeps them in their parent', () => {
+    const modal = child('Modal', { position: 'fixed', topLayer: 'dialog' })
+    const layers = listLayers(
+      scene([parent('Card', { children: [modal] })]),
+      [],
+    )
+    expect(
+      layers.map(({ name, isInTopLayer }) => [name, isInTopLayer]),
+    ).toEqual([
+      ['Card', false],
+      ['Modal', true],
+    ])
+    expect(layers[1]).toMatchObject({
+      isTrapped: false,
+      parent: { name: 'Card' },
+    })
+  })
 })

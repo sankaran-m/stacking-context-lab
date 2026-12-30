@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { startingScene } from '../../tests/helpers/build-scene.ts'
 import { isTrapped, spokenName } from './describe-box.ts'
 import { stackBoxes } from './paint-order.ts'
+import { changeBox } from './scene.ts'
 
 const boxes = stackBoxes(startingScene())
 const get = (name: string) => boxes.find(({ box }) => box.name === name)!
@@ -11,6 +12,20 @@ describe('isTrapped', () => {
     expect(boxes.filter(isTrapped).map(({ box }) => box.name)).toEqual([
       'Modal',
     ])
+  })
+})
+
+describe('Box in the top layer', () => {
+  const [, , modal] = stackBoxes(
+    changeBox(startingScene(), 'Modal', { topLayer: 'dialog' }),
+  )
+
+  it('is not trapped, and says where it is instead of its level', () => {
+    expect(isTrapped(modal!)).toBe(false)
+    expect(spokenName(modal!)).toMatchObject({
+      key: 'topLayer.spoken',
+      values: { name: 'Modal', position: 'fixed' },
+    })
   })
 })
 

@@ -1,7 +1,6 @@
 import { visibleBoxes } from '../engine/clipping.ts'
 import type { Edges } from '../engine/geometry.ts'
 import { store } from '../state/store.ts'
-import { getCanvas } from './interact.ts'
 
 /** The middle of the area two boxes share, unless it is too small or cannot be seen. */
 function sharedPoint(a: Edges, b: Edges, frame: Edges) {
@@ -22,16 +21,23 @@ function sharedPoint(a: Edges, b: Edges, frame: Edges) {
 
 /**
  * Asks the browser which of two boxes it draws in front, where they overlap. The answer lists both
- * ids, the front one first, or is null if they share no area that can be seen.
+ * ids, the front one first, or is null if they share no area that can be seen. `page` can be a
+ * copy of the Stage in another document.
  */
-export function findFront(a: string, b: string): string[] | null {
+export function findFront(
+  a: string,
+  b: string,
+  page = document,
+): string[] | null {
   const { scene, session } = store.get()
   const { frame } = session.geometry!
   const boxes = visibleBoxes(scene, session.geometry!.boxes)
   const point = sharedPoint(boxes[a]!, boxes[b]!, frame)
   if (!point) return null
-  const origin = getCanvas().getBoundingClientRect()
-  return document
+  const origin = page
+    .querySelector('[data-part="canvas"]')!
+    .getBoundingClientRect()
+  return page
     .elementsFromPoint(origin.left + point.x, origin.top + point.y)
     .map((element) => element.getAttribute('data-box'))
     .filter((id) => id !== null)

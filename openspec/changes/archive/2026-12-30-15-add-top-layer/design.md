@@ -66,6 +66,8 @@ Move the Stage into an `iframe` if one of these happens:
 
 The test already has the code that builds the scene in a second document, so this would not start from zero.
 
+The finished test runs 300 scenes. It found one more difference, which had nothing to do with the top layer: a `sticky` box inside a `fixed` parent stuck to the browser window instead of the frame, because the frame does not scroll. An element with `overflow: hidden` around the frame corrects this for every scene.
+
 ### 4. The lab says so
 
 The CSS view has a note below the code: how a real page opens the box, and why the lab draws it itself. The page from `17-add-export` uses the real `<dialog>` and `popover`, so what users take with them is not a copy of the exception.
@@ -117,6 +119,7 @@ Modal and Menu are children of Card. It is solved when Modal is in front of Head
 
 - [The lab makes an exception to its one rule] → The test compares it with the real top layer, the CSS view says so, and the exported page uses the real thing.
 - [A box in the top layer is no longer inside its parent in the DOM] → It comes last with Tab. Its row in the layer tree stays under its parent, where it belongs in real code.
+- [The integrity check used to start at the canvas, where a box in the top layer no longer is] → It starts at the frame, which also covers outlines, hatching and the backdrop. The handles for resizing are centered with margins instead of `translate`, so the check needs no exception for them.
 - [Turning the switch on creates a new element] → Keyboard focus and running animations would be lost, so focus is given back to the box.
 - [`16-add-3d-and-zoom` shows a level on each sheet] → A box in the top layer shows "top layer" there too.
 - [Browsers also keep a dialog 38px smaller than the window] → The lab does not copy this limit, so a dialog almost as wide as the frame is wider here than on a real page. The boxes in the trial were too small to show it. The comparison test and the exported page lift the limit with `max-width: none` and `max-height: none`.

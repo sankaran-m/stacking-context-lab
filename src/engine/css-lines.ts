@@ -23,6 +23,7 @@ export function cssLines(
   const stacked = stackBoxes(scene).find(({ box }) => box.id === id)
   const { box, zIndexApplies } = assertDefined(stacked, `box ${id}`)
   const { left, top, right, bottom } = edgesOf(boxes, id)
+  const zIndex = box.zIndex ?? 'auto'
   const style = boxStyle({
     ...box,
     width: Math.round(right - left),
@@ -32,10 +33,7 @@ export function cssLines(
 
   return [
     line(`position: ${style.position};`),
-    line(
-      `z-index: ${style.zIndex};`,
-      style.zIndex !== 'auto' && !zIndexApplies,
-    ),
+    line(`z-index: ${zIndex};`, zIndex !== 'auto' && !zIndexApplies),
     ...(style.margin === undefined
       ? [
           line(
@@ -45,7 +43,13 @@ export function cssLines(
         ]
       : [line(`top: ${style.top}px;`), line(`margin: ${style.margin};`)]),
     line(`width: ${style.width}px;  height: ${style.height}px;`),
-    ...(style.overflow ? [line(`${clipCss};`)] : []),
+    // Browsers center such a box and give it scrollbars, unless its CSS says otherwise.
+    ...(box.topLayer ? [line('margin: 0;')] : []),
+    ...(style.overflow
+      ? [line(`${clipCss};`)]
+      : box.topLayer
+        ? [line('overflow: visible;')]
+        : []),
     ...options
       .filter((option) => option in style)
       .map((option) => line(`${optionCss[option]};`)),

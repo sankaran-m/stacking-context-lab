@@ -108,7 +108,8 @@
   }
 }
 
-.name {
+.name,
+.position {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -152,9 +153,17 @@
   }
 }
 
+// Without enough room, the position gets shorter first, then the name, and never the level.
 .values {
-  flex: none;
+  display: grid;
+  grid-template-columns: minmax(24px, auto) auto;
+  flex: 0 1000 auto;
+  column-gap: 4px;
   margin-left: auto;
   color: var(--muted-foreground);
   font-variant-numeric: tabular-nums;
+}
+
+.level {
+  white-space: nowrap;
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { child, parent } from '../../tests/helpers/build-scene.ts'
-import { findAnchor, isPinned } from './containing-block.ts'
+import { findAnchor, isContained, isPinned } from './containing-block.ts'
 import { options, positions, type Option } from './scene.ts'
 
 const fixed = child('C', { position: 'fixed' })
@@ -39,6 +39,20 @@ describe('findAnchor', () => {
     expect(findAnchor(fixed, box)).toBe(anchors ? 'parent' : 'frame')
     expect(findAnchor(absolute, box)).toBe(anchors ? 'parent' : 'canvas')
   })
+})
+
+describe('Box in the top layer', () => {
+  const open = child('C', { position: 'fixed', topLayer: 'popover' })
+
+  it.each(options)(
+    'is positioned from the frame, also in a parent with %s',
+    (option) => {
+      const box = parent('A', { options: [option], children: [open] })
+      expect(findAnchor(open, box)).toBe('frame')
+      expect(isContained(open, box)).toBe(false)
+      expect(isPinned(open, box)).toBe(true)
+    },
+  )
 })
 
 describe('isPinned', () => {

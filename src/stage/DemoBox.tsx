@@ -39,7 +39,9 @@ export function DemoBox({ stacked, boxes }: DemoBoxProps) {
         {isParent && (
           <div className={styles.slot} data-display={box.display}>
             {boxes
-              .filter(({ parent }) => parent === stacked)
+              .filter(
+                (child) => child.parent === stacked && !child.box.topLayer,
+              )
               .map((child) => (
                 <DemoBox key={child.box.id} stacked={child} boxes={boxes} />
               ))}

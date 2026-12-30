@@ -12,6 +12,7 @@ export const box = (page: Page, id: string) =>
 export const outline = (page: Page) => page.locator('[data-part="outline"]')
 export const stage = (page: Page) =>
   page.getByRole('region', { name: /^Stage/ })
+export const frame = (page: Page) => page.locator('[data-part="frame"]')
 export const canvas = (page: Page) => page.locator('[data-part="canvas"]')
 export const sizeLabel = (page: Page) => page.locator('[data-part="size"]')
 

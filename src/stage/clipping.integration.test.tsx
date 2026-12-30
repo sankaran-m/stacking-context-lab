@@ -10,7 +10,7 @@ import { commit } from '../state/commands.ts'
 import { setClip } from '../state/property-commands.ts'
 import { store } from '../state/store.ts'
 import { findFront } from '../test/find-front.ts'
-import { getBox, getCanvas } from '../test/interact.ts'
+import { getBox, getFrame } from '../test/interact.ts'
 import { changeScene, renderApp } from '../test/render-app.tsx'
 
 const edges = (id: string) => {
@@ -66,7 +66,7 @@ describe('Clipping', () => {
       if (isCutOff) cutOff++
       if (isEndDrawn('C') === isCutOff)
         wrong.push(`${outer} ${option} ${inner}`)
-      expect(findContexts(getCanvas())).toEqual(expectedContexts(input))
+      expect(findContexts(getFrame())).toEqual(expectedContexts(input))
     }
     expect(wrong).toEqual([])
     expect(cutOff).toBeGreaterThan(75)
@@ -84,11 +84,11 @@ describe('Clipping', () => {
       parent('B', { zIndex: 3, x: 60, y: 60 }),
     ])
     changeScene(start)
-    const before = findContexts(getCanvas())
+    const before = findContexts(getFrame())
     expect(findFront('C', 'B')).toEqual(['C', 'B'])
     setClip('A', true)
     expect(getComputedStyle(getBox('A')).overflow).toBe('clip')
-    expect(findContexts(getCanvas())).toEqual(before)
+    expect(findContexts(getFrame())).toEqual(before)
     expect(findFront('C', 'B')).toEqual(['C', 'B'])
   })
 

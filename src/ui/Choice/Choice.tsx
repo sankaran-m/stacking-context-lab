@@ -5,10 +5,17 @@ import { use } from 'react'
 import { ToolbarContext } from '../Toolbar/toolbar-context.ts'
 import styles from './Choice.module.scss'
 
+export interface ChoiceOption<T extends string> {
+  value: T
+  label: string
+  /** "no" for CSS values. */
+  translate?: 'no'
+}
+
 interface ChoiceProps<T extends string> {
   /** The name of the choice, for screen readers. */
   label: string
-  options: { value: T; label: string; translate?: 'no' }[]
+  options: ChoiceOption<T>[]
   value: T
   onChange: (value: T) => void
 }

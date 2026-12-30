@@ -21,6 +21,10 @@ export type BoxColor = (typeof boxColors)[number]
 export const displays = ['block', 'flex'] as const
 export type Display = (typeof displays)[number]
 
+/** The two kinds of element that a browser opens in the top layer. */
+export const topLayers = ['dialog', 'popover'] as const
+export type TopLayer = (typeof topLayers)[number]
+
 /** Each option that creates a stacking context, with the CSS it adds to the box. */
 export const optionCss = {
   isolation: 'isolation: isolate',
@@ -47,6 +51,8 @@ export interface ChildBox {
   stickyTop: number
   /** What a static box was before, so it can go back to the same place. */
   positionBefore?: Position
+  /** How the box is opened in front of the whole page, or null. It is always `fixed` then. */
+  topLayer: TopLayer | null
 }
 
 export interface ParentBox extends ChildBox {

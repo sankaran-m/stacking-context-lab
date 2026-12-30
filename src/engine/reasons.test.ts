@@ -49,6 +49,20 @@ describe('explainLevels', () => {
     ])
   })
 
+  describe('Top layer', () => {
+    const open = { position: 'fixed', topLayer: 'popover' } as const
+
+    it.each([
+      [{ zIndex: 9999 }, 'topLayer.overPage'],
+      [open, 'topLayer.both'],
+    ] as const)('gives the reason over a box with %o', (back, key) => {
+      const input = scene([parent('Back', back), parent('Front', open)])
+      expect(explainLevels(compare(input, 'Front', 'Back').compared)).toEqual([
+        { key, values: { front: 'Front', back: 'Back' } },
+      ])
+    })
+  })
+
   describe('Level 0', () => {
     const reasonFor = (values: Parameters<typeof parent>[1]) =>
       explainLevels(

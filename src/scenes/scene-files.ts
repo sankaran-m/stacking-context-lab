@@ -7,6 +7,7 @@ import { drawerAndAlert } from './drawer-and-alert.ts'
 import { fixedVideoPlayer } from './fixed-video-player.ts'
 import { galleryArrow } from './gallery-arrow.ts'
 import { hiddenRibbon } from './hidden-ribbon.ts'
+import { modalAndMenu } from './modal-and-menu.ts'
 import { photoAndCaption } from './photo-and-caption.ts'
 import { stickyToolbar } from './sticky-toolbar.ts'
 import type { SceneFile } from './scene-file.ts'
@@ -24,6 +25,7 @@ export const sceneFiles: SceneFile[] = [
   fixedVideoPlayer,
   drawerAndAlert,
   cutOffMenu,
+  modalAndMenu,
 ]
 
 /** The file that a scene was opened from. */

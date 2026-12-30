@@ -25,7 +25,9 @@ import { Note } from '../../ui/Note/Note.tsx'
 import { NumberField } from '../../ui/NumberField/NumberField.tsx'
 import { Select } from '../../ui/Select/Select.tsx'
 import { Tooltip } from '../../ui/Tooltip/Tooltip.tsx'
+import { cssOptions } from './css-options.ts'
 import { Section } from './Section.tsx'
+import { TopLayerChoice } from './TopLayerChoice.tsx'
 import styles from './Stacking.module.scss'
 
 interface StackingProps {
@@ -48,13 +50,11 @@ export function Stacking({ scene, found }: StackingProps) {
       <Select
         property="position"
         value={box.position}
-        options={positions.map((position) => ({
-          value: position,
-          label: position,
-          translate: 'no',
-        }))}
+        options={cssOptions(positions)}
+        disabled={box.topLayer !== null}
         onChange={(position) => setPosition(id, position)}
       />
+      {box.topLayer && <Note message={{ key: 'topLayer.positionNote' }} />}
       <div className={styles.level}>
         <NumberField
           key={id}
@@ -78,6 +78,7 @@ export function Stacking({ scene, found }: StackingProps) {
         message={message}
         kind={isWarning ? 'ignored' : isHeld ? 'context' : 'plain'}
       />
+      <TopLayerChoice box={box} />
       {!parent && <Options key={`options ${id}`} box={box} />}
     </Section>
   )

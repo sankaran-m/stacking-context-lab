@@ -6,7 +6,7 @@ import { findPlainEnglish } from '../../tests/helpers/find-plain-english.ts'
 import { i18n } from '../i18n/i18n.ts'
 import { pseudoLanguage } from '../i18n/pseudo.ts'
 import { zIndexTrap } from '../scenes/z-index-trap.ts'
-import { focus, getBox, getCanvas, pressWithCtrl } from '../test/interact.ts'
+import { focus, getBox, getFrame, pressWithCtrl } from '../test/interact.ts'
 import { renderApp } from '../test/render-app.tsx'
 import { showMessage } from '../ui/Messages/message-manager.ts'
 import { isMac } from './shortcuts.ts'
@@ -54,9 +54,10 @@ describe('AppShell', () => {
       }
     })
 
-    it('narrows the left panel at 1240px', async () => {
+    it('leaves the Stage room for a whole scene at 1240px', async () => {
       await renderApp({ width: 1240 })
-      expect(rect(region('Layers').element()).width).toBe(216)
+      expect(rect(region('Layers').element()).width).toBe(244)
+      expect(rect(getFrame()).width).toBeGreaterThanOrEqual(680)
     })
 
     it('ends at 960px', async () => {
@@ -160,18 +161,18 @@ describe('AppShell', () => {
         await renderApp({ width })
         showMessage({ key: 'message.sceneReset' })
         await expect.element(page.getByText('Scene reset')).toBeVisible()
-        expect(findContexts(getCanvas())).toEqual(expected)
+        expect(findContexts(getFrame())).toEqual(expected)
         getBox('card').focus()
         await userEvent.keyboard('?')
         await expect.element(help).toBeVisible()
-        expect(findContexts(getCanvas())).toEqual(expected)
+        expect(findContexts(getFrame())).toEqual(expected)
       },
     )
 
     it('adds none while the panels are hidden', async () => {
       await renderApp({ view: { panelsHidden: true } })
       await expect.element(region('Layers')).not.toBeInTheDocument()
-      expect(findContexts(getCanvas())).toEqual(expected)
+      expect(findContexts(getFrame())).toEqual(expected)
     })
   })
 

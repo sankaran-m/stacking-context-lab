@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { child, parent, scene } from '../../../tests/helpers/build-scene.ts'
 import { findPlainEnglish } from '../../../tests/helpers/find-plain-english.ts'
@@ -6,8 +6,10 @@ import { changeBox, type ParentBox } from '../../engine/scene.ts'
 import { i18n } from '../../i18n/i18n.ts'
 import { pseudoLanguage } from '../../i18n/pseudo.ts'
 import { cutOffMenu } from '../../scenes/cut-off-menu.ts'
+import { modalAndMenu } from '../../scenes/modal-and-menu.ts'
 import { zIndexTrap } from '../../scenes/z-index-trap.ts'
 import { commit, select } from '../../state/commands.ts'
+import { setTopLayer } from '../../state/property-commands.ts'
 import { store } from '../../state/store.ts'
 import { focus, getBox } from '../../test/interact.ts'
 import { renderApp } from '../../test/render-app.tsx'
@@ -168,6 +170,80 @@ describe('ExplanationPanel', () => {
       await fix(name).click()
       expect(getBox(menu).getBoundingClientRect()).toEqual(place)
       await expect.element(title).not.toHaveTextContent('cut off')
+    })
+  })
+
+  describe('Box in the top layer', () => {
+    const inScene = (name: string) => `modal-and-menu.${name}`
+    const read = () => (explainView.element() as HTMLElement).innerText
+
+    beforeEach(async () => {
+      await renderApp({ scene: modalAndMenu.scene })
+      setTopLayer(inScene('modal'), 'dialog')
+    })
+
+    it('says that neither its parent nor its z-index matters', async () => {
+      await expect.element(title).toHaveTextContent('Nothing covers Modal')
+      expect(read()).toContain(
+        'Modal is in the top layer, so its parent and its z-index don’t matter. Positioned from the viewport, so it stays put when you scroll.',
+      )
+    })
+
+    it('mentions no parent for a box on the Stage', async () => {
+      setTopLayer(inScene('header'), 'popover')
+      select(inScene('header'))
+      await expect
+        .poll(read)
+        .toContain(
+          'Header is in the top layer, so its z-index doesn’t matter. Positioned',
+        )
+    })
+
+    it('offers no fix for what it covers', async () => {
+      select(inScene('header'))
+      await expect
+        .element(title)
+        .toHaveTextContent('Header is covered by Modal')
+      expect(entries()).toEqual(['Covered by Modal'])
+      expect(read()).toMatch(/Modal\s+top layer\s+Header\s+10/)
+      expect(read()).toContain(
+        'Modal is in the top layer, which is in front of everything on the page.',
+      )
+      expect(fixes()).toEqual([])
+    })
+
+    it('says which of two opens last', async () => {
+      setTopLayer(inScene('menu'), 'popover')
+      commit(changeBox(store.get().scene, inScene('menu'), { x: 300, y: 100 }))
+      await expect
+        .poll(read)
+        .toContain(
+          'Menu and Modal are both in the top layer. The box that opened last is in front. The lab opens them in DOM order, so here that’s Menu.',
+        )
+    })
+
+    it('says how a real page opens it, which is not part of the CSS', async () => {
+      await openCss()
+      expect(readCss()).toEqual([
+        'position: fixed;',
+        'z-index: 9999; /* ignored */',
+        'left: 300px;  top: 60px;',
+        'width: 260px;  height: 140px;',
+        'margin: 0;',
+        'overflow: visible;',
+      ])
+      const readNote = () => cssView.element().querySelector('p')?.innerText
+      expect(readNote()).toBe(
+        'On a real page, this is a dialog element opened with showModal(). Here, the lab draws it last in its frame, because a real one would cover the lab too.',
+      )
+      setTopLayer(inScene('modal'), 'popover')
+      await expect
+        .poll(readNote)
+        .toBe(
+          'On a real page, this box has the popover attribute and opens with showPopover(). Here, the lab draws it last in its frame, because a real one would cover the lab too.',
+        )
+      setTopLayer(inScene('modal'), null)
+      await expect.poll(readNote).toBeUndefined()
     })
   })
 

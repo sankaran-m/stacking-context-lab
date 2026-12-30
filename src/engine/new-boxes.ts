@@ -42,6 +42,7 @@ export function newBox(
       width: 200,
       height: 200,
       stickyTop: 0,
+      topLayer: null,
       ...plainParent,
     },
     offset: { x: 80 + 44 * step, y: 60 + 36 * step },
@@ -61,6 +62,7 @@ export function newChild(parent: ParentBox, label: Label): NewBox<ChildBox> {
     width: 112,
     height: 112,
     stickyTop: 0,
+    topLayer: null,
   }
   if (findAnchor(box, parent) !== 'parent') {
     return { box: { ...box, position: 'relative' }, offset: { x: 0, y: 0 } }

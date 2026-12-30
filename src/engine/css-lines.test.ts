@@ -71,4 +71,31 @@ describe('cssLines', () => {
     const input = scene([parent('P', { children: [child('A')] })])
     expect(textOf(input)).toContain('left: 16px;  top: 48px;')
   })
+
+  describe('Box in the top layer', () => {
+    const open = { position: 'fixed', topLayer: 'dialog' } as const
+
+    it('resets what browsers do to such a box', () => {
+      const input = scene([
+        parent('P', { children: [child('A', { ...open, zIndex: 9999 })] }),
+      ])
+      expect(textOf(input)).toEqual([
+        'position: fixed;',
+        'z-index: 9999; /* ignored */',
+        'left: 16px;  top: 48px;',
+        'width: 200px;  height: 200px;',
+        'margin: 0;',
+        'overflow: visible;',
+      ])
+    })
+
+    it('keeps the overflow of a box that cuts off its content', () => {
+      const values = { ...open, clip: true, options: ['opacity' as const] }
+      expect(textOf(scene([parent('A', values)])).slice(-3)).toEqual([
+        'margin: 0;',
+        'overflow: clip;',
+        'opacity: 0.95;',
+      ])
+    })
+  })
 })

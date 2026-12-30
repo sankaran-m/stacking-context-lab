@@ -3,7 +3,12 @@ import type { StackedBox } from './paint-order.ts'
 
 /** A fixed child whose parent is a stacking context, so its z-index only counts in there. */
 export function isTrapped({ box, parent }: StackedBox) {
-  return box.position === 'fixed' && parent !== null && parent.createsContext
+  return (
+    box.position === 'fixed' &&
+    !box.topLayer &&
+    parent !== null &&
+    parent.createsContext
+  )
 }
 
 /** What screen readers say for a box, on the Stage and in the layer tree. */
@@ -14,6 +19,7 @@ export function spokenName(stacked: StackedBox): Message {
     position: box.position,
     value: box.zIndex ?? 'auto',
   }
+  if (box.topLayer) return { key: 'topLayer.spoken', values }
   if (parent && isTrapped(stacked)) {
     return {
       key: 'box.spokenTrapped',
