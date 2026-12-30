@@ -13,10 +13,70 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  check:
+  quality:
+    name: Format, lint, types and build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Format check
+        id: format
+        continue-on-error: true
+        run: npm run format:check
+
+      - name: Lint
+        id: lint
+        continue-on-error: true
+        run: npm run lint
+
+      - name: Typecheck
+        id: typecheck
+        continue-on-error: true
+        run: npm run typecheck
+
+      - name: Build
+        id: build
+        continue-on-error: true
+        run: npm run build
+
+      - name: Check quality results
+        env:
+          FORMAT_OUTCOME: ${{ steps.format.outcome }}
+          LINT_OUTCOME: ${{ steps.lint.outcome }}
+          TYPECHECK_OUTCOME: ${{ steps.typecheck.outcome }}
+          BUILD_OUTCOME: ${{ steps.build.outcome }}
+        run: |
+          {
+            echo "### Quality"
+            echo "| Check | Result |"
+            echo "| --- | --- |"
+            echo "| format:check | $FORMAT_OUTCOME |"
+            echo "| lint | $LINT_OUTCOME |"
+            echo "| typecheck | $TYPECHECK_OUTCOME |"
+            echo "| build | $BUILD_OUTCOME |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$FORMAT_OUTCOME" != "success" ] || [ "$LINT_OUTCOME" != "success" ] || [ "$TYPECHECK_OUTCOME" != "success" ] || [ "$BUILD_OUTCOME" != "success" ]; then
+            exit 1
+          fi
+
+  unit:
+    name: Unit, component and integration tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
@@ -27,7 +87,131 @@ jobs:
 
       - run: npx playwright install --with-deps chromium --only-shell
 
-      - run: npm run check
+      - run: npm test
+
+  property:
+    name: Property tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - run: npx playwright install --with-deps chromium --only-shell
+
+      - run: npm run test:property
+
+  e2e:
+    name: End-to-end tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - run: npx playwright install --with-deps chromium --only-shell
+
+      - run: npm run test:e2e
+
+      - name: Upload Playwright failure traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-test-results
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  perf:
+    name: Drag performance benchmark
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - run: npx playwright install --with-deps chromium --only-shell
+
+      - run: npm run test:perf
+
+      - name: Upload perf failure traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: perf-test-results
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  check:
+    name: check
+    if: always()
+    needs: [quality, unit, property, e2e, perf]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check job results
+        env:
+          QUALITY_RESULT: ${{ needs.quality.result }}
+          UNIT_RESULT: ${{ needs.unit.result }}
+          PROPERTY_RESULT: ${{ needs.property.result }}
+          E2E_RESULT: ${{ needs.e2e.result }}
+          PERF_RESULT: ${{ needs.perf.result }}
+        run: |
+          {
+            echo "### Check Summary"
+            echo "| Suite | Result |"
+            echo "| --- | --- |"
+            echo "| quality | $QUALITY_RESULT |"
+            echo "| unit | $UNIT_RESULT |"
+            echo "| property | $PROPERTY_RESULT |"
+            echo "| e2e | $E2E_RESULT |"
+            echo "| perf | $PERF_RESULT |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$QUALITY_RESULT" != "success" ] || [ "$UNIT_RESULT" != "success" ] || [ "$PROPERTY_RESULT" != "success" ] || [ "$E2E_RESULT" != "success" ] || [ "$PERF_RESULT" != "success" ]; then
+            exit 1
+          fi
+
+  build-pages:
+    needs: check
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
 
       - uses: actions/configure-pages@v5
 
@@ -38,7 +222,7 @@ jobs:
           path: dist
 
   publish:
-    needs: check
+    needs: build-pages
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:

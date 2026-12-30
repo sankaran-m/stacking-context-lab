@@ -28,18 +28,50 @@ jobs:
 
       - run: npm ci
 
-      - run: npm run format:check
+      - name: Format check
+        id: format
+        continue-on-error: true
+        run: npm run format:check
 
-      - run: npm run lint
+      - name: Lint
+        id: lint
+        continue-on-error: true
+        run: npm run lint
 
-      - run: npm run typecheck
+      - name: Typecheck
+        id: typecheck
+        continue-on-error: true
+        run: npm run typecheck
 
-      - run: npm run build
+      - name: Build
+        id: build
+        continue-on-error: true
+        run: npm run build
 
-  test:
-    name: Unit, browser, property, e2e and perf tests
+      - name: Check quality results
+        env:
+          FORMAT_OUTCOME: ${{ steps.format.outcome }}
+          LINT_OUTCOME: ${{ steps.lint.outcome }}
+          TYPECHECK_OUTCOME: ${{ steps.typecheck.outcome }}
+          BUILD_OUTCOME: ${{ steps.build.outcome }}
+        run: |
+          {
+            echo "### Quality"
+            echo "| Check | Result |"
+            echo "| --- | --- |"
+            echo "| format:check | $FORMAT_OUTCOME |"
+            echo "| lint | $LINT_OUTCOME |"
+            echo "| typecheck | $TYPECHECK_OUTCOME |"
+            echo "| build | $BUILD_OUTCOME |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$FORMAT_OUTCOME" != "success" ] || [ "$LINT_OUTCOME" != "success" ] || [ "$TYPECHECK_OUTCOME" != "success" ] || [ "$BUILD_OUTCOME" != "success" ]; then
+            exit 1
+          fi
+
+  unit:
+    name: Unit, component and integration tests
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -56,17 +88,80 @@ jobs:
 
       - run: npm test
 
+  property:
+    name: Property tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - run: npx playwright install --with-deps chromium --only-shell
+
       - run: npm run test:property
 
-      - run: npm run test:e2e
+  e2e:
+    name: End-to-end tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
-      - run: npm run test:perf
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - run: npx playwright install --with-deps chromium --only-shell
+
+      - run: npm run test:e2e
 
       - name: Upload Playwright failure traces
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-test-results
+          name: e2e-test-results
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  perf:
+    name: Drag performance benchmark
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - run: npx playwright install --with-deps chromium --only-shell
+
+      - run: npm run test:perf
+
+      - name: Upload perf failure traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: perf-test-results
           path: test-results/
           if-no-files-found: ignore
           retention-days: 7
@@ -74,16 +169,28 @@ jobs:
   ci:
     name: CI
     if: always()
-    needs: [quality, test]
+    needs: [quality, unit, property, e2e, perf]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
       - name: Check job results
         env:
           QUALITY_RESULT: ${{ needs.quality.result }}
-          TEST_RESULT: ${{ needs.test.result }}
+          UNIT_RESULT: ${{ needs.unit.result }}
+          PROPERTY_RESULT: ${{ needs.property.result }}
+          E2E_RESULT: ${{ needs.e2e.result }}
+          PERF_RESULT: ${{ needs.perf.result }}
         run: |
-          if [ "$QUALITY_RESULT" != "success" ] || [ "$TEST_RESULT" != "success" ]; then
-            echo "quality=$QUALITY_RESULT test=$TEST_RESULT"
+          {
+            echo "### CI Summary"
+            echo "| Suite | Result |"
+            echo "| --- | --- |"
+            echo "| quality | $QUALITY_RESULT |"
+            echo "| unit | $UNIT_RESULT |"
+            echo "| property | $PROPERTY_RESULT |"
+            echo "| e2e | $E2E_RESULT |"
+            echo "| perf | $PERF_RESULT |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$QUALITY_RESULT" != "success" ] || [ "$UNIT_RESULT" != "success" ] || [ "$PROPERTY_RESULT" != "success" ] || [ "$E2E_RESULT" != "success" ] || [ "$PERF_RESULT" != "success" ]; then
             exit 1
           fi
