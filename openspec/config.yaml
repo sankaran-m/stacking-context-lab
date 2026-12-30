@@ -7,6 +7,7 @@ context: |
   design/expected-results.jsonl holds expected results for the tests.
   Text: every text comes from the catalogue in src/i18n. design/wording.md holds the approved wording and the writing rules.
   Writing: no em dashes, emojis or filler characters anywhere in the project. tests/writing.test.ts checks every file.
+  Interface: shared components in src/ui follow shadcn/ui and use Base UI for behaviour. Colors come from the tokens.
   Hosting: GitHub Pages, in a sub-folder of the site. Asset paths must be relative.
   Order of work: the changes are numbered and built in order. openspec/ROADMAP.md lists them.
   Layers: src/engine is pure TypeScript and imports nothing from state, stage, panels, shell or ui.

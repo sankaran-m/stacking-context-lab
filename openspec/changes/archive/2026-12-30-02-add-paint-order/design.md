@@ -14,7 +14,7 @@ Boxes sit on the Stage or inside one parent, so the scene is a two-level tree. E
 **Non-Goals:**
 
 - CSS features the lab does not offer, such as blend modes or masks.
-- Drawing anything. Comparison with a real browser comes with the Stage in `04-add-stage`.
+- Drawing anything. Comparison with a real browser comes with the Stage in `05-add-stage`.
 
 ## Decisions
 
@@ -34,4 +34,4 @@ Giving normal flow its own level keeps the comparison to one rule: higher level 
 
 ## Risks / Trade-offs
 
-- [The rules could be subtly wrong] → I tried these rules on 1,500 random scenes in a browser, and they agreed on all 13,158 overlapping pairs. `04-add-stage` makes that a permanent test.
+- [The rules could be subtly wrong] → I tried these rules on 1,500 random scenes in a browser, and they agreed on all 13,158 overlapping pairs. `05-add-stage` makes that a permanent test.

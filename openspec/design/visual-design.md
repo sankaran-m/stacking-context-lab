@@ -4,57 +4,71 @@ The intended look of Stacking Context Lab. Specs define behaviour; this file def
 
 ## Colour
 
+The palette is Vercel's [Geist](https://vercel.com/geist/colors), written in OKLCH. General tokens use the names from [shadcn/ui](https://ui.shadcn.com/docs/theming). The others are named after what they mean in the lab. `screens/design-system.png` shows both themes. The other screens show the layout, in earlier colours.
+
+Panels, fields and buttons stay neutral. Colour is kept for meaning: purple for stacking contexts, red for covered, green for passed, amber for no effect, blue for selection.
+
 The interface follows the system theme. `:root[data-theme="light"]` and `[data-theme="dark"]` can force one.
 
-| Token           | Light     | Dark      | Used for                                |
-| --------------- | --------- | --------- | --------------------------------------- |
-| `--bg`          | `#ffffff` | `#2c2c2c` | Panels and controls                     |
-| `--bg-field`    | `#f5f5f5` | `#383838` | Fields, hover on buttons                |
-| `--bg-hover`    | `#ececec` | `#434343` | Hover on chips and row buttons          |
-| `--bg-canvas`   | `#f0f0f0` | `#1e1e1e` | Stage background                        |
-| `--grid-dot`    | `#d2d2d2` | `#3a3a3a` | Stage dot grid, 20px apart              |
-| `--line`        | `#e6e6e6` | `#444444` | Borders and dividers                    |
-| `--ink`         | `#1e1e1e` | `#f5f5f5` | Main text                               |
-| `--ink-2`       | `#5c5c5c` | `#bdbdbd` | Secondary text                          |
-| `--accent`      | `#0a69c7` | `#0a69c7` | Filled labels under white text          |
-| `--accent-ink`  | `#0a62ba` | `#86c8ff` | Links, pressed buttons                  |
-| `--accent-soft` | `#e5f3ff` | `#204260` | Selected row, pressed button background |
-| `--select`      | `#0d99ff` | `#0d99ff` | Selection outline, handles, focus ring  |
-| `--sc`          | `#7429d9` | `#cfb0ff` | Stacking contexts                       |
-| `--sc-soft`     | `#f3ecff` | `#41345a` | Stacking context notes, checked chips   |
-| `--bad`         | `#b81f44` | `#ffa3b6` | Covered or trapped                      |
-| `--bad-soft`    | `#fff0f3` | `#4b2c35` | Failed check background                 |
-| `--good`        | `#0b6b3b` | `#8ce0b0` | Passed check                            |
-| `--good-soft`   | `#e6f7ed` | `#23402f` | Passed check background                 |
-| `--warn`        | `#7d4500` | `#ffd292` | Ignored values                          |
-| `--warn-soft`   | `#fff4df` | `#45361f` | Warning background                      |
+| Token                    | Geist step                | Light                         | Dark                          | Used for                                  |
+| ------------------------ | ------------------------- | ----------------------------- | ----------------------------- | ----------------------------------------- |
+| `--background`           | background-100            | `oklch(100% 0 0)`             | `oklch(14.57% 0 0)`           | Panels                                    |
+| `--foreground`           | gray-1000                 | `oklch(20.44% 0 0)`           | `oklch(94.66% 0 0)`           | Main text                                 |
+| `--popover`              | background-100 / gray-100 | `oklch(100% 0 0)`             | `oklch(21.56% 0 0)`           | Toolbar, menus and dialogs                |
+| `--popover-foreground`   | gray-1000                 | `oklch(20.44% 0 0)`           | `oklch(94.66% 0 0)`           | Text on them                              |
+| `--primary`              | gray-1000                 | `oklch(20.44% 0 0)`           | `oklch(94.66% 0 0)`           | The main button                           |
+| `--primary-foreground`   | background-100            | `oklch(100% 0 0)`             | `oklch(14.57% 0 0)`           | Text on it                                |
+| `--muted`                | gray-100                  | `oklch(96.19% 0 0)`           | `oklch(21.56% 0 0)`           | Fields and quiet areas                    |
+| `--muted-foreground`     | gray-900                  | `oklch(41.84% 0 0)`           | `oklch(70.79% 0 0)`           | Secondary text                            |
+| `--accent`               | gray-200 / gray-300       | `oklch(93.89% 0 0)`           | `oklch(28.01% 0 0)`           | Hover                                     |
+| `--accent-foreground`    | gray-1000                 | `oklch(20.44% 0 0)`           | `oklch(94.66% 0 0)`           | Text on hover                             |
+| `--destructive`          | red-900                   | `oklch(54.99% 0.232 25.29)`   | `oklch(69.96% 0.2136 22.03)`  | Delete                                    |
+| `--destructive-soft`     | red-200                   | `oklch(95.41% 0.0299 14.25)`  | `oklch(25.93% 0.0834 19.02)`  | Delete, background                        |
+| `--border`               | gray-400                  | `oklch(93.89% 0 0)`           | `oklch(30.08% 0 0)`           | Borders and dividers                      |
+| `--input`                | gray-800                  | `oklch(58.95% 0 0)`           | `oklch(58.95% 0 0)`           | Edge of an unchecked checkbox             |
+| `--ring`                 | blue-700                  | `oklch(57.61% 0.2508 258.23)` | `oklch(57.61% 0.2321 258.23)` | Focus ring, selection outline and handles |
+| `--canvas`               | background-200            | `oklch(98.48% 0 0)`           | `oklch(0% 0 0)`               | Stage background                          |
+| `--canvas-dot`           | gray-500 / gray-400       | `oklch(83.73% 0 0)`           | `oklch(30.08% 0 0)`           | Stage dot grid, 20px apart                |
+| `--selection`            | blue-700                  | `oklch(57.61% 0.2508 258.23)` | `oklch(57.61% 0.2321 258.23)` | Filled labels under white text            |
+| `--selection-foreground` | blue-900                  | `oklch(53.18% 0.2399 256.99)` | `oklch(71.7% 0.1648 250.79)`  | Links, pressed buttons                    |
+| `--selection-soft`       | blue-200                  | `oklch(96.29% 0.0195 250.59)` | `oklch(25.45% 0.0811 255.8)`  | Selected row, pressed button background   |
+| `--context`              | purple-900                | `oklch(47.18% 0.2579 304)`    | `oklch(69.87% 0.2037 309.51)` | Stacking contexts                         |
+| `--context-soft`         | purple-200                | `oklch(96.73% 0.0228 309.8)`  | `oklch(25.91% 0.0921 314.41)` | Stacking context notes, checked chips     |
+| `--covered`              | red-900                   | `oklch(54.99% 0.232 25.29)`   | `oklch(69.96% 0.2136 22.03)`  | Covered or trapped                        |
+| `--covered-soft`         | red-200                   | `oklch(95.41% 0.0299 14.25)`  | `oklch(25.93% 0.0834 19.02)`  | Failed check background                   |
+| `--passed`               | green-900                 | `oklch(51.75% 0.1453 147.65)` | `oklch(73.1% 0.2158 148.29)`  | Passed check                              |
+| `--passed-soft`          | green-200                 | `oklch(96.92% 0.037 147.15)`  | `oklch(27.12% 0.0895 150.09)` | Passed check background                   |
+| `--ignored`              | amber-900                 | `oklch(52.79% 0.1496 54.65)`  | `oklch(77.21% 0.1991 64.28)`  | Values with no effect                     |
+| `--ignored-soft`         | amber-200                 | `oklch(96.81% 0.0495 90.24)`  | `oklch(24.95% 0.0642 64.78)`  | Warning background                        |
 
-Shadow for floating items: `0 0 0 .5px rgb(0 0 0 / .12), 0 2px 5px rgb(0 0 0 / .1), 0 8px 24px rgb(0 0 0 / .14)`. Messages and tooltips are `#1e1e1e` with white text in both themes, with links in `#86c8ff`.
+Text has a contrast of at least 4.5:1 on every background it is used on. The focus ring and checkbox edges have at least 3:1. Both hold in both themes.
 
-Other Stage colours, the same in both themes: covered-area hatching is `rgb(184 31 68 / .55)` with a `#b81f44` outline; stacking context labels are white on `#7429d9`; the viewport outline is `#0c7a93`, with its label white on `#0c6f86`.
+Shadow for floating items: `0 0 0 .5px rgb(0 0 0 / .12), 0 2px 5px rgb(0 0 0 / .1), 0 8px 24px rgb(0 0 0 / .14)`. Messages and tooltips are `oklch(20.44% 0 0)` with white text in both themes, with links in `oklch(71.7% 0.1648 250.79)`.
+
+Other Stage colours, the same in both themes: covered-area hatching is `oklch(54.99% 0.232 25.29 / .55)` with a `oklch(54.99% 0.232 25.29)` outline; stacking context labels are white on `oklch(47.18% 0.2579 304)`; the viewport outline and its label are `oklch(52.08% 0.1251 182.93)`, with white text.
 
 ### Demo boxes
 
-Demo boxes look the same in both themes. Text is `#1e1e1e`. Boxes on the Stage use the soft fill. Children, and boxes moved out of a parent, use the solid fill. New boxes take colours in this order.
+Demo boxes look the same in both themes. Text is `oklch(20.44% 0 0)`. Boxes on the Stage use the soft fill. Children, and boxes moved out of a parent, use the solid fill. New boxes take colours in this order.
 
-| Name    | Soft      | Solid     | Border    |
-| ------- | --------- | --------- | --------- |
-| slate   | `#dfe3ea` | `#a3aebf` | `#56637a` |
-| blue    | `#c5e2ff` | `#6fb4ff` | `#1f6fd1` |
-| emerald | `#b9efd3` | `#4fd19a` | `#0c7d50` |
-| amber   | `#ffe7a3` | `#ffc53d` | `#b06d00` |
-| rose    | `#ffd0d9` | `#ff8299` | `#c2274c` |
-| violet  | `#e0d3ff` | `#b595ff` | `#7429d9` |
-| cyan    | `#b8eef7` | `#45cfe6` | `#0c7a93` |
+| Name   | Soft                          | Solid                         | Border                        |
+| ------ | ----------------------------- | ----------------------------- | ----------------------------- |
+| gray   | `oklch(92.34% 0 0)`           | `oklch(73.26% 0 0)`           | `oklch(41.84% 0 0)`           |
+| blue   | `oklch(91.58% 0.0473 245.12)` | `oklch(82.75% 0.0979 248.48)` | `oklch(53.18% 0.2399 256.99)` |
+| green  | `oklch(91.49% 0.0976 146.24)` | `oklch(85.45% 0.1627 146.3)`  | `oklch(51.75% 0.1453 147.65)` |
+| amber  | `oklch(91.02% 0.1322 88.25)`  | `oklch(86.55% 0.1583 79.63)`  | `oklch(52.79% 0.1496 54.65)`  |
+| pink   | `oklch(91.12% 0.0573 358.82)` | `oklch(84.28% 0.0915 356.99)` | `oklch(53.5% 0.2058 2.84)`    |
+| purple | `oklch(91.77% 0.0614 312.82)` | `oklch(81.26% 0.1409 310.8)`  | `oklch(47.18% 0.2579 304)`    |
+| teal   | `oklch(92.76% 0.0718 183.78)` | `oklch(86.88% 0.1344 182.42)` | `oklch(52.08% 0.1251 182.93)` |
 
 ## Type and size
 
 - Interface font: `Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`, weights 400, 500 and 600.
 - Code font: `ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace`.
 - Text is 12px with 1.45 line height. Introduction, explanation and messages are 13px with 1.5. Explanation titles are 14px, 600. The app title is 13px, 600.
-- Corner radius: 5px for controls, 8px for cards, 13px for the toolbar and dialogs.
+- Corner radius: 6px for controls, 8px for cards, 12px for the toolbar and dialogs.
 - Controls are 28px high, 32px in the Stage toolbar, and 40px on touch devices.
-- Focus ring: 2px `--select`, 1px outside the control.
+- Focus ring: 2px `--ring`, 1px outside the control.
 
 ## Layout
 
@@ -91,18 +105,18 @@ Demo boxes look the same in both themes. Text is `#1e1e1e`. Boxes on the Stage u
 
 ## Components
 
-- **Button:** no fill until hover (`--bg-field`), padding 9px, weight 500, 35% opacity when disabled. "Copy HTML", "Copy CSS", "Keep" and fixes have a 1px `--line` edge. Pressed: `--accent-soft` with `--accent-ink`. Delete turns `--bad` on `--bad-soft` on hover.
-- **Field:** `--bg-field`, with the CSS property name inside on the left in `--ink-2`. 1px `--line` edge on hover, 1.5px `--select` when focused, 50% opacity when disabled. Numbers use equal-width digits. Labels that can be dragged show the `ew-resize` cursor.
-- **Two-way choice** (2D/3D, block/flex): `--bg-field` track with 2px padding. The chosen side is `--bg` with a light shadow.
-- **Chip** (auto, isolation, opacity, transform, filter): 12px checkbox at 3px radius. Checked: `--sc` on `--sc-soft`. The four options sit two to a row.
-- **Colour swatches:** 20px circles, 7px apart. Chosen: 2px `--bg` gap and 1.5px `--select` ring. Box markers in lists are 11px squares, 3px radius.
-- **Notes:** `--ink-2` text. Warnings are `--warn` on `--warn-soft` and stacking context notes `--sc` on `--sc-soft`, both with 6px 8px padding.
-- **Tree rows:** hover `--bg-field`, selected `--accent-soft`. "Add child" shows on hover and on the selected row. A dragged row is at 45% opacity. A drop before or after shows a 2px `--select` line, and a drop inside a 2px `--select` edge. The trapped icon is `--bad`.
-- **Trapped checks:** joined rows, `--good-soft` or `--bad-soft`, each with a check or cross.
-- **Comparison:** two joined `--bg-field` rows, the box on top first and in `--ink`, the level at the right in weight 600. "Covered by" titles are `--bad`.
-- **CSS view:** code font at 12px with 1.7 line height on `--bg-field`, with ignored notes in `--warn`.
-- **Inline code:** code font at 94%, `--bg-field`, 4px radius.
-- **Messages:** at least 40px high, 8px radius. **Help:** backdrop `rgb(0 0 0 / .35)`, and keys on `--bg-field` at least 22px wide.
+- **Button:** no fill until hover (`--accent`), padding 9px, weight 500, 35% opacity when disabled. "Copy HTML" is the main button: `--primary-foreground` on `--primary`. "Copy CSS", "Keep" and fixes have a 1px `--border` edge. Pressed: `--selection-soft` with `--selection-foreground`. Delete turns `--destructive` on `--destructive-soft` on hover.
+- **Field:** `--muted`, with the CSS property name inside on the left in `--muted-foreground`. 1px `--border` edge on hover, 1.5px `--ring` when focused, 50% opacity when disabled. Numbers use equal-width digits. Labels that can be dragged show the `ew-resize` cursor.
+- **Two-way choice** (2D/3D, block/flex): `--muted` track with 2px padding. The chosen side is `--background` with a light shadow.
+- **Chip** (auto, isolation, opacity, transform, filter): 12px checkbox at 3px radius. Checked: `--context` on `--context-soft`. The four options sit two to a row.
+- **Colour swatches:** 20px circles, 7px apart. Chosen: 2px `--background` gap and 1.5px `--ring` ring. Box markers in lists are 11px squares, 3px radius.
+- **Notes:** `--muted-foreground` text. Warnings are `--ignored` on `--ignored-soft` and stacking context notes `--context` on `--context-soft`, both with 6px 8px padding.
+- **Tree rows:** hover `--accent`, selected `--selection-soft`. "Add child" shows on hover and on the selected row. A dragged row is at 45% opacity. A drop before or after shows a 2px `--ring` line, and a drop inside a 2px `--ring` edge. The trapped icon is `--covered`.
+- **Trapped checks:** joined rows, `--passed-soft` or `--covered-soft`, each with a check or cross.
+- **Comparison:** two joined `--muted` rows, the box on top first and in `--foreground`, the level at the right in weight 600. "Covered by" titles are `--covered`.
+- **CSS view:** code font at 12px with 1.7 line height on `--muted`, with ignored notes in `--ignored`.
+- **Inline code:** code font at 94%, `--muted`, 4px radius.
+- **Messages:** at least 40px high, 8px radius. **Help:** backdrop `rgb(0 0 0 / .35)`, and keys on `--muted` at least 22px wide.
 - **Tooltips:** weight 500 at 11.5px, 8px below the control, or 12px above it in the Stage toolbar. The last two in the top bar line up with its right edge.
 - **3D sheet:** name at 17px, level at 13px, 2px border, 6px radius. Orbit and drag use the grab cursors.
 - **Touch devices:** field text 16px so phones do not zoom in, "Add child" 34px, fold arrow 28px wide.
