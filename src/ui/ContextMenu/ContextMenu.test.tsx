@@ -42,11 +42,15 @@ describe('ContextMenu', () => {
     const checkbox = page
       .getByRole('menuitemcheckbox', { name: 'Portal' })
       .element()
-    const checkRect = checkbox.getBoundingClientRect()
+    const itemRect = checkbox.getBoundingClientRect()
     const labelRect = checkbox
-      .querySelector('span > span:last-child')!
+      .querySelector('span > span')!
       .getBoundingClientRect()
-    expect(labelRect.left - checkRect.left).toBeLessThan(40)
+    const checkRect = checkbox
+      .querySelector(':scope > span:last-child')!
+      .getBoundingClientRect()
+    expect(labelRect.left - itemRect.left).toBeLessThan(20)
+    expect(checkRect.left).toBeGreaterThan(labelRect.right)
     await expect
       .element(page.getByRole('menuitem', { name: 'Delete' }))
       .toHaveAttribute('aria-disabled', 'true')

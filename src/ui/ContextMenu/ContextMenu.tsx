@@ -100,14 +100,14 @@ function MenuEntries({ items }: { items: MenuEntry[] }) {
           onClick={entry.onSelect}
         >
           <span className={styles.lead}>
-            <span className={styles.check}>
-              <Menu.CheckboxItemIndicator>
-                <Icon name="check" />
-              </Menu.CheckboxItemIndicator>
-            </span>
             <span className={styles.label} translate={entry.translate}>
               {entry.label}
             </span>
+          </span>
+          <span className={styles.check}>
+            <Menu.CheckboxItemIndicator>
+              <Icon name="check" />
+            </Menu.CheckboxItemIndicator>
           </span>
         </Menu.CheckboxItem>
       )
