@@ -2,6 +2,12 @@
 
 How this repository is organized, and how its code and tests are written. "Checked by" names what fails when a rule is broken. Rules without it are checked in review.
 
+## The one rule
+
+The app must never create a stacking context by accident, or the lab would teach something false. Stylelint blocks every property that can create one, except in folders that never contain a demo box. An approved exception needs a `stylelint-disable` comment that gives the reason.
+
+The Stage shows real CSS, painted by the browser, with one exception: the top layer. A real dialog or popover covers the whole window, so it would cover the panels of the lab too. The lab draws such a box last in the frame of the Stage instead. `src/stage/top-layer.property.test.tsx` opens the same boxes for real in an `iframe` and checks that places, order and pixels are the same. The design of the change `15-add-top-layer` says when to replace this with an `iframe`.
+
 ## Folders
 
 | Folder           | What belongs there                                                  |

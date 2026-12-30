@@ -59,31 +59,3 @@ openspec/       Specs, design files and the roadmap
 ```
 
 Unit and component tests sit next to the file they test. `*.test.ts` runs in Node, and `*.test.tsx` renders the component in a real browser. [`docs/conventions.md`](docs/conventions.md) describes the other kinds of tests, where files belong, how to name tests, and which rules are checked.
-
-## The one rule
-
-The app must never create a stacking context by accident, or the lab would teach something false. Stylelint blocks every property that can create one, except in folders that never contain a demo box. An approved exception needs a `stylelint-disable` comment that gives the reason.
-
-The Stage shows real CSS, painted by the browser, with one exception: the top layer. A real dialog or popover covers the whole window, so it would cover the panels of the lab too. The lab draws such a box last in the frame of the Stage instead. `src/stage/top-layer.property.test.tsx` opens the same boxes for real in an `iframe` and checks that places, order and pixels are the same. The design of the change `15-add-top-layer` says when to replace this with an `iframe`.
-
-## Specs
-
-Work follows [OpenSpec](https://github.com/Fission-AI/OpenSpec). [`openspec/ROADMAP.md`](openspec/ROADMAP.md) lists the changes in order.
-
-## Publishing
-
-[`.github/workflows/pages.yml`](.github/workflows/pages.yml) runs `npm run check`, builds `dist/`, and publishes to GitHub Pages on pushes to `main` or when started manually from the Actions tab. A failing check skips publishing.
-
-To enable it in a GitHub repository:
-
-1. Open **Settings -> Pages -> Source** and select **GitHub Actions**.
-2. Push to `main` (or trigger **Publish to GitHub Pages** manually).
-3. Copy the published URL from the workflow run summary into this section once the first deploy succeeds.
-
-## Contributing
-
-See [`CONTRIBUTING.md`](CONTRIBUTING.md) for setup, workflow and pull request checks, [`AGENTS.md`](AGENTS.md) for coding agent instructions (with [`CLAUDE.md`](CLAUDE.md) pointing to it), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) for community expectations, and [`SECURITY.md`](SECURITY.md) for reporting security issues via GitHub Issues.
-
-## License
-
-Free to use, modify and share under the [MIT License](LICENSE).

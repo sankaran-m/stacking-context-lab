@@ -26,7 +26,7 @@ npm run dev
 1. Open a [GitHub issue](https://github.com/sankaran-m/stacking-context-lab/issues) to report a bug or propose a larger change.
 2. Create a branch for your change.
 3. Keep user-facing text in `src/i18n/en.json` and update `openspec/design/wording.md` together.
-4. Keep changes aligned with "The one rule" in [`README.md`](README.md) so the app never creates accidental stacking contexts.
+4. Keep changes aligned with "The one rule" in [`docs/conventions.md`](docs/conventions.md) so the app never creates accidental stacking contexts.
 5. Follow the [OpenSpec](https://github.com/Fission-AI/OpenSpec) workflow for planned changes in `openspec/changes/`.
 
 ## Checks before opening a pull request
