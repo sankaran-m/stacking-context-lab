@@ -15,7 +15,9 @@ export function AppShell() {
         <TopBar />
         <main className={styles.main}>
           <Introduction />
-          <Stage />
+          <div className={styles.stage}>
+            <Stage />
+          </div>
           <StageToolbar />
         </main>
         <Panels />

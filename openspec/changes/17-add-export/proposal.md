@@ -20,7 +20,7 @@ Users want to try what they learned in their own code, or share a scene in a bug
 
 ### Modified Capabilities
 
-None.
+- `stage-rendering`: a sticky box inside a fixed one sticks to the Stage frame, as it sticks to the window on a real page.
 
 ## Impact
 

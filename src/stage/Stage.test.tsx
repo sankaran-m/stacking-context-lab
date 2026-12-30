@@ -119,6 +119,51 @@ describe('Stage', () => {
       expect(top('card')).toBe(scroller.element().getBoundingClientRect().top)
       expect(edges('section-1')).toEqual(section)
     })
+
+    it('sticks a box inside a fixed parent to the frame, however far the Stage is scrolled', async () => {
+      const sticky = child('C', {
+        position: 'sticky',
+        x: 0,
+        y: 0,
+        stickyTop: 90,
+      })
+      await renderApp({
+        scene: buildScene([
+          parent('A', { position: 'fixed', x: 40, y: 20, children: [sticky] }),
+        ]),
+      })
+      const stuck = scroller.element().getBoundingClientRect().top + 90
+      expect(top('C')).toBe(stuck)
+      await scrollTo(300)
+      expect(top('C')).toBe(stuck)
+    })
+
+    it.each(['A', 'C'])(
+      'stays in place when box %s, outside the frame, gets focus',
+      async (id) => {
+        const sticky = child('C', { position: 'sticky', x: 200, y: 200 })
+        await renderApp({
+          scene: buildScene([
+            parent('A', {
+              position: 'fixed',
+              x: 700,
+              y: 600,
+              width: 400,
+              height: 400,
+              children: [sticky],
+            }),
+          ]),
+        })
+        const place = () => {
+          const { left, top } = getBox('A').getBoundingClientRect()
+          return [left, top]
+        }
+        const before = place()
+        getBox(id).focus()
+        expect(document.activeElement).toBe(getBox(id))
+        expect(place()).toEqual(before)
+      },
+    )
   })
 
   describe('Labels', () => {

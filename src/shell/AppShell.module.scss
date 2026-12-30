@@ -32,3 +32,12 @@
   min-width: 0;
   min-height: 0;
 }
+
+// The scroll container that a sticky box inside a fixed one sticks to, as it would stick to the
+// browser window. The frame of the Stage cannot be that itself, because keyboard focus on a box
+// that is partly outside would scroll it. This one never scrolls: the frame fills it, and cuts
+// off everything that is outside.
+.stage {
+  display: grid;
+  overflow: hidden;
+}
