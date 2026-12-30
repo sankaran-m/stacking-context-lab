@@ -29,7 +29,7 @@ _Alternative:_ shadcn's own files with Tailwind. They would save some styling wo
 
 Focus, arrow keys, positioning and screen reader support come from a maintained library. It is unstyled and documents the use of CSS Modules. In a trial, opening a dialog, a menu and a tooltip changed no stacking property on the Stage's ancestors.
 
-It provides tooltip, dialog, select, number field, tabs, toggles, checkbox, radio buttons, toolbar and messages. The layer tree and the inspector's edge have no match in it, so their own changes build them.
+It provides tooltip, dialog, select, number field, tabs, toggles, checkbox, radio buttons, toolbar and messages. The layer tree and the inspector's edge have no match in it, so their own changes build them. Dragging the label of a number field is also ours: Base UI's version moves focus into the field and cannot count one step for every 8 pixels.
 
 ### 3. Vercel's palette, copied as values
 
@@ -43,8 +43,13 @@ Panels, fields and buttons are neutral. Purple always means a stacking context, 
 
 They become gray, blue, green, amber, pink, purple and teal. These are plain words that are easy to translate, and nothing is saved in a browser yet that would need converting.
 
+### 6. Tests sit beside the code
+
+Unit and component tests are next to the file they test, and browser tests of the whole app are in `e2e/`. Component tests run in a real browser through Vitest, because focus, hover, touch and stacking cannot be checked in a simulated one. This needs two more development packages, `@vitest/browser-playwright` and `vitest-browser-react`.
+
 ## Risks / Trade-offs
 
 - [Base UI about doubles the compressed size of the app so far] → Accepted. It is loaded once and cached. Only the controls in use are included.
 - [Vercel may change its palette] → Nothing breaks, because the values are copied. Updating is a choice.
-- [A popup could change the page around the Stage] → The browser test opens every kind of popup and compares the Stage's ancestors before and after.
+- [A library can bring its own English text] → The test in the made-up language opens every control. It found two such labels.
+- [A popup could change the page around the Stage] → A component test opens every kind of popup and compares the Stage's ancestors before and after.

@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import file from '../../../openspec/design/expected-results.jsonl?raw'
 
 /** Edges on the Stage canvas: left, top, right, bottom. */
 export type Edges = [left: number, top: number, right: number, bottom: number]
@@ -88,11 +88,7 @@ export interface ActionCase extends ExpectedCase {
   message: string | null
 }
 
-const file = new URL(
-  '../openspec/design/expected-results.jsonl',
-  import.meta.url,
-)
-const cases = readFileSync(file, 'utf8')
+const cases = file
   .trimEnd()
   .split('\n')
   .map((line) => JSON.parse(line) as SceneCase | ActionCase)

@@ -8,13 +8,13 @@ export const positions = [
 export type Position = (typeof positions)[number]
 
 export const boxColors = [
-  'slate',
+  'gray',
   'blue',
-  'emerald',
+  'green',
   'amber',
-  'rose',
-  'violet',
-  'cyan',
+  'pink',
+  'purple',
+  'teal',
 ] as const
 export type BoxColor = (typeof boxColors)[number]
 

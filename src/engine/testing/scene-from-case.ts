@@ -1,4 +1,4 @@
-import type { BoxColor, Scene } from '../src/engine/scene.ts'
+import type { BoxColor, Scene } from '../scene.ts'
 import { child, parent } from './build-scene.ts'
 import type { ExpectedBox, ExpectedScene } from './expected-results.ts'
 

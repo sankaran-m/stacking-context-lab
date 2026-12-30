@@ -10,7 +10,7 @@ Needs Node 26 or later.
 
 ```sh
 npm ci
-npx playwright install chromium --only-shell # once, for the browser tests
+npx playwright install chromium --only-shell # once, for the tests
 npm run dev
 ```
 
@@ -24,7 +24,7 @@ npm run dev
 | `npm run check`        | Run every check below, as needed before a change is finished    |
 | `npm run format:check` | Check formatting. `npm run format` fixes it                     |
 | `npm run lint`         | Run ESLint on scripts and Stylelint on styles                   |
-| `npm test`             | Run the unit tests                                              |
+| `npm test`             | Run the unit and component tests                                |
 | `npm run test:e2e`     | Build the app, serve it from a sub-folder and test in a browser |
 
 ## Structure
@@ -38,9 +38,11 @@ src/
   shell/     App layout, top bar, messages, help, shortcuts
   ui/        Shared controls and icons
   styles/    Design tokens, reset, mixins
-tests/       Expected results, lint rule tests, and browser tests in e2e/
+e2e/         Browser tests of the whole app
 openspec/    Specs, design files and the roadmap
 ```
+
+Unit and component tests sit next to the file they test. `*.test.ts` runs in Node, and `*.test.tsx` renders the component in a real browser. Helpers for tests are in `testing/` folders.
 
 ## The one rule
 

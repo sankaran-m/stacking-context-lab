@@ -29,7 +29,7 @@ The interface follows the system theme. `:root[data-theme="light"]` and `[data-t
 | `--ring`                 | blue-700                  | `oklch(57.61% 0.2508 258.23)` | `oklch(57.61% 0.2321 258.23)` | Focus ring, selection outline and handles |
 | `--canvas`               | background-200            | `oklch(98.48% 0 0)`           | `oklch(0% 0 0)`               | Stage background                          |
 | `--canvas-dot`           | gray-500 / gray-400       | `oklch(83.73% 0 0)`           | `oklch(30.08% 0 0)`           | Stage dot grid, 20px apart                |
-| `--selection`            | blue-700                  | `oklch(57.61% 0.2508 258.23)` | `oklch(57.61% 0.2321 258.23)` | Filled labels under white text            |
+| `--selection`            | blue-700 / blue-800       | `oklch(57.61% 0.2508 258.23)` | `oklch(51.51% 0.2307 257.85)` | Filled labels under white text            |
 | `--selection-foreground` | blue-900                  | `oklch(53.18% 0.2399 256.99)` | `oklch(71.7% 0.1648 250.79)`  | Links, pressed buttons                    |
 | `--selection-soft`       | blue-200                  | `oklch(96.29% 0.0195 250.59)` | `oklch(25.45% 0.0811 255.8)`  | Selected row, pressed button background   |
 | `--context`              | purple-900                | `oklch(47.18% 0.2579 304)`    | `oklch(69.87% 0.2037 309.51)` | Stacking contexts                         |
@@ -43,7 +43,7 @@ The interface follows the system theme. `:root[data-theme="light"]` and `[data-t
 
 Text has a contrast of at least 4.5:1 on every background it is used on. The focus ring and checkbox edges have at least 3:1. Both hold in both themes.
 
-Shadow for floating items: `0 0 0 .5px rgb(0 0 0 / .12), 0 2px 5px rgb(0 0 0 / .1), 0 8px 24px rgb(0 0 0 / .14)`. Messages and tooltips are `oklch(20.44% 0 0)` with white text in both themes, with links in `oklch(71.7% 0.1648 250.79)`.
+Shadow for floating items: `0 0 0 1px var(--border), 0 2px 5px oklch(0% 0 0 / .1), 0 8px 24px oklch(0% 0 0 / .14)`. Messages and tooltips are `oklch(20.44% 0 0)` with white text in both themes, with links in `oklch(71.7% 0.1648 250.79)`.
 
 Other Stage colours, the same in both themes: covered-area hatching is `oklch(54.99% 0.232 25.29 / .55)` with a `oklch(54.99% 0.232 25.29)` outline; stacking context labels are white on `oklch(47.18% 0.2579 304)`; the viewport outline and its label are `oklch(52.08% 0.1251 182.93)`, with white text.
 
@@ -116,7 +116,7 @@ Demo boxes look the same in both themes. Text is `oklch(20.44% 0 0)`. Boxes on t
 - **Comparison:** two joined `--muted` rows, the box on top first and in `--foreground`, the level at the right in weight 600. "Covered by" titles are `--covered`.
 - **CSS view:** code font at 12px with 1.7 line height on `--muted`, with ignored notes in `--ignored`.
 - **Inline code:** code font at 94%, `--muted`, 4px radius.
-- **Messages:** at least 40px high, 8px radius. **Help:** backdrop `rgb(0 0 0 / .35)`, and keys on `--muted` at least 22px wide.
+- **Messages:** at least 40px high, 8px radius. **Help:** backdrop `oklch(0% 0 0 / .35)`, and keys on `--muted` at least 22px wide.
 - **Tooltips:** weight 500 at 11.5px, 8px below the control, or 12px above it in the Stage toolbar. The last two in the top bar line up with its right edge.
 - **3D sheet:** name at 17px, level at 13px, 2px border, 6px radius. Orbit and drag use the grab cursors.
 - **Touch devices:** field text 16px so phones do not zoom in, "Add child" 34px, fold arrow 28px wide.

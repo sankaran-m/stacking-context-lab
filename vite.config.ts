@@ -1,5 +1,5 @@
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vitest/config'
+import { defineConfig } from 'vite'
 
 export default defineConfig({
   plugins: [react()],
@@ -8,8 +8,5 @@ export default defineConfig({
   build: {
     // The first versions with light-dark(). With older targets the build rewrites it.
     cssTarget: ['chrome123', 'safari17.5', 'firefox128'],
-  },
-  test: {
-    include: ['src/**/*.test.{ts,tsx}', 'tests/**/*.test.ts'],
   },
 })

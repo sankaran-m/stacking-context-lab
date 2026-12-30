@@ -34,8 +34,8 @@ test('follows the system theme, and data-theme can force one', async ({
 }) => {
   const background = () =>
     page.evaluate(() => getComputedStyle(document.body).backgroundColor)
-  const light = 'rgb(255, 255, 255)'
-  const dark = 'rgb(44, 44, 44)'
+  const light = 'oklch(1 0 0)'
+  const dark = 'oklch(0.1457 0 0)'
 
   await page.emulateMedia({ colorScheme: 'light' })
   await page.goto('./')

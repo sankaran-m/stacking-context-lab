@@ -1,0 +1,31 @@
+@use '../styles/mixins' as *;
+
+.list {
+  display: flex;
+  gap: 2px;
+}
+
+.tab {
+  min-width: 0;
+  min-height: var(--control-height);
+  padding: 0 9px;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--muted-foreground);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &[data-active] {
+    background: var(--muted);
+    color: var(--foreground);
+  }
+
+  @include can-hover {
+    &:hover {
+      color: var(--foreground);
+    }
+  }
+}

@@ -1,0 +1,49 @@
+.trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+
+  // The whole field opens the menu, not only the value.
+  &::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+}
+
+.value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menu {
+  min-width: var(--anchor-width);
+  max-width: var(--available-width);
+  max-height: var(--available-height);
+  padding: 4px;
+  overflow-y: auto;
+  border-radius: var(--radius-card);
+  outline: none;
+  background: var(--popover);
+  box-shadow: var(--shadow);
+  color: var(--popover-foreground);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: var(--control-height);
+  padding: 0 8px;
+  border-radius: var(--radius-control);
+  outline: none;
+  cursor: pointer;
+
+  &[data-highlighted] {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+}

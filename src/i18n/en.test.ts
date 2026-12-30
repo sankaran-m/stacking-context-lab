@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import en from '../src/i18n/en.json'
+import en from './en.json'
 
 /**
  * Groups whose part of the app does not exist yet. A group leaves this list when all of its
@@ -16,7 +16,6 @@ const notBuiltYet = [
   'view3d',
   'layers',
   'properties',
-  'color',
   'note',
   'explain',
   'positioned',
@@ -105,7 +104,9 @@ describe('the English catalogue', () => {
 
   it('has no unused texts', () => {
     const code = readdirSync('src', { recursive: true, encoding: 'utf8' })
-      .filter((file) => /(?<!\.test)\.tsx?$/.test(file))
+      .filter(
+        (file) => /\.tsx?$/.test(file) && !/\.test\.|testing\//.test(file),
+      )
       .map((file) => readFileSync(`src/${file}`, 'utf8'))
       .join('\n')
     const unused = findUnused(keys, code)

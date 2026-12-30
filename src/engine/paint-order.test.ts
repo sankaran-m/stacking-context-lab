@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { child, parent, scene, startingScene } from '../../tests/build-scene.ts'
+import { child, parent, scene, startingScene } from './testing/build-scene.ts'
 import {
   comparePaint,
   findComparison,
@@ -8,6 +8,8 @@ import {
   stackBoxes,
 } from './paint-order.ts'
 import type { Scene } from './scene.ts'
+import { runCases, sceneCases } from './testing/expected-results.ts'
+import { toScene } from './testing/scene-from-case.ts'
 
 function stack(input: Scene) {
   const boxes = stackBoxes(input)
@@ -162,5 +164,38 @@ describe('parent and child order', () => {
       children: [behind],
     })
     expect(stack(scene([isolated])).order).toEqual(['A', 'C'])
+  })
+})
+
+describe('the 61 expected scenes', () => {
+  it('have the expected paint order', () => {
+    const found = runCases(
+      sceneCases,
+      (c) => c.paintOrder,
+      (c) =>
+        paintOrder(stackBoxes(toScene(c.scene))).map(({ box }) => box.name),
+    )
+    expect(found).toEqual([])
+  })
+
+  it('have the expected stacking contexts, reasons and levels', () => {
+    const found = runCases(
+      sceneCases,
+      (c) =>
+        c.boxes.map(({ box, createsContext, because, level }) => ({
+          box,
+          createsContext,
+          because,
+          level,
+        })),
+      (c) =>
+        stackBoxes(toScene(c.scene)).map((stacked) => ({
+          box: stacked.box.name,
+          createsContext: stacked.createsContext,
+          because: stacked.reasons,
+          level: stacked.level === normalFlow ? 'flow' : stacked.level,
+        })),
+    )
+    expect(found).toEqual([])
   })
 })

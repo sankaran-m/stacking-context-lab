@@ -1,10 +1,4 @@
-import type {
-  ChildBox,
-  Display,
-  Option,
-  ParentBox,
-  Scene,
-} from '../src/engine/scene.ts'
+import type { ChildBox, Display, Option, ParentBox, Scene } from '../scene.ts'
 
 type ParentInput = Partial<Omit<ParentBox, 'options'>> & { options?: Option[] }
 

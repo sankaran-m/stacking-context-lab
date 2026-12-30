@@ -169,7 +169,7 @@ A name is created in the current language. After that it belongs to the user and
 
 | Item                       | Name                                                                                                                                      |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Regions                    | Layers · Introduction · Inspector · Properties · Explanation                                                                              |
+| Regions                    | Layers · Introduction · Inspector · Properties · Explanation · Messages                                                                   |
 | Stage                      | Stage. Press Tab to reach a box, then use the arrow keys to move it.                                                                      |
 | Box, and its row in Layers | {name}, {position}, z-index {value}, stacking context, trapped in {parent}                                                                |
 | Layer tree                 | Layers, in DOM order                                                                                                                      |

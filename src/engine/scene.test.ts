@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { startingScene } from '../../tests/build-scene.ts'
+import { startingScene } from './testing/build-scene.ts'
 import { findBox } from './scene.ts'
 
 describe('findBox', () => {

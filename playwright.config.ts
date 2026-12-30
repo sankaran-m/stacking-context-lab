@@ -12,7 +12,7 @@ const withTestHooks = 4274
 const testBuild = '--outDir node_modules/.e2e-build'
 
 export default defineConfig({
-  testDir: 'tests/e2e',
+  testDir: 'e2e',
   forbidOnly: Boolean(process.env.CI),
   reporter: 'list',
   use: {

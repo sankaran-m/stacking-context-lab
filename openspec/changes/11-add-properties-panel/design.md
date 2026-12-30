@@ -19,7 +19,7 @@ Changing `position`, or turning on transform or filter for a parent, changes wha
 
 ### 1. Number fields keep a draft while focused
 
-"-" is not a number, but it must survive on the way to "-1". The field shows its own draft while focused, and the applied value after committing.
+"-" is not a number, but it must survive on the way to "-1". The shared number field from `04-add-design-system` shows its own draft while focused, and the applied value after committing. Dragging its label is added here.
 
 ### 2. Real form controls
 

@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test'
-import { findPlainEnglish } from './find-plain-english.ts'
+import { findPlainEnglish } from '../src/i18n/testing/find-plain-english.ts'
 
 test('every text comes from the catalogue', async ({ page }) => {
   await page.goto('./?lang=en-XA')
   await expect(page.locator('html')).toHaveAttribute('lang', 'en-XA')
-  expect(await findPlainEnglish(page)).toEqual([])
+  expect(await page.evaluate(findPlainEnglish)).toEqual([])
 })
 
 test('the check finds text written directly in the page', async ({ page }) => {
@@ -15,7 +15,7 @@ test('the check finds text written directly in the page', async ({ page }) => {
     <button aria-label="Delete Card"></button>
     <input placeholder="Name" />
   `)
-  expect(await findPlainEnglish(page)).toEqual([
+  expect(await page.evaluate(findPlainEnglish)).toEqual([
     'Nothing selected',
     'Delete Card',
     'Name',
