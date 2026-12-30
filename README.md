@@ -1,8 +1,59 @@
-# Stacking Context Lab
+<div align="center">
+  <br />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="docs/logo-light.svg" />
+    <img alt="Stacking Context Lab" src="docs/logo-light.svg" width="380" />
+  </picture>
 
-An interactive CSS playground for `z-index` and stacking contexts. Arrange boxes that the browser paints with real CSS, and see which one is on top, why, and how to change it.
+  <h3>See why <code>z-index</code> isn't doing what you expect.</h3>
 
-It runs entirely in the browser. Built with React, TypeScript, Vite and SCSS Modules.
+  <p>
+    An interactive CSS playground for stacking contexts, top layer, portals and paint order.
+    Drag real CSS boxes around, inspect what covers what, and export clean HTML and CSS.
+  </p>
+
+  <p>
+    <a href="https://github.com/sankaran-m/stacking-context-lab/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/sankaran-m/stacking-context-lab?style=flat&color=3b82f6" /></a>
+    <a href="https://prettier.io"><img alt="Code style: Prettier" src="https://img.shields.io/badge/code%20style-prettier-f7b93e?style=flat" /></a>
+    <a href="CONTRIBUTING.md"><img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-22c55e?style=flat" /></a>
+    <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-8b5cf6?style=flat" /></a>
+    <a href="https://www.typescriptlang.org"><img alt="TypeScript" src="https://img.shields.io/badge/types-TypeScript-3178c6?style=flat" /></a>
+  </p>
+
+  <br />
+
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="openspec/design/screens/desktop-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="openspec/design/screens/desktop-light.png" />
+    <img alt="Stacking Context Lab interface showing the layer tree, interactive Stage, properties panel and paint-order explanation" src="openspec/design/screens/desktop-light.png" width="100%" />
+  </picture>
+</div>
+
+<br />
+
+## Features
+
+- **Real CSS Stage** with drag, resize, nesting, zoom, context menu and keyboard support.
+- **Plain-language explanations** for why a box is covered, trapped, cut off or behind normal flow, plus one-click fixes.
+- **Stacking-context outlines and 3D view** to inspect paint order layer by layer.
+- **Top layer and portals** for comparing `dialog`, `popover` and portaled children against normal `z-index`.
+- **Undo/redo, local saving, dark mode and HTML/CSS export** with zero backend required.
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img alt="Dashed outlines highlighting every stacking context on the Stage" src="openspec/design/screens/outlines.png" />
+      <br />
+      <sub><b>Stacking-context outlines</b></sub>
+    </td>
+    <td width="50%" align="center">
+      <img alt="Interactive 3D view showing each box raised by its paint order" src="openspec/design/screens/view-3d.png" />
+      <br />
+      <sub><b>Interactive 3D view</b></sub>
+    </td>
+  </tr>
+</table>
 
 ## Getting started
 
@@ -54,7 +105,7 @@ e2e/            Browser tests of the whole app
   helpers/      Helpers for these tests
   perf/         Benchmarks
   screens/      Takes the design images
-docs/           Conventions for code and tests
+docs/           Conventions and README assets
 openspec/       Specs, design files and the roadmap
 ```
 
