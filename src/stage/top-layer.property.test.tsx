@@ -92,64 +92,70 @@ describe('Top layer', () => {
       const root = document.getElementById('root')!
       root.style.width = `${width}px`
       const style = document.createElement('style')
-      // What is in front of the Stage is not part of the comparison.
-      style.textContent = '[role="toolbar"] { display: none }'
-      root.append(style)
-      await document.fonts.ready
-      await nextFrames(window)
-      const page = await addRealPage(width)
-      const iframe = document.querySelector('iframe')!
-      const random = createRandom(7)
-      const wrong: string[] = []
-      let pairs = 0
+      // What is in front of the Stage is not part of the comparison, and Linux
+      // renders top-layer text with different subpixel antialiasing than normal boxes.
+      style.textContent =
+        '[role="toolbar"] { display: none } [data-box] { color: transparent !important }'
+      document.head.append(style)
+      try {
+        await document.fonts.ready
+        await nextFrames(window)
+        const page = await addRealPage(width)
+        const iframe = document.querySelector('iframe')!
+        const random = createRandom(7)
+        const wrong: string[] = []
+        let pairs = 0
 
-      for (let index = 0; index < sceneCount; index++) {
-        const scene = nextScene(random)
-        const report = (problem: string) =>
-          wrong.push(`scene ${index}: ${problem} in ${JSON.stringify(scene)}`)
-        changeScene(scene)
-        const frameRect = getFrame().getBoundingClientRect()
-        iframe.style.top = `${frameRect.top}px`
-        iframe.style.width = `${frameRect.width}px`
-        iframe.style.height = `${frameRect.height}px`
-        const findReal = openForReal(page, scene)
-        for (const stage of [document, page]) {
-          const scroller = stage.querySelector('[data-part="scroller"]')!
-          scroller.scrollTop = index % 3 === 0 ? 120 : 0
-        }
-        for (const stage of [document, page]) {
-          for (const animation of stage.getAnimations()) animation.finish()
-        }
-        await Promise.all([nextFrames(window), nextFrames(page.defaultView)])
-
-        const boxes = stackBoxes(scene)
-        for (const { box } of boxes) {
-          const here = placeOf(getBox(box.id), getFrame())
-          const real = placeOf(findReal(box.id), page.documentElement)
-          if (here !== real) report(`${box.id} is at ${here}, not at ${real}`)
-        }
-        for (const [position, a] of boxes.entries()) {
-          for (const b of boxes.slice(position + 1)) {
-            // Behind a dialog, the browser finds no boxes. The pixels have to be enough there.
-            const painted = findFront(a.box.id, b.box.id, page)
-            if (painted?.length !== 2) continue
-            pairs++
-            const front = comparePaint(a, b) > 0 ? a.box.id : b.box.id
-            if (painted[0] !== front) report(`${painted[0]} is in front`)
+        for (let index = 0; index < sceneCount; index++) {
+          const scene = nextScene(random)
+          const report = (problem: string) =>
+            wrong.push(`scene ${index}: ${problem} in ${JSON.stringify(scene)}`)
+          changeScene(scene)
+          const frameRect = getFrame().getBoundingClientRect()
+          iframe.style.top = `${frameRect.top}px`
+          iframe.style.width = `${frameRect.width}px`
+          iframe.style.height = `${frameRect.height}px`
+          const findReal = openForReal(page, scene)
+          for (const stage of [document, page]) {
+            const scroller = stage.querySelector('[data-part="scroller"]')!
+            scroller.scrollTop = index % 3 === 0 ? 120 : 0
           }
+          for (const stage of [document, page]) {
+            for (const animation of stage.getAnimations()) animation.finish()
+          }
+          await Promise.all([nextFrames(window), nextFrames(page.defaultView)])
+
+          const boxes = stackBoxes(scene)
+          for (const { box } of boxes) {
+            const here = placeOf(getBox(box.id), getFrame())
+            const real = placeOf(findReal(box.id), page.documentElement)
+            if (here !== real) report(`${box.id} is at ${here}, not at ${real}`)
+          }
+          for (const [position, a] of boxes.entries()) {
+            for (const b of boxes.slice(position + 1)) {
+              // Behind a dialog, the browser finds no boxes. The pixels have to be enough there.
+              const painted = findFront(a.box.id, b.box.id, page)
+              if (painted?.length !== 2) continue
+              pairs++
+              const front = comparePaint(a, b) > 0 ? a.box.id : b.box.id
+              if (painted[0] !== front) report(`${painted[0]} is in front`)
+            }
+          }
+          // Rounded corners may differ by a few pixels.
+          const different = await countDifferences()
+          if (different.count > 20) {
+            report(
+              `${different.count} pixels differ at ${different.area} [${different.sample}]`,
+            )
+          }
+          // Enough to see what is wrong.
+          if (wrong.length > 5) break
         }
-        // Rounded corners may differ by a few pixels.
-        const different = await countDifferences()
-        if (different.count > 20) {
-          report(
-            `${different.count} pixels differ at ${different.area} [${different.sample}]`,
-          )
-        }
-        // Enough to see what is wrong.
-        if (wrong.length > 5) break
+        expect(wrong).toEqual([])
+        expect(pairs).toBeGreaterThan(500)
+      } finally {
+        style.remove()
       }
-      expect(wrong).toEqual([])
-      expect(pairs).toBeGreaterThan(500)
     },
   )
 })
