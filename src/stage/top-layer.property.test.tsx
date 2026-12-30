@@ -28,6 +28,15 @@ function placeOf(box: Element, stage: Element) {
     .join(' ')
 }
 
+function nextFrames(target: Window | null) {
+  return new Promise<void>((resolve) => {
+    if (!target) return resolve()
+    target.requestAnimationFrame(() =>
+      target.requestAnimationFrame(() => resolve()),
+    )
+  })
+}
+
 /** Counts the pixels in which the Stage differs from the page to its right. */
 async function countDifferences() {
   const { top } = getFrame().getBoundingClientRect()
@@ -59,7 +68,7 @@ describe('Top layer', () => {
       await renderApp({
         width: width * 2,
         height: 700,
-        view: { panelsHidden: true, selected: null },
+        view: { panelsHidden: true, selected: null, zoom: 100 },
       })
       const root = document.getElementById('root')!
       root.style.width = `${width}px`
@@ -67,7 +76,10 @@ describe('Top layer', () => {
       // What is in front of the Stage is not part of the comparison.
       style.textContent = '[role="toolbar"] { display: none }'
       root.append(style)
+      await document.fonts.ready
+      await nextFrames(window)
       const page = await addRealPage(width)
+      const iframe = document.querySelector('iframe')!
       const random = createRandom(7)
       const wrong: string[] = []
       let pairs = 0
@@ -77,12 +89,19 @@ describe('Top layer', () => {
         const report = (problem: string) =>
           wrong.push(`scene ${index}: ${problem} in ${JSON.stringify(scene)}`)
         changeScene(scene)
-        for (const animation of document.getAnimations()) animation.finish()
+        const frameRect = getFrame().getBoundingClientRect()
+        iframe.style.top = `${frameRect.top}px`
+        iframe.style.width = `${frameRect.width}px`
+        iframe.style.height = `${frameRect.height}px`
         const findReal = openForReal(page, scene)
         for (const stage of [document, page]) {
           const scroller = stage.querySelector('[data-part="scroller"]')!
           scroller.scrollTop = index % 3 === 0 ? 120 : 0
         }
+        for (const stage of [document, page]) {
+          for (const animation of stage.getAnimations()) animation.finish()
+        }
+        await Promise.all([nextFrames(window), nextFrames(page.defaultView)])
 
         const boxes = stackBoxes(scene)
         for (const { box } of boxes) {

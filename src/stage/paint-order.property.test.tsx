@@ -24,7 +24,7 @@ describe('Paint order', () => {
       await renderApp({
         width: 1700,
         height: 1650,
-        view: { panelsHidden: true },
+        view: { panelsHidden: true, zoom: 100 },
       })
       const frame = getFrame()
 
