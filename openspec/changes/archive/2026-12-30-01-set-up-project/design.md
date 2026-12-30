@@ -14,7 +14,7 @@ The project has an empty React 19, Vite 8, TypeScript 6 and SCSS app with ESLint
 **Non-Goals:**
 
 - Any visible feature.
-- Publishing, which comes in `17-publish-to-github-pages`.
+- Publishing, which comes in `18-publish-to-github-pages`.
 
 ## Decisions
 

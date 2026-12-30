@@ -14,7 +14,7 @@ Some actions must measure the page before they can finish. For example, giving b
 **Non-Goals:**
 
 - Undo, which comes in `08-add-history-and-saving`.
-- Zoom correction, which comes in `15-add-3d-and-zoom`.
+- Zoom correction, which comes in `16-add-3d-and-zoom`.
 
 ## Decisions
 

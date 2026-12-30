@@ -10,7 +10,7 @@ Users want to try what they learned in their own code, or share a scene in a bug
 - Copy the whole scene as one HTML page that behaves the same without the lab.
 - Run the final checks on the complete app.
 
-**Depends on:** `15-add-3d-and-zoom`.
+**Depends on:** `16-add-3d-and-zoom`.
 
 ## Capabilities
 

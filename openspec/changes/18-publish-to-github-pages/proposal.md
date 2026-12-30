@@ -10,7 +10,7 @@ The lab is most useful as a link that people can open and share. GitHub Pages ca
 - Publish after each push to `main`, or when started by hand. A failed check leaves the live site as it was.
 - Add the site address and publishing steps to the README.
 
-**Depends on:** `16-add-export`.
+**Depends on:** `17-add-export`.
 
 **Needs from the repository owner:** a GitHub repository with this project on `main`, and **Settings → Pages → Source** set to **GitHub Actions**. The site is public. On GitHub's free plan, the repository must be public too.
 

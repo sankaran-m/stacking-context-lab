@@ -1,6 +1,6 @@
 # Roadmap
 
-Stacking Context Lab is built in 17 changes. Each one depends on the one before it, and can be reviewed, built, tested and archived separately. After each change the app runs and all its checks pass.
+Stacking Context Lab is built in 18 changes. Each one depends on the one before it, and can be reviewed, built, tested and archived separately. After each change the app runs and all its checks pass.
 
 | #   | Change                    | What it adds                                                                             | Specs                                   |
 | --- | ------------------------- | ---------------------------------------------------------------------------------------- | --------------------------------------- |
@@ -18,27 +18,31 @@ Stacking Context Lab is built in 17 changes. Each one depends on the one before 
 | 12  | `add-explanations`        | Why a box is covered, tested fixes, the scene introduction and reset                     | `explanation-panel`, `scene-intro`      |
 | 13  | `add-scenarios`           | Eight more scenes, each about one stacking or positioning choice, and a menu to pick one | `scenarios`                             |
 | 14  | `add-clipping`            | Boxes that can cut off their content, and a scene about telling "cut off" from "covered" | `clipping`                              |
-| 15  | `add-3d-and-zoom`         | 3D view, stacking-context outlines, zoom                                                 | `stage-views`                           |
-| 16  | `add-export`              | Copy CSS or a whole page; final checks on the complete app                               | `code-export`                           |
-| 17  | `publish-to-github-pages` | The public site, published when every check passes                                       | `site-publishing`                       |
+| 15  | `add-top-layer`           | Boxes that open in the browser's top layer, and a scene about when to use it             | `top-layer`                             |
+| 16  | `add-3d-and-zoom`         | 3D view, stacking-context outlines, zoom                                                 | `stage-views`                           |
+| 17  | `add-export`              | Copy CSS or a whole page; final checks on the complete app                               | `code-export`                           |
+| 18  | `publish-to-github-pages` | The public site, published when every check passes                                       | `site-publishing`                       |
 
 `design/` holds the visual design, the intended screens and the expected results that the tests use.
 
 ## Scenarios
 
-The scenes planned for `13-add-scenarios` and `14-add-clipping`. The starting scene stays as the introduction. The proposals for both changes still have to be written and approved.
+The scenes planned for `13-add-scenarios` (1 to 8), `14-add-clipping` (9) and `15-add-top-layer` (10). The starting scene stays as the introduction. The proposals for these changes still have to be written and approved.
 
-| #   | What the developer sees                                            | What they learn to choose                                                            |
-| --- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
-| 1   | A photo and its caption overlap, with no `z-index` at all          | Whether order or `position` already solves it                                        |
-| 2   | A banner has `z-index: 50` and nothing happens                     | When `z-index` counts: a positioned box or a flex item                               |
-| 3   | Page content slides over a sticky toolbar                          | The smallest number that works, here 1                                               |
-| 4   | A gallery's arrow shows on top of the toolbar                      | Keeping numbers local with `isolation: isolate`                                      |
-| 5   | A ribbon with `z-index: -1` disappears behind its quote            | Where a negative number is safe                                                      |
-| 6   | Adding `opacity` to a row puts its date picker behind the next row | Spotting effects that create a stacking context                                      |
-| 7   | A fixed video player scrolls away with the page                    | Why `transform` and `filter` change what `fixed` means, and when to move the box out |
-| 8   | A drawer and an alert share the same level                         | How ties are decided, and how to plan levels for a whole page                        |
-| 9   | A menu is cut off at the edge of its panel                         | Telling "cut off" from "covered", since no `z-index` fixes it                        |
+| #   | What the developer sees                                            | What they learn to choose                                                                         |
+| --- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| 1   | A photo and its caption overlap, with no `z-index` at all          | Whether order or `position` already solves it                                                     |
+| 2   | A banner has `z-index: 50` and nothing happens                     | When `z-index` counts: a positioned box or a flex item                                            |
+| 3   | Page content slides over a sticky toolbar                          | The smallest number that works, here 1                                                            |
+| 4   | A gallery's arrow shows on top of the toolbar                      | Keeping numbers local with `isolation: isolate`                                                   |
+| 5   | A ribbon with `z-index: -1` disappears behind its quote            | Where a negative number is safe                                                                   |
+| 6   | Adding `opacity` to a row puts its date picker behind the next row | Spotting effects that create a stacking context                                                   |
+| 7   | A fixed video player scrolls away with the page                    | Why `transform` and `filter` change what `fixed` means, and when to move the box out              |
+| 8   | A drawer and an alert share the same level                         | How ties are decided, and how to plan levels for a whole page                                     |
+| 9   | A menu is cut off at the edge of its panel                         | Telling "cut off" from "covered", since no `z-index` fixes it                                     |
+| 10  | A modal and a menu are both trapped in a card                      | When to open a box with `<dialog>` or `popover` instead of raising its `z-index`, and when not to |
+
+A box in the top layer covers everything on the page, whatever its `z-index`, including the panels of the lab. A test in Chromium showed that drawing the demo in an `iframe` prevents this. The design of `15-add-top-layer` has to decide how the Stage uses one.
 
 ## Working through a change
 

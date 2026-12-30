@@ -10,7 +10,7 @@ Paint order is a stack, but a flat Stage hides it. A 3D view shows the order at 
 - Add outlines around every stacking context.
 - Zoom the Stage from 50% to 200%, or fit it to the window.
 
-**Depends on:** `14-add-clipping`.
+**Depends on:** `15-add-top-layer`.
 
 ## Capabilities
 
