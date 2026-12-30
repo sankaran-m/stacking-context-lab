@@ -31,7 +31,6 @@ import type { Message } from './message.ts'
  */
 const notBuiltYet = [
   'scene',
-  'clip',
   'topLayer',
   'shell',
   'stage',

@@ -101,6 +101,26 @@ describe('askAbout', () => {
     })
   })
 
+  describe('isCutOffBy and isNeverCutOff', () => {
+    const clipping = scene([
+      parent('A', {
+        clip: true,
+        children: [child('C'), child('D', { position: 'fixed' })],
+      }),
+    ])
+
+    it('depends on the parent, and not on where the child is', () => {
+      const { isCutOffBy, isNeverCutOff } = askAbout(clipping)
+      expect([isCutOffBy('C', 'A'), isNeverCutOff('C')]).toEqual([true, false])
+      expect([isCutOffBy('D', 'A'), isNeverCutOff('D')]).toEqual([false, true])
+    })
+
+    it('answers no if the box was deleted', () => {
+      const { isCutOffBy, isNeverCutOff } = askAbout(clipping)
+      expect([isCutOffBy('X', 'A'), isNeverCutOff('X')]).toEqual([false, false])
+    })
+  })
+
   it('finds boxes by the ids of a scene file', () => {
     const { comesBefore } = askAbout(
       scene([parent('one.a'), parent('one.b')]),

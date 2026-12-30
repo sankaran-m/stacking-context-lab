@@ -19,6 +19,7 @@ describe('sceneFiles', () => {
       'date-picker-in-row',
       'fixed-video-player',
       'drawer-and-alert',
+      'cut-off-menu',
     ])
   })
 

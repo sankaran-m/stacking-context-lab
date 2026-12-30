@@ -91,7 +91,7 @@ Users SHALL be able to move a childless box into another top-level box or out to
 
 ### Requirement: Changing between box and child
 
-A child moved out to the Stage SHALL become a top-level box of at least 120 × 80 and keep its solid colour. A top-level box moved into a parent SHALL lose its isolation, opacity, transform, filter and `display` settings, because children do not have them.
+A child moved out to the Stage SHALL become a top-level box of at least 120 × 80 and keep its solid colour. A top-level box moved into a parent SHALL lose its isolation, opacity, transform, filter, `overflow` and `display` settings, because children do not have them.
 
 #### Scenario: Small child moved out
 

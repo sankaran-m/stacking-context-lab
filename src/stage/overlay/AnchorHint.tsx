@@ -3,6 +3,7 @@ import { edgesOf } from '../../engine/geometry.ts'
 import type { FoundBox } from '../../engine/scene.ts'
 import { useText } from '../../i18n/use-text.ts'
 import { useApp } from '../../state/use-app.ts'
+import { HintLabel } from './HintLabel.tsx'
 import { Overlay } from './Overlay.tsx'
 import { placeAt } from './place-at.ts'
 import styles from './AnchorHint.module.scss'
@@ -27,7 +28,7 @@ export function AnchorHint({
           style={placeAt(geometry.frame)}
           data-part="viewport"
         >
-          <span className={styles.label}>{text('hint.viewport')}</span>
+          <HintLabel>{text('hint.viewport')}</HintLabel>
         </div>
       </Overlay>
     )
@@ -48,7 +49,7 @@ export function AnchorHint({
         style={placeAt(original)}
         data-part="original"
       >
-        <span className={styles.label}>{text('hint.originalPosition')}</span>
+        <HintLabel>{text('hint.originalPosition')}</HintLabel>
       </div>
     </Overlay>
   )

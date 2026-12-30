@@ -18,7 +18,7 @@ export function findOverlaps(
   const overlapping = boxes.filter(
     (other) =>
       other !== selected &&
-      isVisible(intersect(own, edgesOf(edges, other.box.id))),
+      hasArea(intersect(own, edgesOf(edges, other.box.id))),
   )
   const isInFront = (a: StackedBox, b: StackedBox) => comparePaint(a, b) > 0
   return {
@@ -42,6 +42,6 @@ export function intersect(a: Edges, b: Edges): Edges {
 }
 
 /** Boxes that only touch may share up to a pixel, because of rounding. */
-function isVisible({ left, top, right, bottom }: Edges) {
+export function hasArea({ left, top, right, bottom }: Edges) {
   return right - left > 1 && bottom - top > 1
 }

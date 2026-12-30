@@ -16,7 +16,8 @@ export function findLimits(
 ): Edges {
   const area = isPinned(box, parent) ? frame : canvas
   if (!parent || !isContained(box, parent)) return area
-  const start = canExtend(parent) ? area : edgesOf(boxes, parent.id)
+  const isOpen = canExtend(parent) || parent.clip
+  const start = isOpen ? area : edgesOf(boxes, parent.id)
   return {
     left: start.left + childRoom.left,
     top: start.top + childRoom.top,

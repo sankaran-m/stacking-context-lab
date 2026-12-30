@@ -90,6 +90,7 @@ Demo boxes look the same in both themes. Text is `oklch(20.44% 0 0)`. Boxes on t
 - Selection and hover outline: 1.5px. Handles: 8px white squares with a 1.25px border, and a further 7px of touch area on each side.
 - Stacking context outlines: 2px dashed, 6px outside the box, 10px radius.
 - "Reserved flow slot" outline: 1.5px dashed.
+- Cut-off part: 1.5px dashed outline in the covered color, with the white label "Cut off" on it. It is empty inside, while covered areas are hatched, so the two differ without color.
 
 ## 3D view
 

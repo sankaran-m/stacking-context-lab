@@ -5,6 +5,7 @@ import { findContexts } from '../../tests/helpers/find-contexts.ts'
 import { comparePaint, stackBoxes } from '../engine/paint-order.ts'
 import { moveLayer } from '../state/box-commands.ts'
 import {
+  setClip,
   setDisplay,
   setOption,
   setPosition,
@@ -15,6 +16,7 @@ import { findFront } from '../test/find-front.ts'
 import { getBox, getCanvas } from '../test/interact.ts'
 import { renderApp } from '../test/render-app.tsx'
 import { bannerBehindPhoto } from './banner-behind-photo.ts'
+import { cutOffMenu } from './cut-off-menu.ts'
 import { datePickerInRow } from './date-picker-in-row.ts'
 import { drawerAndAlert } from './drawer-and-alert.ts'
 import { fixedVideoPlayer } from './fixed-video-player.ts'
@@ -253,6 +255,19 @@ const scenes: [SceneFile, unsolved: Change[], solved: Change[]][] = [
       ],
     ],
   ],
+  [
+    cutOffMenu,
+    [
+      ['Menu to 9999', () => setZIndex(id(cutOffMenu, 'menu'), 9999)],
+      ['Panel to 9999', () => setZIndex(id(cutOffMenu, 'panel'), 9999)],
+      ['Panel to visible', () => setClip(id(cutOffMenu, 'panel'), false)],
+      ['Panel to static', () => setPosition(id(cutOffMenu, 'panel'), 'static')],
+    ],
+    [
+      ['Menu to the Stage', toStage(id(cutOffMenu, 'menu'))],
+      ['Menu to fixed', () => setPosition(id(cutOffMenu, 'menu'), 'fixed')],
+    ],
+  ],
 ]
 
 describe('Scenes', () => {
@@ -298,6 +313,9 @@ describe('Offered fixes', () => {
     ['fixed-video-player', 'Remove transform from Article', true],
     ['fixed-video-player', 'Move Player to the Stage', true],
     ['drawer-and-alert', 'Set Alert to z-index: 21', true],
+    ['cut-off-menu', 'Remove overflow: clip from Panel', false],
+    ['cut-off-menu', 'Move Menu to the Stage', true],
+    ['cut-off-menu', 'Set Menu to position: fixed', true],
   ])('offers in %s: "%s", which solves it: %s', async (name, label, solves) => {
     const file = fileOf({ file: name })
     await open(file)

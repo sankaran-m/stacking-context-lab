@@ -1,5 +1,5 @@
 import { assertDefined } from './assert-defined.ts'
-import { boxStyle } from './box-style.ts'
+import { boxStyle, clipCss } from './box-style.ts'
 import { edgesOf, type Geometry } from './geometry.ts'
 import { stackBoxes } from './paint-order.ts'
 import { optionCss, options, type Scene } from './scene.ts'
@@ -45,6 +45,7 @@ export function cssLines(
         ]
       : [line(`top: ${style.top}px;`), line(`margin: ${style.margin};`)]),
     line(`width: ${style.width}px;  height: ${style.height}px;`),
+    ...(style.overflow ? [line(`${clipCss};`)] : []),
     ...options
       .filter((option) => option in style)
       .map((option) => line(`${optionCss[option]};`)),

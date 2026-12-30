@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { geometry, overlapping } from '../../tests/helpers/build-geometry.ts'
+import {
+  edges,
+  geometry,
+  overlapping,
+} from '../../tests/helpers/build-geometry.ts'
 import {
   child,
   parent,
@@ -170,6 +174,75 @@ describe('explain', () => {
         [true, true],
         [false, false],
         [false, false],
+      ])
+    })
+  })
+
+  describe('Box that is cut off', () => {
+    const input = scene([
+      parent('A', { clip: true, children: [child('C')] }),
+      parent('B', { zIndex: 9 }),
+    ])
+    const place = (left: number) =>
+      geometry({
+        A: [0, 0, 200, 200],
+        C: [left, 50, left + 100, 150],
+        B: [150, 0, 400, 200],
+      })
+
+    it('names the parent, and keeps covering boxes in their own entries', () => {
+      const { title, announcement, cutOff, entries } = explain(
+        input,
+        place(150),
+        'C',
+      )
+      expect(title).toEqual({
+        key: 'clip.title',
+        values: { name: 'C', parent: 'A' },
+      })
+      expect(announcement).toEqual(title)
+      expect(cutOff!.missing).toEqual([edges([198, 50, 250, 150])])
+      expect(cutOff!.reason.map(({ key }) => key)).toEqual([
+        'clip.partly',
+        'clip.noLevelHelps',
+      ])
+      expect(entries.map(({ title }) => title.list)).toEqual([['B']])
+    })
+
+    it('hatches and compares only the part that is drawn', () => {
+      const { coveredAreas } = explain(input, place(150), 'C')
+      expect(coveredAreas.map(({ area }) => area)).toEqual([
+        edges([150, 50, 198, 150]),
+      ])
+    })
+
+    it('says when nothing of the box is drawn, and compares nothing', () => {
+      const { cutOff, entries, nothingOverlaps } = explain(
+        input,
+        place(250),
+        'C',
+      )
+      expect(cutOff!.reason[0]!.key).toBe('clip.completely')
+      expect(entries).toEqual([])
+      expect(nothingOverlaps).toBeNull()
+    })
+
+    it('is not mentioned while all of it is inside, or for the parent', () => {
+      expect(explain(input, place(50), 'C').cutOff).toBeNull()
+      expect(explain(input, place(150), 'A').cutOff).toBeNull()
+    })
+
+    it('does not repeat a fix that the checks of a trapped box offer', () => {
+      const fixed = child('C', { position: 'fixed' })
+      const trapped = scene([
+        parent('A', { clip: true, options: ['transform'], children: [fixed] }),
+      ])
+      const places = geometry({ A: [0, 0, 200, 200], C: [150, 50, 250, 150] })
+      const { title, trappedFixes, cutOff } = explain(trapped, places, 'C')
+      expect(title.key).toBe('explain.trapped')
+      expect(trappedFixes.map(({ type }) => type)).toContain('moveToStage')
+      expect(cutOff!.fixes.map(({ label }) => label.key)).toEqual([
+        'fix.removeOptions',
       ])
     })
   })

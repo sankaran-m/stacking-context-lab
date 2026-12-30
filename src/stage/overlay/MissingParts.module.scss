@@ -1,0 +1,6 @@
+.missing {
+  --hint-color: var(--covered-line);
+
+  position: absolute;
+  border: 1.5px dashed var(--hint-color);
+}

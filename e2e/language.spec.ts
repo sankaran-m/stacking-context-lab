@@ -2,9 +2,15 @@ import { expect, test } from '@playwright/test'
 import { findPlainEnglish } from '../tests/helpers/find-plain-english.ts'
 import { findLayoutProblems } from '../tests/helpers/find-layout-problems.ts'
 import { changeBox } from '../src/engine/scene.ts'
+import { cutOffMenu } from '../src/scenes/cut-off-menu.ts'
 import { zIndexTrap } from '../src/scenes/z-index-trap.ts'
 import { openScene } from './helpers/saved-data.ts'
 import { box } from './helpers/stage-page.ts'
+
+const scenes = [
+  ['a solved scene', changeBox(zIndexTrap.scene, 'card', { zIndex: null })],
+  ['a box that is cut off', cutOffMenu.scene],
+] as const
 
 test.describe('Test language', () => {
   test('takes every text from the catalogue', async ({ page }) => {
@@ -21,16 +27,18 @@ test.describe('Test language', () => {
       expect(await page.evaluate(findLayoutProblems)).toEqual([])
     })
 
-    test(`leaves room for longer texts in a solved scene at ${width}px`, async ({
-      page,
-    }) => {
-      const solved = changeBox(zIndexTrap.scene, 'card', { zIndex: null })
-      await page.setViewportSize({ width, height: 844 })
-      await openScene(page, solved, './?lang=en-XA')
-      await expect(box(page, 'header')).toBeVisible()
-      await expect(page.locator('html')).toHaveAttribute('lang', 'en-XA')
-      expect(await page.evaluate(findLayoutProblems)).toEqual([])
-    })
+    for (const [name, scene] of scenes) {
+      test(`leaves room for longer texts with ${name} at ${width}px`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 844 })
+        await openScene(page, scene, './?lang=en-XA')
+        await expect(page.locator('[data-box]').first()).toBeVisible()
+        await expect(page.locator('html')).toHaveAttribute('lang', 'en-XA')
+        expect(await page.evaluate(findLayoutProblems)).toEqual([])
+        expect(await page.evaluate(findPlainEnglish)).toEqual([])
+      })
+    }
 
     test(`leaves room for longer texts in help at ${width}px`, async ({
       page,

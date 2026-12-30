@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { child, parent, scene } from '../../../tests/helpers/build-scene.ts'
 import { findPlainEnglish } from '../../../tests/helpers/find-plain-english.ts'
-import type { ParentBox } from '../../engine/scene.ts'
+import { changeBox, type ParentBox } from '../../engine/scene.ts'
 import { i18n } from '../../i18n/i18n.ts'
 import { pseudoLanguage } from '../../i18n/pseudo.ts'
+import { cutOffMenu } from '../../scenes/cut-off-menu.ts'
 import { zIndexTrap } from '../../scenes/z-index-trap.ts'
-import { select } from '../../state/commands.ts'
+import { commit, select } from '../../state/commands.ts'
 import { store } from '../../state/store.ts'
 import { focus, getBox } from '../../test/interact.ts'
 import { renderApp } from '../../test/render-app.tsx'
@@ -122,6 +123,51 @@ describe('ExplanationPanel', () => {
       expect(explainView.element().scrollTop).toBeGreaterThan(0)
       select('header')
       await expect.poll(() => explainView.element().scrollTop).toBe(0)
+    })
+  })
+
+  describe('Box that is cut off', () => {
+    const menu = 'cut-off-menu.menu'
+    const read = () => (explainView.element() as HTMLElement).innerText
+
+    it('says so first, and that no z-index changes it', async () => {
+      await renderApp({ scene: cutOffMenu.scene })
+      await expect.element(title).toHaveTextContent('Menu is cut off by Panel')
+      const heading = explainView.getByRole('heading', { level: 3 })
+      expect(heading.elements().map(({ textContent }) => textContent)).toEqual([
+        'Cut off by Panel',
+      ])
+      expect(read()).toContain('Positioned from its parent, Panel.')
+      expect(read()).toContain(
+        'Panel has overflow: clip, so the part of Menu outside it isn’t drawn. A z-index can’t bring it back.',
+      )
+      expect(fixes()).toEqual([
+        'Remove overflow: clip from Panel',
+        'Move Menu to the Stage',
+        'Set Menu to position: fixed',
+      ])
+    })
+
+    it('says when none of it is drawn', async () => {
+      await renderApp({ scene: cutOffMenu.scene })
+      commit(changeBox(store.get().scene, menu, { x: 400 }))
+      await expect
+        .poll(read)
+        .toContain(
+          'Panel has overflow: clip, and Menu is completely outside it, so none of it is drawn. A z-index can’t bring it back.',
+        )
+    })
+
+    it.each([
+      'Remove overflow: clip from Panel',
+      'Move Menu to the Stage',
+      'Set Menu to position: fixed',
+    ])('keeps the box in place: %s', async (name) => {
+      await renderApp({ scene: cutOffMenu.scene })
+      const place = getBox(menu).getBoundingClientRect()
+      await fix(name).click()
+      expect(getBox(menu).getBoundingClientRect()).toEqual(place)
+      await expect.element(title).not.toHaveTextContent('cut off')
     })
   })
 

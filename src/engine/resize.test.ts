@@ -74,6 +74,11 @@ describe('resizeBox', () => {
     ])
   })
 
+  it('makes a parent that cuts off its content as small as any other', () => {
+    const values = { children: [child('C')], clip: true }
+    expect(pull([200, 200], 'e', [-999, 0], values)).toEqual([0, 0, 120, 200])
+  })
+
   it('stores the size without the room added on the left', () => {
     const extended = { extraLeft: 50, width: 150 }
     expect(pull([200, 200], 'e', [47, 0], extended)[2]).toBe(200)

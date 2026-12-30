@@ -3,6 +3,7 @@ import {
   options,
   plainParent,
   type ChildBox,
+  type Display,
   type Option,
   type ParentBox,
 } from '../engine/scene.ts'
@@ -13,12 +14,15 @@ type ChildInput = Pick<ChildBox, 'name' | 'color' | 'width' | 'height'> &
 
 type ParentInput = ChildInput & {
   options?: Option[]
+  clip?: boolean
   children?: ChildInput[]
 }
 
 type SceneInput = Omit<SceneFile, 'scene' | 'isSolved'> & {
   /** Names the scene in saved data, so it can never change. */
   file: string
+  /** How the Stage lays out the boxes. The default is `block`. */
+  display?: Display
   boxes: ParentInput[]
   /** Boxes have the names they start with here, even if the user has renamed them. */
   isSolved: (questions: Questions) => boolean
@@ -27,6 +31,7 @@ type SceneInput = Omit<SceneFile, 'scene' | 'isSolved'> & {
 /** Builds a scene from the values that differ from a plain static box. */
 export function defineScene({
   file,
+  display = 'block',
   boxes,
   selected,
   isSolved,
@@ -66,6 +71,6 @@ export function defineScene({
     ...texts,
     selected: toId(selected),
     isSolved: (scene) => isSolved(askAbout(scene, toId)),
-    scene: { file, display: 'block', boxes: boxes.map(toParent) },
+    scene: { file, display, boxes: boxes.map(toParent) },
   }
 }

@@ -7,9 +7,10 @@ import {
   startingScene,
 } from '../../tests/helpers/build-scene.ts'
 import { createRandom, randomScene } from '../../tests/helpers/random-scene.ts'
+import { findClippingParent } from './clipping.ts'
 import { isTrapped } from './describe-box.ts'
 import { explain } from './explanation.ts'
-import { applyFix, type Fix } from './fixes.ts'
+import { applyFix, findCutOffFixes, type Fix } from './fixes.ts'
 import { comparePaint, stackBoxes } from './paint-order.ts'
 import { findBox, maxZIndex, type Scene } from './scene.ts'
 
@@ -140,6 +141,31 @@ describe('findTrappedFixes', () => {
   })
 })
 
+describe('findCutOffFixes', () => {
+  const find = (values: Parameters<typeof parent>[1]) => {
+    const input = scene([
+      parent('A', { clip: true, children: [child('C')], ...values }),
+    ])
+    const found = findBox(input, 'C')!
+    return labelsOf(findCutOffFixes(input, found, found.parent!))
+  }
+
+  it('offers to change the parent, to leave it, or to ignore it', () => {
+    expect(find({})).toEqual([
+      ['fix.removeOptions', 'A', undefined],
+      ['fix.moveToStage', 'C', undefined],
+      ['clip.setFixed', 'C', undefined],
+    ])
+  })
+
+  it('leaves out fixed when the parent would still cut off the box', () => {
+    expect(find({ options: ['transform'] })).toEqual([
+      ['fix.removeOptions', 'A', undefined],
+      ['fix.moveToStage', 'C', undefined],
+    ])
+  })
+})
+
 describe('applyFix', () => {
   it('changes only the box that the fix names', () => {
     const input = startingScene()
@@ -238,6 +264,22 @@ describe('Fixes in random scenes', () => {
       for (const fix of explanation.trappedFixes) {
         count++
         if (isTrapped(stackFixed(input, fix)(id))) failed.push(fix.label.key)
+      }
+    }
+    expect(count).toBeGreaterThan(100)
+    expect(failed).toEqual([])
+  })
+
+  it('leaves nothing cut off', () => {
+    let count = 0
+    const failed: string[] = []
+    for (const { input, id, explanation } of everyCase()) {
+      const { cutOff, trappedFixes } = explanation
+      for (const fix of cutOff?.fixes ?? []) {
+        count++
+        const found = findBox(applyFix(input, fix), id)!
+        if (findClippingParent(found)) failed.push(`${id}: ${fix.label.key}`)
+        expect(trappedFixes).not.toContainEqual(fix)
       }
     }
     expect(count).toBeGreaterThan(100)

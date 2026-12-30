@@ -1,5 +1,7 @@
 import type { Message } from '../i18n/message.ts'
 import { assertDefined } from './assert-defined.ts'
+import { clipCss } from './box-style.ts'
+import { findClippingParent } from './clipping.ts'
 import { isTrapped } from './describe-box.ts'
 import { comparePaint, stackBoxes, type StackedBox } from './paint-order.ts'
 import type { Compared } from './reasons.ts'
@@ -8,39 +10,35 @@ import {
   findBox,
   maxZIndex,
   options,
+  plainParent,
+  type FoundBox,
   type ParentBox,
+  type Position,
   type Scene,
 } from './scene.ts'
 
 /** A change that is known to work, and the text of its button. */
 export type Fix = { label: Message; id: string } & (
   | { type: 'change'; change: Partial<ParentBox> }
-  /** Moves the box to the end of the Stage. Only the browser can tell how to keep it in place. */
+  /** For these two, only the browser can tell how to keep the box in place. */
+  | { type: 'setPosition'; position: Position }
+  /** Moves the box to the end of the Stage. */
   | { type: 'moveToStage' }
 )
 
-const noOptions: ParentBox['options'] = {
-  isolation: false,
-  opacity: false,
-  transform: false,
-  filter: false,
-}
+const noOptions = plainParent.options
 
 /** Applies a fix. A box that moves to the Stage keeps its offsets, so it may move on screen. */
 export function applyFix(scene: Scene, fix: Fix): Scene {
   if (fix.type === 'change') return changeBox(scene, fix.id, fix.change)
+  if (fix.type === 'setPosition') {
+    return changeBox(scene, fix.id, { position: fix.position })
+  }
   const found = findBox(scene, fix.id)
   if (!found?.parent) return scene
   const { box, parent } = found
   const children = parent.children.filter((child) => child !== box)
-  const moved: ParentBox = {
-    ...box,
-    options: noOptions,
-    display: 'block',
-    extraLeft: 0,
-    extraTop: 0,
-    children: [],
-  }
+  const moved: ParentBox = { ...box, ...plainParent }
   return {
     ...scene,
     boxes: [
@@ -79,6 +77,38 @@ export function findTrappedFixes(scene: Scene, trapped: StackedBox): Fix[] {
   )
 }
 
+/** Finds changes after which no parent cuts off a box any more. */
+export function findCutOffFixes(
+  scene: Scene,
+  { box }: FoundBox,
+  parent: ParentBox,
+): Fix[] {
+  const { id, name } = box
+  const candidates: Fix[] = [
+    {
+      type: 'change',
+      id: parent.id,
+      change: { clip: false },
+      label: {
+        key: 'fix.removeOptions',
+        values: { name: parent.name },
+        list: [clipCss],
+      },
+    },
+    moveToStage(box),
+    {
+      type: 'setPosition',
+      id,
+      position: 'fixed',
+      label: { key: 'clip.setFixed', values: { name } },
+    },
+  ]
+  return candidates.filter((fix) => {
+    const found = findBox(applyFix(scene, fix), id)
+    return found !== undefined && !findClippingParent(found)
+  })
+}
+
 function isFreed(scene: Scene, stacked: StackedBox, fix: Fix) {
   return isTrapped(stacked) && !isTrapped(stackWith(scene, fix)(stacked))
 }
@@ -109,16 +139,14 @@ function isolate({ box: { id, name } }: StackedBox): Fix {
 
 /** Lets a child out of the parent that stands in for it. */
 function release(child: StackedBox, parent: StackedBox): Fix[] {
-  const { id, name } = child.box
-  return [
-    ...removeContext(parent),
-    {
-      type: 'moveToStage',
-      id,
-      label: { key: 'fix.moveToStage', values: { name } },
-    },
-  ]
+  return [...removeContext(parent), moveToStage(child.box)]
 }
+
+const moveToStage = ({ id, name }: Pick<ParentBox, 'id' | 'name'>): Fix => ({
+  type: 'moveToStage',
+  id,
+  label: { key: 'fix.moveToStage', values: { name } },
+})
 
 /**
  * Removes what makes a parent a stacking context. A fixed or sticky parent stays one, but may

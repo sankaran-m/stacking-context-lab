@@ -39,6 +39,7 @@ export function randomScene(random: () => number): Scene {
       width: between(120, 340),
       height: between(80, 260),
       display: display(),
+      clip: random() < 0.2,
       options: options.filter(() => random() < 0.12),
       children: Array.from({ length: between(0, 2) }, (_, nested) =>
         child(`${name}${nested + 1}`, {

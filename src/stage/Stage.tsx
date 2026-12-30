@@ -17,6 +17,7 @@ import { explainStaticBox, startMove, startResize } from './gestures.ts'
 import { layOutStage, measureStage } from './lay-out-stage.ts'
 import { AnchorHint } from './overlay/AnchorHint.tsx'
 import { CoveredAreas } from './overlay/CoveredAreas.tsx'
+import { MissingParts } from './overlay/MissingParts.tsx'
 import { Outline } from './overlay/Outline.tsx'
 import { Selection } from './overlay/Selection.tsx'
 import { stageShortcuts } from './stage-shortcuts.ts'
@@ -128,6 +129,7 @@ export function Stage() {
     <>
       <AnchorHint found={selection} pinned={isSelectionPinned} />
       <CoveredAreas pinned={isSelectionPinned} />
+      <MissingParts pinned={isSelectionPinned} />
       <Selection
         box={selection.box}
         pinned={isSelectionPinned}

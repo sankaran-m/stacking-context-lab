@@ -10,18 +10,27 @@ import { Sentences } from './Sentences.tsx'
 import { Title } from './Title.tsx'
 import styles from './ExplainView.module.scss'
 
-/** What covers the selected box, what it covers, why, and what would change it. */
+/** What cuts off or covers the selected box, what it covers, why, and what would change it. */
 export function ExplainView() {
   const explanation = use(ExplanationContext)
   if (!explanation) return <NothingSelected hint="explain.selectForReason" />
-  const { title, anchor, checks, trappedFixes, entries, nothingOverlaps } =
-    explanation
+  const { title, anchor, checks, trappedFixes, cutOff } = explanation
+  const { entries, nothingOverlaps } = explanation
   return (
     <>
       <Title message={title} />
       {anchor.length > 0 && <Sentences messages={anchor} />}
       {checks.length > 0 && <Checks checks={checks} />}
       <Fixes fixes={trappedFixes} />
+      {cutOff && (
+        <section className={styles.entry}>
+          <h3 className={styles.covered}>
+            <RichText message={cutOff.title} />
+          </h3>
+          <Sentences messages={cutOff.reason} />
+          <Fixes fixes={cutOff.fixes} />
+        </section>
+      )}
       {entries.map((entry) => (
         <EntryDetails key={keyOf(entry)} entry={entry} />
       ))}

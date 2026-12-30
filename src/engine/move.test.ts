@@ -43,6 +43,20 @@ describe('moveBox', () => {
     expect(findBox(moved, 'A')!.box).toMatchObject({ x: 200, extraLeft: 0 })
   })
 
+  it.each(['static', 'sticky', 'absolute'] as const)(
+    'lets a child leave a %s parent that cuts off its content',
+    (position) => {
+      const inner = child('C', { position: 'relative' })
+      const start = scene([
+        parent('A', { position, clip: true, children: [inner] }),
+      ])
+      const moved = moveBox(start, 'C', { x: -999, y: 0 }, at)
+      // It stops 8px from the edge of the canvas, where a parent that grows would need the room.
+      expect(findBox(moved, 'C')!.box.x).toBe(16 - 210)
+      expect(findBox(moved, 'A')!.box).toMatchObject({ x: 200, extraLeft: 0 })
+    },
+  )
+
   it('returns to the start exactly, whatever happened in between', () => {
     const start = withParent('absolute')
     expect(moveBox(start, 'C', { x: 0, y: 0 }, at)).toBe(start)

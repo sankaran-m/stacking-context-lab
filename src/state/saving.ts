@@ -1,5 +1,6 @@
 import {
   boxColors,
+  displays,
   findBox,
   maxStickyTop,
   maxZIndex,
@@ -147,7 +148,7 @@ const childChecks: Checks<ChildBox> = {
   positionBefore: (value) => value === undefined || isPosition(value),
 }
 
-const isDisplay = isOneOf(['block', 'flex'])
+const isDisplay = isOneOf(displays)
 const isFile = isOneOf(sceneFiles.map(({ scene }) => scene.file))
 const isChild = hasShape(childChecks)
 const isParent = hasShape<ParentBox>({
@@ -155,6 +156,7 @@ const isParent = hasShape<ParentBox>({
   options: (value) =>
     isRecord(value) && options.every((option) => isBoolean(value[option])),
   display: isDisplay,
+  clip: isBoolean,
   extraLeft: isRoom,
   extraTop: isRoom,
   children: (value) => Array.isArray(value) && value.every(isChild),

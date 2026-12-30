@@ -18,7 +18,8 @@ export const boxColors = [
 ] as const
 export type BoxColor = (typeof boxColors)[number]
 
-export type Display = 'block' | 'flex'
+export const displays = ['block', 'flex'] as const
+export type Display = (typeof displays)[number]
 
 /** Each option that creates a stacking context, with the CSS it adds to the box. */
 export const optionCss = {
@@ -51,6 +52,8 @@ export interface ChildBox {
 export interface ParentBox extends ChildBox {
   options: Record<Option, boolean>
   display: Display
+  /** Cuts off the content at the edges. Unlike an option, this creates no stacking context. */
+  clip: boolean
   /** Room added on the left and top so children stay inside. */
   extraLeft: number
   extraTop: number
@@ -68,6 +71,7 @@ export const plainParent = {
     filter: false,
   },
   display: 'block',
+  clip: false,
   extraLeft: 0,
   extraTop: 0,
   children: [],

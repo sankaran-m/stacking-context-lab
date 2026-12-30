@@ -92,6 +92,22 @@ test.describe('Scenes', () => {
     await expect(strip(page).getByText('Solved')).toBeHidden()
   })
 
+  test('tells a menu that is cut off from one that is covered', async ({
+    page,
+  }) => {
+    await open(page, 'Cut-off menu')
+    const missing = page.locator('[data-part="missing"]')
+    await expect(missing).toHaveText('Cut off')
+    await page.getByRole('textbox', { name: 'z-index' }).fill('9999')
+    await expect(box(page, 'cut-off-menu.menu')).toContainText('z 9999')
+    await expect(missing).toHaveCount(1)
+    await page
+      .getByRole('button', { name: 'Set Menu to position: fixed' })
+      .click()
+    await expect(missing).toHaveCount(0)
+    await expect(strip(page).getByText('Solved')).toBeVisible()
+  })
+
   test('shows the toolbar in front of the article while it scrolls', async ({
     page,
   }) => {

@@ -75,6 +75,7 @@ describe('Theme colors', () => {
           ['on-label', 'selection'],
           ['on-label', 'context-label'],
           ['on-label', 'viewport-label'],
+          ['on-label', 'covered-line'],
           ['message-foreground', 'message'],
           ['message-link', 'message'],
           ...boxColors.flatMap((color): [string, string][] => [

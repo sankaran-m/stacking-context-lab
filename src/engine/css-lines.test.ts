@@ -27,6 +27,15 @@ describe('cssLines', () => {
     expect(textOf(input)).toContain('z-index: 5;')
   })
 
+  it('writes the overflow after the size, and before the options', () => {
+    const input = scene([parent('A', { clip: true, options: ['opacity'] })])
+    expect(textOf(input).slice(-3)).toEqual([
+      'width: 200px;  height: 200px;',
+      'overflow: clip;',
+      'opacity: 0.95;',
+    ])
+  })
+
   it('does not mark auto', () => {
     const input = scene([parent('A', { ...section, zIndex: null })])
     expect(textOf(input)).toContain('z-index: auto;')

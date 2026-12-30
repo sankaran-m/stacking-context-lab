@@ -27,13 +27,27 @@ export function neededSize(parent: ParentBox, boxes: Geometry['boxes']) {
 }
 
 /** Extends a parent to the left and top, just enough for a child with these edges. */
-export function makeRoom(parent: ParentBox, own: Edges, child: Edges) {
-  if (!canExtend(parent)) return parent
+export function makeRoom(
+  parent: ParentBox,
+  own: Edges,
+  child: Pick<Edges, 'left' | 'top'>,
+) {
+  if (!canExtend(parent) || parent.clip) return parent
   return extend(
     parent,
     Math.max(0, own.left + childRoom.left - child.left),
     Math.max(0, own.top + childRoom.top - child.top),
   )
+}
+
+/** Extends a parent to the left and top for all children it contains. */
+export function makeRoomForAll(parent: ParentBox, boxes: Geometry['boxes']) {
+  const own = edgesOf(boxes, parent.id)
+  const children = containedEdges(parent, boxes)
+  return makeRoom(parent, own, {
+    left: Math.min(...children.map(({ left }) => left)),
+    top: Math.min(...children.map(({ top }) => top)),
+  })
 }
 
 /** Takes back the room on the left and top that no child needs any more. */
@@ -58,7 +72,9 @@ export function giveBackRoom(scene: Scene, boxes: Geometry['boxes']): Scene {
   return changed ? { ...scene, boxes: parents } : scene
 }
 
+/** The children a parent has to be large enough for. One that cuts them off can have any size. */
 function containedEdges(parent: ParentBox, boxes: Geometry['boxes']) {
+  if (parent.clip) return []
   return parent.children
     .filter((child) => isContained(child, parent))
     .map((child) => edgesOf(boxes, child.id))

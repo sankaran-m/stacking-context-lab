@@ -15,8 +15,13 @@ export interface BoxStyle {
   padding?: string
   width: number
   height: number
+  overflow?: 'clip'
 }
 
+/** The CSS that cuts off the content of a box. */
+export const clipCss = 'overflow: clip'
+
+export const borderWidth = 2
 export const parentPadding = { top: 10, right: 14, bottom: 14, left: 14 }
 
 /**
@@ -35,7 +40,11 @@ export function boxStyle(box: ChildBox | ParentBox): BoxStyle {
     width,
     height,
     ...('options' in box
-      ? { padding: paddingOf(box), ...optionStyle(box) }
+      ? {
+          padding: paddingOf(box),
+          ...(box.clip && { overflow: 'clip' as const }),
+          ...optionStyle(box),
+        }
       : {}),
   }
 }

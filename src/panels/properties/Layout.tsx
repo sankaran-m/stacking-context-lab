@@ -18,6 +18,7 @@ import { Button } from '../../ui/Button/Button.tsx'
 import { Note } from '../../ui/Note/Note.tsx'
 import { NumberField } from '../../ui/NumberField/NumberField.tsx'
 import { DisplayChoice } from './DisplayChoice.tsx'
+import { OverflowChoice } from './OverflowChoice.tsx'
 import { Section } from './Section.tsx'
 import styles from './Layout.module.scss'
 
@@ -79,6 +80,7 @@ export function Layout({ found }: { found: FoundBox }) {
           label={text('properties.display')}
         />
       )}
+      {!parent && <OverflowChoice box={box} />}
     </Section>
   )
 }

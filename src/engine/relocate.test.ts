@@ -64,9 +64,13 @@ describe('relocate', () => {
     expect(order(relocate(start, id, place))).toBe(expected)
   })
 
-  it('leaves the options and the display of a box behind in a parent', () => {
+  it('leaves everything that only a parent has behind', () => {
     const options = scene([
-      parent('A', { options: ['opacity', 'transform'], display: 'flex' }),
+      parent('A', {
+        options: ['opacity', 'transform'],
+        display: 'flex',
+        clip: true,
+      }),
       parent('B'),
     ])
     const moved = relocate(options, 'A', { side: 'inside', target: 'B' })

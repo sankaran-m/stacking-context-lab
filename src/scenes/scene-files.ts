@@ -1,6 +1,7 @@
 import { assertDefined } from '../engine/assert-defined.ts'
 import type { Scene } from '../engine/scene.ts'
 import { bannerBehindPhoto } from './banner-behind-photo.ts'
+import { cutOffMenu } from './cut-off-menu.ts'
 import { datePickerInRow } from './date-picker-in-row.ts'
 import { drawerAndAlert } from './drawer-and-alert.ts'
 import { fixedVideoPlayer } from './fixed-video-player.ts'
@@ -22,6 +23,7 @@ export const sceneFiles: SceneFile[] = [
   datePickerInRow,
   fixedVideoPlayer,
   drawerAndAlert,
+  cutOffMenu,
 ]
 
 /** The file that a scene was opened from. */

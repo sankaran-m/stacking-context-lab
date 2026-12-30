@@ -1,3 +1,4 @@
+import { findClippingParent } from './clipping.ts'
 import { findAnchor } from './containing-block.ts'
 import { comparePaint, stackBoxes } from './paint-order.ts'
 import { findBox, type Position, type Scene } from './scene.ts'
@@ -26,6 +27,18 @@ export function askAbout(scene: Scene, toId = (name: string) => name) {
     hasPosition: (name: string, ...positions: Position[]) => {
       const found = find(name)
       return found !== undefined && positions.includes(found.box.position)
+    },
+    /** Whether a parent cuts off this child where it sticks out. */
+    isCutOffBy: (name: string, parent: string) => {
+      const found = find(name)
+      return (
+        found !== undefined && findClippingParent(found)?.id === toId(parent)
+      )
+    },
+    /** Whether a box is always drawn in full. */
+    isNeverCutOff: (name: string) => {
+      const found = find(name)
+      return found !== undefined && !findClippingParent(found)
     },
     /** Whether a box is fixed, and holds still while the page scrolls. */
     isFixedToViewport: (name: string) => {

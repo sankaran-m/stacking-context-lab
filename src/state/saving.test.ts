@@ -20,6 +20,7 @@ const saved = {
       parent('A', {
         zIndex: null,
         extraLeft: 12.5,
+        clip: true,
         children: [child('C', { positionBefore: 'fixed' })],
       }),
       parent('B', {

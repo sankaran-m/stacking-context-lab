@@ -8,6 +8,7 @@ import { findBox, options, positions } from '../../engine/scene.ts'
 import { i18n } from '../../i18n/i18n.ts'
 import { pseudoLanguage } from '../../i18n/pseudo.ts'
 import { isMac } from '../../shell/shortcuts.ts'
+import { cutOffMenu } from '../../scenes/cut-off-menu.ts'
 import { select, undo } from '../../state/commands.ts'
 import { setPosition, setZIndex } from '../../state/property-commands.ts'
 import { store } from '../../state/store.ts'
@@ -278,6 +279,42 @@ describe('PropertiesPanel', () => {
       select('modal')
       const display = panel.getByRole('group', { name: 'Display' })
       await expect.element(display).not.toBeInTheDocument()
+    })
+
+    it('cuts off the content of a box, and names what is not affected', async () => {
+      await renderApp({ scene: cutOffMenu.scene })
+      const [panelId, menuId, photoId] = [
+        'cut-off-menu.panel',
+        'cut-off-menu.menu',
+        'cut-off-menu.photo',
+      ] as const
+      select(panelId)
+      await expect
+        .poll(readPanel)
+        .toContain(
+          'Cuts off everything outside Panel, so Panel doesn’t grow. This doesn’t create a stacking context.',
+        )
+      expect(readPanel()).not.toContain('cut off, because')
+      setPosition(menuId, 'fixed')
+      await expect
+        .poll(readPanel)
+        .toContain(
+          'Menu isn’t cut off, because it isn’t positioned from Panel.',
+        )
+      setPosition(photoId, 'fixed')
+      await expect
+        .poll(readPanel)
+        .toContain(
+          'Photo and Menu aren’t cut off, because they aren’t positioned from Panel.',
+        )
+      const overflow = panel.getByRole('group', { name: 'overflow' })
+      await overflow.getByRole('button', { name: 'visible' }).click()
+      expect(readBox(panelId)).toHaveProperty('clip', false)
+      expect(readPanel()).not.toContain('Cuts off')
+      await overflow.getByRole('button', { name: 'clip' }).click()
+      expect(readBox(panelId)).toHaveProperty('clip', true)
+      select(menuId)
+      await expect.element(overflow).not.toBeInTheDocument()
     })
 
     it('offers to keep the size of a stretched parent', async () => {

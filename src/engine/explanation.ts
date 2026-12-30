@@ -1,5 +1,11 @@
 import type { Message } from '../i18n/message.ts'
 import { assertDefined } from './assert-defined.ts'
+import {
+  explainCutOff,
+  findClippingParent,
+  findMissingParts,
+  visibleBoxes,
+} from './clipping.ts'
 import { findCoveredAreas, type CoveredArea } from './covered-areas.ts'
 import {
   checkAnchor,
@@ -8,10 +14,15 @@ import {
   type Check,
 } from './describe-anchor.ts'
 import { isTrapped } from './describe-box.ts'
-import { findFixes, findTrappedFixes, type Fix } from './fixes.ts'
-import type { Geometry } from './geometry.ts'
+import {
+  findCutOffFixes,
+  findFixes,
+  findTrappedFixes,
+  type Fix,
+} from './fixes.ts'
+import { edgesOf, type Edges, type Geometry } from './geometry.ts'
 import { messageInContext } from './message-in-context.ts'
-import { findOverlaps } from './overlaps.ts'
+import { findOverlaps, hasArea } from './overlaps.ts'
 import {
   findComparison,
   normalFlow,
@@ -19,23 +30,40 @@ import {
   type StackedBox,
 } from './paint-order.ts'
 import { explainLevels, explainOrder } from './reasons.ts'
-import { findBox, type ChildBox, type Scene } from './scene.ts'
+import {
+  findBox,
+  type ChildBox,
+  type FoundBox,
+  type ParentBox,
+  type Scene,
+} from './scene.ts'
 
 /** Everything the Explain view shows for a box, and what the Stage hatches. */
 export interface Explanation {
   title: Message
-  /** Whether the box is covered. The same as the title, except for a fixed child. */
+  /** Whether the box is cut off or covered. The same as the title, except for a fixed child. */
   announcement: Message
   /** What the offsets are measured from. Empty for a fixed child, which has checks instead. */
   anchor: Message[]
   checks: Check[]
   /** Fixes that release a trapped box. */
   trappedFixes: Fix[]
+  cutOff: CutOff | null
   /** What covers the box, and then what it covers. */
   entries: Entry[]
   /** Shown when there are no entries. */
   nothingOverlaps: Message | null
   coveredAreas: CoveredArea[]
+}
+
+/** What to know about a box that its parent cuts off. */
+export interface CutOff {
+  title: Message
+  /** One message for each sentence. */
+  reason: Message[]
+  fixes: Fix[]
+  /** Where nothing of the box is drawn. */
+  missing: Edges[]
 }
 
 /** Boxes that cover the selected one, or that it covers, for the same reason. */
@@ -70,7 +98,13 @@ export function explain(
     boxes.find(({ box }) => box.id === id),
     `box ${id}`,
   )
-  const { covering, covered } = findOverlaps(boxes, selected, geometry)
+  const found = assertDefined(findBox(scene, id), `box ${id}`)
+  // A part that is cut off neither covers anything nor is covered.
+  const visible = {
+    ...geometry,
+    boxes: visibleBoxes(scene, geometry.boxes),
+  }
+  const { covering, covered } = findOverlaps(boxes, selected, visible)
   const entries = [
     ...groupByRival(selected, covering).map((group) =>
       explainCovering(scene, selected, group),
@@ -79,31 +113,56 @@ export function explain(
       explainCovered(selected, group),
     ),
   ]
+  const trappedFixes = findTrappedFixes(scene, selected)
+  const cutOff = describeCutOff(scene, found, visible, geometry, trappedFixes)
   const { name } = selected.box
   return {
-    ...summarize(scene, selected, covering),
-    trappedFixes: findTrappedFixes(scene, selected),
+    ...summarize(found, selected, covering, cutOff),
+    trappedFixes,
+    cutOff,
     entries,
     nothingOverlaps:
-      entries.length === 0
+      entries.length === 0 && !cutOff
         ? { key: 'explain.noOverlap', values: { name } }
         : null,
-    coveredAreas: findCoveredAreas(scene, selected, covering, geometry),
+    coveredAreas: findCoveredAreas(scene, selected, covering, visible),
+  }
+}
+
+function describeCutOff(
+  scene: Scene,
+  found: FoundBox,
+  visible: Geometry,
+  { boxes }: Geometry,
+  trappedFixes: Fix[],
+): CutOff | null {
+  const { id, name } = found.box
+  const parent = findClippingParent(found)
+  const missing = findMissingParts(found, boxes)
+  if (!parent || missing.length === 0) return null
+  const values = { name, parent: parent.name }
+  return {
+    title: { key: 'clip.entry', values },
+    reason: explainCutOff(found, parent, !hasArea(edgesOf(visible.boxes, id))),
+    fixes: findCutOffFixes(scene, found, parent).filter(
+      ({ type }) =>
+        !trappedFixes.some(
+          (fix) => fix.type === 'moveToStage' && fix.type === type,
+        ),
+    ),
+    missing,
   }
 }
 
 function summarize(
-  scene: Scene,
+  found: FoundBox,
   selected: StackedBox,
   covering: StackedBox[],
+  cutOff: CutOff | null,
 ): Pick<Explanation, 'title' | 'announcement' | 'anchor' | 'checks'> {
-  const found = assertDefined(findBox(scene, selected.box.id), 'selected box')
   const { box, parent } = found
   const { name } = box
-  const announcement: Message =
-    covering.length > 0
-      ? { key: 'explain.covered', values: { name }, list: namesOf(covering) }
-      : { key: 'explain.notCovered', values: { name } }
+  const announcement = summarizeCover(name, parent, covering, cutOff)
 
   if (box.position !== 'fixed' || !parent || !selected.parent) {
     const anchor = describeAnchor(found)
@@ -118,6 +177,20 @@ function summarize(
     anchor: [],
     checks: [checkAnchor(box, parent), checkLevel(box, selected.parent)],
   }
+}
+
+function summarizeCover(
+  name: string,
+  parent: ParentBox | null,
+  covering: StackedBox[],
+  cutOff: CutOff | null,
+): Message {
+  if (cutOff && parent) {
+    return { key: 'clip.title', values: { name, parent: parent.name } }
+  }
+  return covering.length > 0
+    ? { key: 'explain.covered', values: { name }, list: namesOf(covering) }
+    : { key: 'explain.notCovered', values: { name } }
 }
 
 /** Boxes that overlap the selected one and are compared with it as one box. */

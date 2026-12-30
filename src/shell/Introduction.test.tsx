@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
-import { drawerAndAlert } from '../scenes/drawer-and-alert.ts'
+import { sceneFiles } from '../scenes/scene-files.ts'
+import { moveLayer } from '../state/box-commands.ts'
 import { undo } from '../state/commands.ts'
 import { setZIndex } from '../state/property-commands.ts'
 import { store } from '../state/store.ts'
@@ -66,6 +67,7 @@ describe('Introduction', () => {
       'Date picker in a row',
       'Fixed video player',
       'Drawer and alert',
+      'Cut-off menu',
     ])
     await page.getByRole('option', { name: 'Hidden ribbon' }).click()
     await expect.element(menu).toHaveTextContent('Hidden ribbon')
@@ -102,9 +104,10 @@ describe('Introduction', () => {
   })
 
   it('has no next scene after the last one', async () => {
-    await renderApp({ scene: drawerAndAlert.scene })
-    setZIndex('drawer-and-alert.alert', 30)
-    await expect.poll(readText).toMatch(/^Solved When levels match/)
+    const last = sceneFiles.at(-1)!
+    await renderApp({ scene: last.scene })
+    moveLayer(last.selected, { side: 'inside', target: null })
+    await expect.poll(readText).toMatch(/^Solved/)
     await expect.element(nextScene).not.toBeInTheDocument()
   })
 })

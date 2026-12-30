@@ -1,5 +1,6 @@
 import { findAnchor } from '../engine/containing-block.ts'
 import { edgesOf } from '../engine/geometry.ts'
+import { makeRoomForAll } from '../engine/growth.ts'
 import { moveBox, moveIntoFrame } from '../engine/move.ts'
 import { sizeOf } from '../engine/resize.ts'
 import {
@@ -35,8 +36,31 @@ function finish(id: string, changed: Scene) {
     id,
     readGeometry(),
   )
-  commit(held)
+  commit(isOpened(scene, held, id) ? openUp(held, id) : held)
   if (messages.length > 0) showMessage(messages)
+}
+
+/** Whether a parent does not cut off its children any more. */
+function isOpened(before: Scene, after: Scene, id: string) {
+  const isClipping = ({ boxes }: Scene) =>
+    boxes.some((parent) => parent.id === id && parent.clip)
+  return isClipping(before) && !isClipping(after)
+}
+
+/** Makes room on the left and top for children that were cut off. The rest follows by itself. */
+function openUp(scene: Scene, id: string): Scene {
+  const { boxes } = probe(scene)
+  return {
+    ...scene,
+    boxes: scene.boxes.map((parent) =>
+      parent.id === id ? makeRoomForAll(parent, boxes) : parent,
+    ),
+  }
+}
+
+/** Cuts off everything outside a parent, or draws it again. */
+export function setClip(id: string, clip: boolean) {
+  changeProperties(id, { clip })
 }
 
 /**

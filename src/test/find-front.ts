@@ -1,3 +1,4 @@
+import { visibleBoxes } from '../engine/clipping.ts'
 import type { Edges } from '../engine/geometry.ts'
 import { store } from '../state/store.ts'
 import { getCanvas } from './interact.ts'
@@ -24,7 +25,9 @@ function sharedPoint(a: Edges, b: Edges, frame: Edges) {
  * ids, the front one first, or is null if they share no area that can be seen.
  */
 export function findFront(a: string, b: string): string[] | null {
-  const { boxes, frame } = store.get().session.geometry!
+  const { scene, session } = store.get()
+  const { frame } = session.geometry!
+  const boxes = visibleBoxes(scene, session.geometry!.boxes)
   const point = sharedPoint(boxes[a]!, boxes[b]!, frame)
   if (!point) return null
   const origin = getCanvas().getBoundingClientRect()

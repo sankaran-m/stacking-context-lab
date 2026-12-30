@@ -30,6 +30,7 @@ export function parent(name: string, values: ParentInput = {}): ParentBox {
   return {
     ...child(name, { x: 200, y: 150, width: 200, height: 200 }),
     display: 'block',
+    clip: false,
     extraLeft: 0,
     extraTop: 0,
     children: [],
