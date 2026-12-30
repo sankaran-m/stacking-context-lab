@@ -10,7 +10,7 @@ const render = (message: Message) =>
     <I18nextProvider i18n={i18n}>
       <RichText message={message} />
     </I18nextProvider>,
-  ).replaceAll(' translate="no"', '')
+  ).replaceAll(/ (?:class|translate)="[^"]*"/g, '')
 
 describe('RichText', () => {
   it('shows names in bold, CSS as code and lists of reasons', () => {

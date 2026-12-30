@@ -1,5 +1,6 @@
 import { useText } from '../i18n/use-text.ts'
 import { redo, undo } from '../state/commands.ts'
+import { resetScene } from '../state/scene-commands.ts'
 import { changeSession, changeView, store } from '../state/store.ts'
 import { useApp } from '../state/use-app.ts'
 import { Icon } from '../ui/Icon/Icon.tsx'
@@ -62,6 +63,11 @@ export function TopBar() {
           shortcut={readNames('Ctrl Shift Z').join(' ')}
           disabled={!canRedo}
           onClick={redo}
+        />
+        <IconButton
+          icon="reset"
+          label={text('shell.reset')}
+          onClick={resetScene}
         />
         <span className={styles.panels}>
           <IconButton

@@ -20,8 +20,9 @@ import { toPlainText } from '../i18n/format.ts'
 import { i18n } from '../i18n/i18n.ts'
 import type { Message } from '../i18n/message.ts'
 import { showMessage } from '../ui/Messages/message-manager.ts'
-import { commit, probe, readGeometry, select, undo } from './commands.ts'
+import { commit, probe, readGeometry, select } from './commands.ts'
 import { holdInPlace } from './hold-in-place.ts'
+import { offerUndo } from './offer-undo.ts'
 import { store } from './store.ts'
 
 const text = (message: Message) => toPlainText(i18n, message)
@@ -135,18 +136,4 @@ export function rename(id: string, typed: string) {
 export function toName(typed: string) {
   const name = [...typed.trim()].slice(0, maxNameLength).join('')
   return name || text({ key: 'newName.untitled' })
-}
-
-/**
- * Shows a message that can take back the change that was just made. It closes with the next
- * step in the history, so its button can never take back a different change.
- */
-function offerUndo(message: Message) {
-  const { history } = store.get()
-  const close = showMessage(message, { label: 'shell.undo', run: undo })
-  const stop = store.subscribe(() => {
-    if (store.get().history === history) return
-    stop()
-    close()
-  })
 }

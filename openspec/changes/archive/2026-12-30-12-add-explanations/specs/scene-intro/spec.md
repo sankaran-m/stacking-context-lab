@@ -34,3 +34,8 @@ A top bar button SHALL reload the starting scene, open all folded layers and scr
 - **WHEN** the user moves Card, presses Reset and then Undo in the message
 - **THEN** the message reads "Scene reset"
 - **AND** Card is back where the user moved it
+
+#### Scenario: Nothing to undo
+
+- **WHEN** the user presses Reset and the scene had not changed
+- **THEN** the message reads "Scene reset", without Undo

@@ -1,0 +1,22 @@
+.entry {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.title,
+.covered {
+  margin-bottom: 6px;
+  font-size: var(--text-reading);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.covered {
+  color: var(--covered);
+}
+
+.nothing {
+  margin-top: 8px;
+  color: var(--muted-foreground);
+}

@@ -15,6 +15,8 @@ import { findBoxId } from './box-elements.ts'
 import { DemoBox } from './DemoBox.tsx'
 import { explainStaticBox, startMove, startResize } from './gestures.ts'
 import { layOutStage, measureStage } from './lay-out-stage.ts'
+import { AnchorHint } from './overlay/AnchorHint.tsx'
+import { CoveredAreas } from './overlay/CoveredAreas.tsx'
 import { Outline } from './overlay/Outline.tsx'
 import { Selection } from './overlay/Selection.tsx'
 import { stageShortcuts } from './stage-shortcuts.ts'
@@ -47,6 +49,7 @@ export function Stage() {
     if (!scroller.current || !canvas.current) return
     changeSession({
       geometry: layOutStage(scene, scroller.current, canvas.current),
+      measured: scene,
     })
   }, [scene])
 
@@ -122,13 +125,17 @@ export function Stage() {
   const isSelectionPinned =
     selection !== undefined && isPinned(selection.box, selection.parent)
   const outline = selection && (
-    <Selection
-      box={selection.box}
-      pinned={isSelectionPinned}
-      onPull={(event: PointerEvent, handle: Handle) =>
-        startResize(event, selection.box.id, handle, getElements())
-      }
-    />
+    <>
+      <AnchorHint found={selection} pinned={isSelectionPinned} />
+      <CoveredAreas pinned={isSelectionPinned} />
+      <Selection
+        box={selection.box}
+        pinned={isSelectionPinned}
+        onPull={(event: PointerEvent, handle: Handle) =>
+          startResize(event, selection.box.id, handle, getElements())
+        }
+      />
+    </>
   )
 
   return (

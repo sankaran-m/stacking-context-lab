@@ -1,5 +1,5 @@
 import { useText } from '../i18n/use-text.ts'
-import { ExplanationPanel } from '../panels/ExplanationPanel.tsx'
+import { ExplanationPanel } from '../panels/explanation/ExplanationPanel.tsx'
 import { LayersPanel } from '../panels/layers/LayersPanel.tsx'
 import { PropertiesPanel } from '../panels/properties/PropertiesPanel.tsx'
 import { changeView } from '../state/store.ts'

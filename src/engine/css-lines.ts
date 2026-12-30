@@ -11,6 +11,9 @@ export interface CssLine {
   isIgnored: boolean
 }
 
+/** Stands behind values that have no effect. It is CSS, so it is not translated. */
+export const ignoredNote = '/* ignored */'
+
 /** The CSS of a box, with the size it is drawn at. */
 export function cssLines(
   scene: Scene,
@@ -51,6 +54,6 @@ export function cssLines(
 /** The lines as text, as they are shown and copied. */
 export function cssText(lines: CssLine[]) {
   return lines
-    .map(({ css, isIgnored }) => (isIgnored ? `${css} /* ignored */` : css))
+    .map(({ css, isIgnored }) => (isIgnored ? `${css} ${ignoredNote}` : css))
     .join('\n')
 }

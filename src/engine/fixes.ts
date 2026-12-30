@@ -167,7 +167,13 @@ function raise({ box, zIndexApplies }: StackedBox, rival: number): Fix[] {
           type: 'change',
           id,
           // Without offsets, a relative box stays where it was as a static one.
-          change: { position: 'relative', x: 0, y: 0, zIndex: level },
+          change: {
+            position: 'relative',
+            positionBefore: undefined,
+            x: 0,
+            y: 0,
+            zIndex: level,
+          },
           label: { key: 'fix.setRelativeAndLevel', values },
         },
   ]

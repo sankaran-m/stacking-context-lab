@@ -31,12 +31,10 @@ import type { Message } from './message.ts'
  */
 const notBuiltYet = [
   'shell',
-  'panel',
   'stage',
   'hint',
   'view3d',
   'explain',
-  'scene',
   'message',
   'shortcut',
 ]

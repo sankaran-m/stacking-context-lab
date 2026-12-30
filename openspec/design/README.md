@@ -2,7 +2,7 @@
 
 - `visual-design.md`: colours, type, sizes, layout, components, motion, default view and icons.
 - `wording.md`: all text in the app, including names for screen readers, and the writing rules.
-- `screens/`: `design-system.png` shows the colors and controls. The other images show only the layout: their colors, icons and text are out of date. Screenshots of the app replace them in `12-add-explanations` and `16-add-3d-and-zoom`.
+- `screens/`: `design-system.png` shows the colors and controls. `view-3d.png` and `outlines.png` show only the layout, until screenshots replace them in `16-add-3d-and-zoom`. The other images are taken from the app with `npm run screens`.
 - `expected-results.jsonl`: expected results for the tests, one case per line.
 - `example-export.txt`: the page that "Copy HTML" produces for the starting scene.
 

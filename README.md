@@ -29,6 +29,7 @@ npm run dev
 | `npm run test:property` | Compare the browser with our rules in 1,000 random scenes       |
 | `npm run test:e2e`      | Build the app, serve it from a sub-folder and test in a browser |
 | `npm run test:perf`     | Measure how long dragging takes in the built app                |
+| `npm run screens`       | Take the images in `openspec/design/screens/` from the app      |
 
 While working, `npm run test:watch` runs tests again as files change, and `npm run test:coverage` shows which code they reach.
 
@@ -52,6 +53,7 @@ tests/
 e2e/            Browser tests of the whole app
   helpers/      Helpers for these tests
   perf/         Benchmarks
+  screens/      Takes the design images
 docs/           Conventions for code and tests
 openspec/       Specs, design files and the roadmap
 ```

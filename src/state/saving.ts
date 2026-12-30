@@ -11,7 +11,13 @@ import {
 } from '../engine/scene.ts'
 import { zIndexTrap } from '../scenes/z-index-trap.ts'
 import { startHistory } from './history.ts'
-import { createState, panelTabs, store, type View } from './store.ts'
+import {
+  createState,
+  explanationViews,
+  panelTabs,
+  store,
+  type View,
+} from './store.ts'
 
 export interface SavedData {
   scene: Scene
@@ -170,4 +176,6 @@ const viewChecks: Checks<View> = {
   inspectorWidth: isSize,
   tab: isOneOf(panelTabs),
   folded: (value) => Array.isArray(value) && value.every(isText),
+  explanation: isOneOf(explanationViews),
+  introductionOpen: isBoolean,
 }

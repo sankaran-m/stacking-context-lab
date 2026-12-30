@@ -1,0 +1,19 @@
+.fixes {
+  --code-background: none;
+  --code-padding: 0;
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+
+  // A long name wraps inside the button, and the button stays in the panel.
+  button {
+    flex: 0 1 auto;
+    min-width: 0;
+    padding-block: 4px;
+    text-align: start;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

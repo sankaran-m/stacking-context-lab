@@ -1,10 +1,10 @@
-# Spec Delta
+# explanation-panel Specification
 
 ## Purpose
 
 Defines the Explain and CSS views and the hints drawn on the Stage, which show what covers the selected box, why, and which changes would fix it.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Summary of the selected box
 
@@ -132,7 +132,12 @@ For a `fixed` child, the view SHALL report separately whether it is still anchor
 
 ### Requirement: Fixes that work
 
-The view SHALL offer one-click fixes for covered and trapped boxes. Each SHALL be tested on a copy of the scene first and offered only if it works. At most three SHALL be shown per covering entry, and the same fix SHALL NOT appear twice.
+The view SHALL offer one-click fixes for covered and trapped boxes. Each SHALL be tested on a copy of the scene first and offered only if it works. Each covering entry SHALL show at most three, none of them twice, and SHALL leave out the fixes that are already offered for a trapped box. Applying one SHALL keep every box where it is on screen, as far as possible, and SHALL be one undoable step.
+
+#### Scenario: Focus after a fix
+
+- **WHEN** the user presses a fix with the keyboard, and the fix is not needed any more
+- **THEN** keyboard focus moves to the view
 
 #### Scenario: Fixes for Modal
 
@@ -197,7 +202,7 @@ When the summary changes, the system SHALL announce one short sentence, and neve
 
 ### Requirement: Covered areas
 
-Every area where another box covers the selected box SHALL be hatched on the Stage. The hatching SHALL follow boxes that scroll and boxes that hold still. A child whose parent also covers the box SHALL NOT be hatched again.
+Every area where another box covers the selected box SHALL be hatched on the Stage. The hatching SHALL follow boxes that scroll and boxes that hold still. A child whose parent covers the same area SHALL NOT be hatched again.
 
 #### Scenario: Modal covered by Header
 
@@ -212,3 +217,8 @@ Selecting a box anchored to the frame SHALL outline the frame with the label "Vi
 
 - **WHEN** Card (`relative`, top 110) is selected
 - **THEN** a dashed outline 110px above Card is labelled "Original position"
+
+#### Scenario: Trapped box selected
+
+- **WHEN** Modal is selected and transform is on for Card
+- **THEN** the frame has no outline, because Modal is positioned from Card

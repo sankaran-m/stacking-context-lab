@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { findPlainEnglish } from '../tests/helpers/find-plain-english.ts'
-import { findLayoutProblems } from './helpers/find-layout-problems.ts'
+import { findLayoutProblems } from '../tests/helpers/find-layout-problems.ts'
 import { box } from './helpers/stage-page.ts'
 
 test.describe('Test language', () => {

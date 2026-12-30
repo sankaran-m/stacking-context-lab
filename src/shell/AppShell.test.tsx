@@ -12,7 +12,9 @@ import { showMessage } from '../ui/Messages/message-manager.ts'
 import { isMac } from './shortcuts.ts'
 
 const region = (name: string) => page.getByRole('region', { name, exact: true })
-const tab = (name: string) => page.getByRole('tab', { name })
+/** The explanation has tabs of its own. */
+const tab = (name: string) =>
+  page.getByRole('tablist', { name: 'Panels' }).getByRole('tab', { name })
 const heading = (name: string) => page.getByRole('heading', { name })
 const edge = page.getByRole('separator', { name: 'Resize the inspector' })
 const help = page.getByRole('dialog', { name: 'Keyboard shortcuts' })
@@ -45,9 +47,11 @@ describe('AppShell', () => {
 
     it('keeps every panel usable, without tabs', async () => {
       await renderApp()
-      expect(page.getByRole('tab').elements()).toEqual([])
+      expect(tab('').elements()).toEqual([])
       // Tab panels that are not open are inert.
-      expect(document.querySelectorAll('[inert]')).toHaveLength(0)
+      for (const name of ['Layers', 'Properties', 'Explanation']) {
+        expect(region(name).element().matches('[inert]')).toBe(false)
+      }
     })
 
     it('narrows the left panel at 1240px', async () => {
@@ -94,12 +98,15 @@ describe('AppShell', () => {
       'shows one panel under the Stage at %spx',
       async (width) => {
         await renderApp({ width, height: 900 })
-        await expect.element(heading('Explanation')).toBeVisible()
+        await expect.element(heading('Modal is trapped in Card')).toBeVisible()
         await tab('Properties').click()
         await expect.element(heading('Stacking')).toBeVisible()
-        await expect.element(heading('Explanation')).not.toBeInTheDocument()
-        expect(page.getByRole('tabpanel').elements()).toHaveLength(1)
-        const panel = rect(page.getByRole('tabpanel').element())
+        await expect
+          .element(heading('Modal is trapped in Card'))
+          .not.toBeInTheDocument()
+        const panels = page.getByRole('tabpanel').elements()
+        expect(panels).toHaveLength(1)
+        const panel = rect(panels[0]!)
         expect([panel.width, panel.height]).toEqual([width, 324])
         expect(panel.bottom).toBe(900)
         expect(stageRect().width).toBe(width)
@@ -111,7 +118,7 @@ describe('AppShell', () => {
     it.each([
       ['Layers', 'Layers'],
       ['Properties', 'Stacking'],
-      ['Explain', 'Explanation'],
+      ['Explain', 'Modal is trapped in Card'],
     ])(
       'shows the panel of the %s tab, even while panels are hidden',
       async (name, title) => {

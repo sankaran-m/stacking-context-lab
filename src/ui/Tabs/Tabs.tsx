@@ -46,6 +46,7 @@ interface TabPanelProps {
   /** Turns the panel into a region with this name, for a layout that shows all panels at once. */
   region?: string
   className?: string
+  ref?: React.Ref<HTMLDivElement>
   children: React.ReactNode
 }
 

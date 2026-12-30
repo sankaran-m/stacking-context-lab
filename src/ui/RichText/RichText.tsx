@@ -1,6 +1,7 @@
 import { Trans, useTranslation } from 'react-i18next'
 import { countOf, listParts } from '../../i18n/format.ts'
 import type { Message } from '../../i18n/message.ts'
+import styles from './RichText.module.scss'
 
 /** Shows a message with names in bold and CSS as code. */
 export function RichText({ message }: { message: Message }) {
@@ -34,7 +35,11 @@ function Name({ children }: PartProps) {
 }
 
 function Css({ children }: PartProps) {
-  return <code translate="no">{children}</code>
+  return (
+    <code className={styles.css} translate="no">
+      {children}
+    </code>
+  )
 }
 
 interface ListProps {

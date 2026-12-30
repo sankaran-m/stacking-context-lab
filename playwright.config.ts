@@ -17,7 +17,7 @@ const desktop = { ...devices['Desktop Chrome'], userAgent: undefined }
 
 export const productionProject = {
   name: 'production',
-  testIgnore: ['language.spec.ts', 'perf/**'],
+  testIgnore: ['language.spec.ts', 'perf/**', 'screens/**'],
   use: { ...desktop, baseURL: url(production) },
 }
 export const productionServer = {

@@ -48,6 +48,11 @@ select {
   font: inherit;
 }
 
+// Names stand out in a sentence, but not more than a heading does.
+strong {
+  font-weight: 600;
+}
+
 button {
   cursor: pointer;
 }

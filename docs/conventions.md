@@ -21,6 +21,7 @@ How this repository is organized, and how its code and tests are written. "Check
 | `e2e/`           | Browser tests of the whole app                                      |
 | `e2e/helpers/`   | Helpers for Playwright only                                         |
 | `e2e/perf/`      | Benchmarks                                                          |
+| `e2e/screens/`   | Takes the design images from the app                                |
 
 - A component in `src/ui/` has its own folder with its styles and tests, such as `Button/Button.tsx` and `Button/Button.module.scss`. Styles or parts that several controls share have a folder too, such as `Field/`.
 - Two files in one folder never differ only in upper and lower case, because some systems treat them as the same file. `message-manager.ts` sits beside `Messages.tsx`, not `messages.ts`. Checked by `tests/repo/file-layout.test.ts`.
@@ -52,6 +53,7 @@ Checked by ESLint.
 
 - Unit and component tests sit beside the file they test and share its name: `Foo.tsx` and `Foo.test.tsx`.
 - An integration or property test is named after the behavior it covers, not after one file.
+- `npm run screens` is not a test. It takes the images in `openspec/design/screens/` from the built app. Run it after a change to how the app looks, and check each image before committing it.
 - `npm run check` runs all of them. The slow ones have their own command so that `npm test` stays fast.
 - A helper that has rules of its own gets its own test file. Feature tests never check a helper on the side.
 

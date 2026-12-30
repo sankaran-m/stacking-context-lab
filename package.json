@@ -20,6 +20,7 @@
     "test:property": "vitest run --project=property",
     "test:e2e": "playwright test",
     "test:perf": "playwright test --config playwright.perf.config.ts",
+    "screens": "playwright test --config playwright.screens.config.ts",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run test:property && npm run test:e2e && npm run test:perf"
   },
   "dependencies": {

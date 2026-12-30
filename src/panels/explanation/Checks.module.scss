@@ -1,0 +1,44 @@
+.checks {
+  --code-background: none;
+  --code-padding: 0;
+
+  display: grid;
+  gap: 1px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+}
+
+.passed,
+.failed {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  padding: 9px 12px;
+  overflow-wrap: anywhere;
+
+  svg {
+    margin-top: 3px;
+  }
+}
+
+.passed {
+  background: var(--passed-soft);
+
+  svg {
+    color: var(--passed);
+  }
+}
+
+.failed {
+  background: var(--covered-soft);
+
+  svg {
+    color: var(--covered);
+  }
+}
+
+.title {
+  font-size: inherit;
+  font-weight: 600;
+}

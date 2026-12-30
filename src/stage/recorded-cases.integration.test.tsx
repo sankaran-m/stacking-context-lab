@@ -27,7 +27,7 @@ import { keepSize, setOption, setPosition } from '../state/property-commands.ts'
 import { store } from '../state/store.ts'
 
 /** The window size that leaves 880 × 792px for the Stage, as in the recorded cases. */
-const size = { width: 1440, height: 840 }
+const size = { width: 1440, height: 900 }
 
 function positions() {
   const { boxes } = store.get().session.geometry!

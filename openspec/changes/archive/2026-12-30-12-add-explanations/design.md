@@ -31,7 +31,11 @@ _Alternative:_ rules for when each fix works. They would repeat the paint-order 
 
 The list of covering boxes drives both the text and the hatching, so they cannot disagree.
 
-### 4. Announcements wait for the end of a gesture
+### 4. An explanation belongs to one measurement
+
+The Stage stores the scene together with the positions that the browser gave it. The explanation always uses this pair, so it never mixes a new scene with old positions.
+
+### 5. Announcements wait for the end of a gesture
 
 Explanations update during a drag, but screen readers hear one sentence when it ends.
 

@@ -1,5 +1,8 @@
 import { Stage } from '../stage/Stage.tsx'
 import { StageToolbar } from '../stage/StageToolbar.tsx'
+import { ExplanationProvider } from '../state/ExplanationProvider.tsx'
+import { Announcer } from './Announcer.tsx'
+import { Introduction } from './Introduction.tsx'
 import { Panels } from './Panels.tsx'
 import { TopBar } from './TopBar.tsx'
 import styles from './AppShell.module.scss'
@@ -7,13 +10,17 @@ import styles from './AppShell.module.scss'
 /** In the order of the narrow layout, so keyboard focus goes from the Stage down to the panels. */
 export function AppShell() {
   return (
-    <div className={styles.shell} data-part="shell">
-      <TopBar />
-      <main className={styles.stage}>
-        <Stage />
-        <StageToolbar />
-      </main>
-      <Panels />
-    </div>
+    <ExplanationProvider>
+      <div className={styles.shell} data-part="shell">
+        <TopBar />
+        <main className={styles.main}>
+          <Introduction />
+          <Stage />
+          <StageToolbar />
+        </main>
+        <Panels />
+        <Announcer />
+      </div>
+    </ExplanationProvider>
   )
 }

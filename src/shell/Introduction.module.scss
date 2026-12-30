@@ -1,0 +1,61 @@
+@use '../styles/mixins' as *;
+
+.introduction {
+  --code-background: var(--muted);
+  --code-padding: 4px;
+
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: var(--text-reading);
+  line-height: 1.5;
+
+  @include narrow {
+    padding: 8px 14px;
+  }
+}
+
+.text {
+  max-width: 78ch;
+}
+
+.lead {
+  font-weight: 600;
+}
+
+.detail {
+  color: var(--muted-foreground);
+
+  @include narrow {
+    .introduction:not([data-open]) & {
+      display: none;
+    }
+  }
+}
+
+.more {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--selection-foreground);
+  font-weight: 500;
+
+  @include wide {
+    display: none;
+  }
+
+  // Room for a finger, without making the line higher.
+  @include touch {
+    &::after {
+      position: absolute;
+      inset: -10px -8px;
+      content: '';
+    }
+  }
+
+  @include can-hover {
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}

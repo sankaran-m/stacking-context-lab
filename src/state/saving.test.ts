@@ -10,6 +10,8 @@ const view: View = {
   inspectorWidth: 336,
   tab: 'layers',
   folded: ['A'],
+  explanation: 'css',
+  introductionOpen: true,
 }
 const saved = {
   scene: scene(
