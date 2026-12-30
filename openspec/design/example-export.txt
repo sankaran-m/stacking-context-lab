@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<title>z-index trap</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:11px/15px system-ui,sans-serif}
+.flow{position:relative;isolation:isolate;min-height:1500px;padding:40px}
+.flow[data-display=flex]{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start;align-content:flex-start}
+.blk{flex:none;border:2px solid;border-radius:6px;color:#1e1e1e}.child{padding:7px 9px}
+.slot[data-display=flex]{display:flex;gap:10px;align-items:flex-start}[data-display=flex]>.gap{display:none}
+.parent>.tagline{display:flex;gap:7px;height:22px;margin-bottom:8px;white-space:nowrap}.child>.tagline>*{display:block}i{font-style:normal}
+</style>
+<div class="flow" data-display="block">
+<div class="blk parent" style="background: rgb(197, 226, 255); border-color: rgb(31, 111, 209); position: fixed; z-index: 10; left: 40px; top: 24px; margin: 0px; width: 600px; height: 96px; padding: 10px 14px 14px;"><div class="tagline"><b>Header</b><i>fixed · z 10</i></div><div class="slot" data-display="block" style="min-height: calc(100% - 30px);"></div></div>
+<div class="gap" style="height: 0px;"></div>
+<div class="blk parent" style="background: rgb(255, 231, 163); border-color: rgb(176, 109, 0); position: relative; z-index: 1; left: 0px; top: 110px; margin: 0px; width: 350px; height: 290px; padding: 10px 14px 14px;"><div class="tagline"><b>Card</b><i>relative · z 1</i></div><div class="slot" data-display="block" style="min-height: calc(100% - 30px);">
+<div class="blk child" style="background: rgb(181, 149, 255); border-color: rgb(116, 41, 217); position: fixed; z-index: 9999; left: 190px; top: 74px; margin: 0px; width: 260px; height: 190px;"><div class="tagline"><b>Modal</b><i>fixed · z 9999</i></div></div>
+<div class="gap" style="height: 0px;"></div></div></div>
+<div class="gap" style="height: 24px;"></div>
+<div class="blk parent" style="background: rgb(223, 227, 234); border-color: rgb(86, 99, 122); position: static; z-index: auto; left: 0px; top: 0px; margin: 0px; width: 600px; height: 240px; padding: 10px 14px 14px;"><div class="tagline"><b>Section 1</b><i>static · z auto</i></div><div class="slot" data-display="block" style="min-height: calc(100% - 30px);"></div></div>
+<div class="gap" style="height: 24px;"></div>
+<div class="blk parent" style="background: rgb(223, 227, 234); border-color: rgb(86, 99, 122); position: static; z-index: auto; left: 0px; top: 0px; margin: 0px; width: 600px; height: 240px; padding: 10px 14px 14px;"><div class="tagline"><b>Section 2</b><i>static · z auto</i></div><div class="slot" data-display="block" style="min-height: calc(100% - 30px);"></div></div>
+<div class="gap" style="height: 24px;"></div></div>
+</html>

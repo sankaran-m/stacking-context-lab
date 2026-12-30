@@ -1,0 +1,25 @@
+schema: spec-driven
+
+context: |
+  Product: Stacking Context Lab, an interactive CSS playground for z-index and stacking contexts.
+  Stack: React, Vite, TypeScript in strict mode, SCSS Modules. Client-side only: no backend, no runtime network calls.
+  Design: openspec/design/visual-design.md defines the look, design/wording.md the text, design/screens shows it, and
+  design/expected-results.jsonl holds expected results for the tests.
+  Hosting: GitHub Pages, in a sub-folder of the site. Asset paths must be relative.
+  Order of work: the changes are numbered and built in order. openspec/ROADMAP.md lists them.
+  Layers: src/engine is pure TypeScript and imports nothing from state, stage, panels, shell or ui.
+  Stacking integrity: the 2D Stage renders real CSS stacking contexts. No wrapper, class or library may add a
+  property that creates a stacking context to a demo box or its ancestors, except the ancestors approved in the
+  stage-rendering spec. This includes opacity, transform, translate, rotate, scale, filter, backdrop-filter,
+  perspective, isolation, contain, container-type, will-change, mix-blend-mode, clip-path, mask,
+  view-transition-name, and z-index on positioned elements or flex/grid items.
+
+rules:
+  proposal:
+    - Describe the product on its own terms, as a new product.
+    - Name the change it depends on.
+  specs:
+    - Describe the product on its own terms. Do not compare it with other versions.
+    - State exact numbers and wording in scenarios.
+  tasks:
+    - A task that adds user-visible behaviour also adds the tests for its spec scenarios.

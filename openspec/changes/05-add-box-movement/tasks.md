@@ -1,0 +1,21 @@
+# Tasks
+
+## 1. Maths
+
+- [ ] 1.1 Write move limits from a snapshot; verify unit tests cover canvas, frame and contained children
+- [ ] 1.2 Write growth on all four sides, and giving it back; verify unit tests cover each kind of parent
+- [ ] 1.3 Write resizing with snapping, proportions and limits; verify unit tests cover each resize scenario
+
+## 2. On the Stage
+
+- [ ] 2.1 Build `probe` and `commit`; verify a command reads correct rectangles twice within one action
+- [ ] 2.2 Draw parent growth with its animation; verify every `parent-auto-expansion` scenario, including reduced motion
+- [ ] 2.3 Add selection and its outline; verify it follows fixed and scrolling boxes
+- [ ] 2.4 Add dragging, arrow keys and the static-box message; verify each scenario
+- [ ] 2.5 Add handles, resizing and the size label; verify each scenario
+
+## 3. Checks
+
+- [ ] 3.1 Run the integrity check during selecting, dragging, resizing and growing; verify no stacking context is added
+- [ ] 3.2 Run the 120 `move` and 96 `resize` expected cases; verify every one matches
+- [ ] 3.3 Drag a child in a 40-box scene in the production build; verify the median update takes at most 8 ms
