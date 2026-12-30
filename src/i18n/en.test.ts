@@ -29,7 +29,7 @@ import type { Message } from './message.ts'
  * Groups whose part of the app does not exist yet. A group leaves this list when all of its
  * texts are in use, and the list is empty when the first version is complete.
  */
-const notBuiltYet = ['shell', 'explain', 'message']
+const notBuiltYet: string[] = []
 
 type Texts = { [key: string]: string | Texts }
 

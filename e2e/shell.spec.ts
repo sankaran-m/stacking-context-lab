@@ -16,7 +16,7 @@ const background = (page: Page, selector: string) =>
 /** How long the tooltip of the help button takes to appear, once it is on screen. */
 async function readTooltipDuration(page: Page) {
   const help = page.getByRole('button', { name: 'Keyboard shortcuts' })
-  await page.getByRole('button', { name: 'Hide panels' }).focus()
+  await page.getByRole('button', { name: 'Copy HTML' }).focus()
   await page.keyboard.press('Tab')
   await expect(help).toBeFocused()
   const tooltip = page.getByText('Keyboard shortcuts?')

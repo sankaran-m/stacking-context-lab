@@ -1,5 +1,8 @@
+import { exportHtml } from '../engine/export-html.ts'
 import { useText } from '../i18n/use-text.ts'
+import { fileOf } from '../scenes/scene-files.ts'
 import { redo, undo } from '../state/commands.ts'
+import { copyText } from '../state/copy.ts'
 import { resetScene } from '../state/scene-commands.ts'
 import { changeSession, changeView, store } from '../state/store.ts'
 import { useApp } from '../state/use-app.ts'
@@ -77,6 +80,22 @@ export function TopBar() {
             onClick={togglePanels}
           />
         </span>
+        <IconButton
+          variant="primary"
+          icon="code"
+          text={text('shell.copyHtml')}
+          label={text('shell.copyHtml')}
+          tooltip={text('shell.copyHtmlHint')}
+          onClick={() => {
+            const { scene, session } = store.get()
+            if (!session.geometry) return
+            const title = text(fileOf(scene).title)
+            void copyText(
+              exportHtml(scene, session.geometry, title),
+              'message.htmlCopied',
+            )
+          }}
+        />
         <IconButton
           icon="help"
           label={text('shortcut.help')}

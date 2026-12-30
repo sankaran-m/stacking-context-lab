@@ -46,7 +46,13 @@ export function Inspector({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div id={id} className={styles.inspector} style={{ width }}>
+    <div
+      id={id}
+      className={styles.inspector}
+      role="region"
+      aria-label={text('shell.inspector')}
+      style={{ width }}
+    >
       <Tooltip text={text('shell.resizeInspectorHint')} side="left">
         {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- A separator that can be focused and moved is a control. */}
         <div
