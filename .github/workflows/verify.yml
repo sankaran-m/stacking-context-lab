@@ -123,7 +123,7 @@ jobs:
           fi
 
   tests:
-    name: Tests
+    name: Test
     needs: build
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
@@ -203,7 +203,7 @@ jobs:
           PERF_OUTCOME: ${{ steps.perf.outcome }}
         run: |
           {
-            echo "### Tests"
+            echo "### Test"
             echo "| Suite | Result |"
             echo "| --- | --- |"
             echo "| unit | $UNIT_OUTCOME |"
@@ -239,7 +239,7 @@ jobs:
             echo "| --- | --- |"
             echo "| Build | $BUILD_RESULT |"
             echo "| Quality | $QUALITY_RESULT |"
-            echo "| Tests | $TESTS_RESULT |"
+            echo "| Test | $TESTS_RESULT |"
             echo "| Security | $SECURITY_RESULT |"
           } >> "$GITHUB_STEP_SUMMARY"
 
