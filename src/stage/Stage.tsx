@@ -1,13 +1,27 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { isPinned } from '../engine/containing-block.ts'
+import type { Vector } from '../engine/geometry.ts'
 import { stackBoxes } from '../engine/paint-order.ts'
+import type { Handle } from '../engine/resize.ts'
 import { findBox } from '../engine/scene.ts'
 import { useText } from '../i18n/use-text.ts'
+import type { Shortcut } from '../shell/shortcuts.ts'
+import { useShortcuts } from '../shell/use-shortcuts.ts'
+import { nudge, select } from '../state/commands.ts'
 import { changeSession, store } from '../state/store.ts'
 import { useApp } from '../state/use-app.ts'
 import { DemoBox } from './DemoBox.tsx'
-import { measureStage } from './measure-stage.ts'
+import { explainStaticBox, startMove, startResize } from './gestures.ts'
+import { layOutStage, measureStage } from './lay-out-stage.ts'
+import { Selection } from './overlay/Selection.tsx'
 import styles from './Stage.module.scss'
+
+/** The Stage handles these keys itself. They are listed for help. */
+const stageShortcuts: Shortcut[] = [
+  { label: 'shortcut.move', keys: ['Arrows'] },
+  { label: 'shortcut.moveFar', keys: ['Shift Arrows'] },
+  { label: 'shortcut.freeResize', keys: ['Shift drag'] },
+]
 
 /**
  * Draws the scene with real CSS. The frame stands for the browser window and the canvas for the
@@ -16,16 +30,25 @@ import styles from './Stage.module.scss'
 export function Stage() {
   const text = useText()
   const scene = useApp((state) => state.scene)
+  const selected = useApp((state) => state.view.selected)
+  const isMoving = useApp((state) => state.session.gesture === 'move')
+  const frame = useRef<HTMLDivElement>(null)
   const scroller = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLDivElement>(null)
   const boxes = stackBoxes(scene)
+  const selection = selected === null ? undefined : findBox(scene, selected)
+  useShortcuts(stageShortcuts)
 
   function measure() {
     if (!scroller.current || !canvas.current) return
     changeSession({ geometry: measureStage(scroller.current, canvas.current) })
   }
 
-  useLayoutEffect(measure, [scene])
+  useLayoutEffect(() => {
+    changeSession({
+      geometry: layOutStage(scene, scroller.current!, canvas.current!),
+    })
+  }, [scene])
 
   useEffect(() => {
     const observer = new ResizeObserver(measure)
@@ -40,8 +63,57 @@ export function Stage() {
     return () => element.removeEventListener('wheel', scrollOverPinnedBox)
   }, [])
 
+  const getElements = () => ({
+    frame: frame.current!,
+    scroller: scroller.current!,
+  })
+
+  function handlePointerDown(event: React.PointerEvent) {
+    if (event.button !== 0 || !event.isPrimary) return
+    // A press on the scroller itself is on a scrollbar.
+    if (event.target === scroller.current) return
+    const id = findBoxId(event.target)
+    select(id)
+    if (id) startMove(event.nativeEvent, id, getElements())
+  }
+
+  function handleKeyDown(event: React.KeyboardEvent) {
+    const id = findBoxId(event.target)
+    if (!id) return
+    if (event.key === 'Escape') {
+      select(null)
+      scroller.current!.focus()
+      return
+    }
+    const direction = directions[event.key]
+    if (!direction || event.altKey || event.ctrlKey || event.metaKey) return
+    event.preventDefault()
+    const { box } = findBox(scene, id)!
+    if (box.position === 'static') return explainStaticBox(id, box.name)
+    const distance = event.shiftKey ? 20 : 4
+    nudge(id, { x: direction.x * distance, y: direction.y * distance })
+  }
+
+  const isSelectionPinned =
+    selection !== undefined && isPinned(selection.box, selection.parent)
+  const outline = selection && (
+    <Selection
+      box={selection.box}
+      pinned={isSelectionPinned}
+      onPull={(event: PointerEvent, handle: Handle) =>
+        startResize(event, selection.box.id, handle, getElements())
+      }
+    />
+  )
+
   return (
-    <div className={styles.frame} data-part="frame" data-shortcuts>
+    <div
+      ref={frame}
+      className={styles.frame}
+      data-part="frame"
+      data-moving={isMoving ? '' : undefined}
+      data-shortcuts
+    >
       <div
         ref={scroller}
         className={styles.scroller}
@@ -49,6 +121,12 @@ export function Stage() {
         aria-label={text('stage.region')}
         tabIndex={0}
         onScroll={measure}
+        onPointerDown={handlePointerDown}
+        onKeyDown={handleKeyDown}
+        onFocus={(event) => {
+          const id = findBoxId(event.target)
+          if (id) select(id)
+        }}
       >
         <div
           ref={canvas}
@@ -62,17 +140,31 @@ export function Stage() {
               <DemoBox key={stacked.box.id} stacked={stacked} boxes={boxes} />
             ))}
         </div>
+        {!isSelectionPinned && outline}
       </div>
+      {isSelectionPinned && outline}
     </div>
   )
 }
 
+const directions: Record<string, Vector> = {
+  ArrowLeft: { x: -1, y: 0 },
+  ArrowRight: { x: 1, y: 0 },
+  ArrowUp: { x: 0, y: -1 },
+  ArrowDown: { x: 0, y: 1 },
+}
+
+/** The innermost demo box at an element, or null. */
+function findBoxId(target: EventTarget) {
+  const element = (target as Element).closest('[data-box]')
+  return element?.getAttribute('data-box') ?? null
+}
+
 /** The browser does not scroll the Stage when the pointer is over a box that holds still. */
 function scrollOverPinnedBox(event: WheelEvent) {
-  const element = (event.target as Element).closest('[data-box]')
   const found = findBox(
     store.get().scene,
-    element?.getAttribute('data-box') ?? '',
+    event.target ? (findBoxId(event.target) ?? '') : '',
   )
   if (!found || event.ctrlKey || !isPinned(found.box, found.parent)) return
   event.preventDefault()

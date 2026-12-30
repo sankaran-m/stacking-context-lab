@@ -23,6 +23,12 @@ export function findAnchor(box: ChildBox, parent: ParentBox | null): Anchor {
   return 'flow'
 }
 
+/** Whether a child stays with its parent, so the parent has to be large enough for it. */
+export function isContained(child: ChildBox, parent: ParentBox) {
+  const anchor = findAnchor(child, parent)
+  return anchor === 'parent' || anchor === 'flow'
+}
+
 /** Whether a box holds still while the Stage scrolls. */
 export function isPinned(box: ChildBox, parent: ParentBox | null): boolean {
   const anchor = findAnchor(box, parent)

@@ -12,9 +12,12 @@ export interface BoxStyle {
   left?: number
   top: number
   margin?: string
+  padding?: string
   width: number
   height: number
 }
+
+export const parentPadding = { top: 10, right: 14, bottom: 14, left: 14 }
 
 /**
  * The CSS of a demo box, for its style attribute. Nothing else may set a property on a demo box
@@ -31,8 +34,16 @@ export function boxStyle(box: ChildBox | ParentBox): BoxStyle {
       : { left: x, top: y }),
     width,
     height,
-    ...('options' in box ? optionStyle(box) : {}),
+    ...('options' in box
+      ? { padding: paddingOf(box), ...optionStyle(box) }
+      : {}),
   }
+}
+
+/** Room added on the left and top is padding, so children in normal flow stay in place. */
+function paddingOf({ extraLeft, extraTop }: ParentBox) {
+  const { top, right, bottom, left } = parentPadding
+  return `${top + extraTop}px ${right}px ${bottom}px ${left + extraLeft}px`
 }
 
 function optionStyle(box: ParentBox): Record<string, string> {

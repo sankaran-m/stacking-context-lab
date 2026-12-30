@@ -82,6 +82,23 @@ export function findBox(scene: Scene, id: string): FoundBox | undefined {
   return undefined
 }
 
+export function changeBox(
+  scene: Scene,
+  id: string,
+  change: Partial<ChildBox>,
+): Scene {
+  const update = <Box extends ChildBox>(box: Box): Box =>
+    box.id === id ? { ...box, ...change } : box
+  return {
+    ...scene,
+    boxes: scene.boxes.map((parent) =>
+      parent.children.some((child) => child.id === id)
+        ? { ...parent, children: parent.children.map(update) }
+        : update(parent),
+    ),
+  }
+}
+
 /** Ids only have to be unique. They are never shown. */
 export function createId() {
   return crypto.randomUUID()

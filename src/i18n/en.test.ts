@@ -10,7 +10,6 @@ const notBuiltYet = [
   'shell',
   'panel',
   'stage',
-  'box',
   'newName',
   'hint',
   'view3d',

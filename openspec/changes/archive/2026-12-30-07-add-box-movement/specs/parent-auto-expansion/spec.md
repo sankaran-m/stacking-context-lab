@@ -45,7 +45,7 @@ A child that is anchored to the Stage or the frame instead of its parent SHALL N
 
 #### Scenario: Fixed child becomes contained
 
-- **WHEN** Card (350px wide) holds the `fixed` Modal and has filter on
+- **WHEN** Card (350px wide) has filter on and holds the `fixed` Modal (260px wide) with a left value of 148
 - **THEN** Card is drawn 424px wide to contain Modal, and 350px wide when filter is off
 
 ### Requirement: Growth is animated

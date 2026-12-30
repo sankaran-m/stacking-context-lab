@@ -1,21 +1,8 @@
+import type { Geometry } from '../engine/geometry.ts'
+import type { Handle } from '../engine/resize.ts'
 import type { Scene } from '../engine/scene.ts'
 import type { SceneFile } from '../scenes/scene-file.ts'
 import { zIndexTrap } from '../scenes/z-index-trap.ts'
-
-/** Edges in pixels from the top left corner of the Stage canvas. */
-export interface Edges {
-  left: number
-  top: number
-  right: number
-  bottom: number
-}
-
-/** Where the browser put everything, at the current scroll position. */
-export interface Geometry {
-  boxes: Record<string, Edges>
-  /** The visible part of the canvas. */
-  frame: Edges
-}
 
 export interface AppState {
   /** What undo restores. */
@@ -41,6 +28,8 @@ export type PanelTab = 'layers' | 'properties' | 'explain'
 export interface Session {
   geometry: Geometry | null
   helpOpen: boolean
+  /** What the pointer is doing on the Stage: moving a box, or pulling one of its handles. */
+  gesture: 'move' | Handle | null
 }
 
 export const defaultInspectorWidth = 316
@@ -54,7 +43,7 @@ export function createState({ scene, selected }: SceneFile): AppState {
       inspectorWidth: defaultInspectorWidth,
       tab: 'explain',
     },
-    session: { geometry: null, helpOpen: false },
+    session: { geometry: null, helpOpen: false, gesture: null },
   }
 }
 

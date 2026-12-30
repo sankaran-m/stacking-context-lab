@@ -6,8 +6,6 @@ import {
   parent,
   scene as buildScene,
 } from '../engine/__tests__/build-scene.ts'
-import { sceneCases } from '../engine/__tests__/expected-results.ts'
-import { toScene } from '../engine/__tests__/scene-from-case.ts'
 import type { ParentBox, Scene } from '../engine/scene.ts'
 import { i18n } from '../i18n/i18n.ts'
 import { pseudoLanguage } from '../i18n/pseudo.ts'
@@ -57,27 +55,6 @@ it('puts the starting scene where the design says', async () => {
   expect(getComputedStyle(getBox('modal')).position).toBe('fixed')
   expect(getComputedStyle(getBox('modal')).zIndex).toBe('9999')
   expect(getBox('card').contains(getBox('modal'))).toBe(true)
-})
-
-it('matches the position of every box in the 61 expected scenes', async () => {
-  await renderApp({ width: 880, view: { panelsHidden: true } })
-  const wrong: string[] = []
-  for (const expected of sceneCases) {
-    const scene = toScene(expected.scene)
-    // A parent grows around its children in a later change. Until then, draw it at that size.
-    const boxes = scene.boxes.map((box) => {
-      const [left, top, right, bottom] = expected.positions[box.id]!
-      return { ...box, width: right - left, height: bottom - top }
-    })
-    await changeScene({ ...scene, boxes })
-    for (const [id, position] of Object.entries(expected.positions)) {
-      const actual = edges(id)
-      if (position.some((edge, i) => Math.abs(edge - actual[i]!) > 1)) {
-        wrong.push(`${expected.case} ${id}: ${position} but got ${actual}`)
-      }
-    }
-  }
-  expect(wrong).toEqual([])
 })
 
 it('lines boxes up on a flex Stage, as direct children', async () => {

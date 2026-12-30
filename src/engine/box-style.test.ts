@@ -13,6 +13,7 @@ describe('boxStyle', () => {
         zIndex: 5,
         left: 10,
         top: 20,
+        padding: '10px 14px 14px 14px',
         width: 200,
         height: 100,
       })
@@ -31,6 +32,11 @@ describe('boxStyle', () => {
       width: 200,
       height: 100,
     })
+  })
+
+  it('adds the extra room of a parent to its padding', () => {
+    const { padding } = boxStyle(parent('A', { extraLeft: 50, extraTop: 20 }))
+    expect(padding).toBe('30px 14px 14px 64px')
   })
 
   it('writes auto for a box without a z-index', () => {

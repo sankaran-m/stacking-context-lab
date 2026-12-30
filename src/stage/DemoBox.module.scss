@@ -1,9 +1,18 @@
+@use '../styles/mixins' as *;
+
 // These styles sit on the demo boxes themselves. Their stacking comes only from boxStyle().
 .box {
   flex: none;
   border: 2px solid;
   border-radius: 6px;
   color: var(--box-ink);
+  touch-action: none;
+
+  @include can-hover {
+    &:hover:not(:has(.box:hover)) {
+      outline: 1.5px solid var(--ring);
+    }
+  }
 
   @each $color in 'gray', 'blue', 'green', 'amber', 'pink', 'purple', 'teal' {
     &[data-color='#{$color}'] {
@@ -14,10 +23,6 @@
         background: var(--box-#{$color}-solid);
       }
     }
-  }
-
-  &[data-kind='parent'] {
-    padding: 10px 14px 14px;
   }
 
   // The label is at the bottom, because the top is what usually gets covered.

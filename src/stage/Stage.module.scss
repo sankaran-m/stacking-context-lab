@@ -6,6 +6,12 @@
 
   // stylelint-disable-next-line property-disallowed-list -- Approved ancestor. Fixed boxes are positioned from the frame, as they would be from the browser window.
   contain: layout paint;
+
+  // Beats the cursor of the box under the pointer.
+  &[data-moving],
+  &[data-moving] * {
+    cursor: grabbing;
+  }
 }
 
 .scroller {
@@ -22,8 +28,9 @@
 .canvas {
   position: relative;
   min-width: 1600px;
-  min-height: 1500px;
+  min-height: max(1500px, 100%);
   padding: 40px;
+  user-select: none;
   background: radial-gradient(var(--canvas-dot) 0.8px, transparent 0.9px) 0 0 /
     20px 20px;
 

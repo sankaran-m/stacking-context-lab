@@ -1,0 +1,72 @@
+.area {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.outline {
+  position: absolute;
+  outline: 1.5px solid var(--ring);
+}
+
+// The white square in the middle is 8px. The rest is room for the pointer.
+.handle {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  padding: 7px;
+  pointer-events: auto;
+  touch-action: none;
+  translate: -50% -50%;
+
+  &::before {
+    display: block;
+    width: 8px;
+    height: 8px;
+    border: 1.25px solid var(--ring);
+    background: var(--on-label);
+    content: '';
+  }
+}
+
+$handles: (
+  nw 0 0 nwse-resize,
+  n 50% 0 ns-resize,
+  ne 100% 0 nesw-resize,
+  e 100% 50% ew-resize,
+  se 100% 100% nwse-resize,
+  s 50% 100% ns-resize,
+  sw 0 100% nesw-resize,
+  w 0 50% ew-resize
+);
+
+@each $handle, $x, $y, $cursor in $handles {
+  .handle[data-handle='#{$handle}'] {
+    top: $y;
+    left: $x;
+    cursor: $cursor;
+  }
+}
+
+.size {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--selection);
+  color: var(--on-label);
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 15px;
+  white-space: nowrap;
+  translate: -50%;
+
+  &[data-inside] {
+    top: auto;
+    bottom: 8px;
+  }
+}

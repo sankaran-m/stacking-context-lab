@@ -19,12 +19,14 @@ export function DemoBox({ stacked, boxes }: DemoBoxProps) {
   const text = useText()
   const { box } = stacked
   const isParent = 'children' in box
+  const { width, height, ...style } = boxStyle(box)
   const isInFlow = box.position !== 'absolute' && box.position !== 'fixed'
   return (
     <>
       <div
         className={styles.box}
-        style={boxStyle(box)}
+        // The size of a parent depends on its children, so layOutStage() writes it.
+        style={isParent ? style : { ...style, width, height }}
         role="group"
         aria-label={text(spokenName(stacked))}
         tabIndex={0}
