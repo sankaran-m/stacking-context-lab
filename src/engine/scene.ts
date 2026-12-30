@@ -1,0 +1,83 @@
+export const positions = [
+  'static',
+  'relative',
+  'absolute',
+  'fixed',
+  'sticky',
+] as const
+export type Position = (typeof positions)[number]
+
+export const boxColors = [
+  'slate',
+  'blue',
+  'emerald',
+  'amber',
+  'rose',
+  'violet',
+  'cyan',
+] as const
+export type BoxColor = (typeof boxColors)[number]
+
+export type Display = 'block' | 'flex'
+
+/** Each option that creates a stacking context, with the CSS it adds to the box. */
+export const optionCss = {
+  isolation: 'isolation: isolate',
+  opacity: 'opacity: 0.95',
+  transform: 'transform: translateZ(0)',
+  filter: 'filter: contrast(1)',
+} as const
+export type Option = keyof typeof optionCss
+export const options = Object.keys(optionCss) as Option[]
+
+export interface ChildBox {
+  id: string
+  name: string
+  color: BoxColor
+  position: Position
+  /** null is `auto`. It paints at the same level as 0, but only 0 creates a stacking context. */
+  zIndex: number | null
+  /** `left` and `top`, or the margins of a sticky box. */
+  x: number
+  y: number
+  width: number
+  height: number
+  /** The `top` value where a sticky box sticks. */
+  stickyTop: number
+}
+
+export interface ParentBox extends ChildBox {
+  options: Record<Option, boolean>
+  display: Display
+  /** Room added on the left and top so children stay inside. */
+  extraLeft: number
+  extraTop: number
+  children: ChildBox[]
+}
+
+/** The Stage and its boxes. Boxes nest one level deep. */
+export interface Scene {
+  display: Display
+  boxes: ParentBox[]
+}
+
+export const sizeLimits = {
+  parent: { width: [120, 1200], height: [80, 1200] },
+  child: { width: [48, 900], height: [40, 900] },
+} as const
+
+/** Browsers store z-index as a 32-bit integer. */
+export const maxZIndex = 2147483647
+export const maxStickyTop = 1000
+
+export type FoundBox =
+  { box: ParentBox; parent: null } | { box: ChildBox; parent: ParentBox }
+
+export function findBox(scene: Scene, id: string): FoundBox | undefined {
+  for (const parent of scene.boxes) {
+    if (parent.id === id) return { box: parent, parent: null }
+    const child = parent.children.find((box) => box.id === id)
+    if (child) return { box: child, parent }
+  }
+  return undefined
+}

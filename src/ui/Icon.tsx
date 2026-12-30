@@ -1,4 +1,4 @@
-import { icons, type IconName } from './icons'
+import { icons, type IconName } from './icons.ts'
 
 const sizes: Partial<Record<IconName, number>> = {
   logo: 20,
