@@ -13,7 +13,7 @@ Boxes nest one level deep. An `absolute` child only makes sense if its parent ca
 **Non-Goals:**
 
 - Moving boxes between parents, which comes in `10-add-layer-tree`.
-- View controls in the toolbar, which come in `13-add-3d-and-zoom`.
+- View controls in the toolbar, which come in `15-add-3d-and-zoom`.
 
 ## Decisions
 
