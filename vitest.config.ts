@@ -19,7 +19,7 @@ export default mergeConfig(
           test: {
             name: 'components',
             include: ['src/**/*.test.tsx'],
-            setupFiles: ['src/testing/setup-components.ts'],
+            setupFiles: ['src/__tests__/setup-components.ts'],
             browser: {
               enabled: true,
               headless: true,

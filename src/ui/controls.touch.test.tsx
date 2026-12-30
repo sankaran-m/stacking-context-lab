@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
-import { AllControls } from './testing/AllControls.tsx'
+import { AllControls } from './__tests__/AllControls.tsx'
 
 it('controls are at least 40px high on touch devices', async () => {
   await render(<AllControls />)

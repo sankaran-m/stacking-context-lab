@@ -105,7 +105,7 @@ describe('the English catalogue', () => {
   it('has no unused texts', () => {
     const code = readdirSync('src', { recursive: true, encoding: 'utf8' })
       .filter(
-        (file) => /\.tsx?$/.test(file) && !/\.test\.|testing\//.test(file),
+        (file) => /\.tsx?$/.test(file) && !/\.test\.|__tests__\//.test(file),
       )
       .map((file) => readFileSync(`src/${file}`, 'utf8'))
       .join('\n')

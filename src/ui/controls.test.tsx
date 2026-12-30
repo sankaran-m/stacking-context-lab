@@ -3,10 +3,10 @@ import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { i18n } from '../i18n/i18n.ts'
 import { pseudoLanguage } from '../i18n/pseudo.ts'
-import { findPlainEnglish } from '../i18n/testing/find-plain-english.ts'
-import { readStacking } from '../stage/testing/read-stacking.ts'
+import { findPlainEnglish } from '../i18n/__tests__/find-plain-english.ts'
+import { readStacking } from '../stage/__tests__/read-stacking.ts'
 import { closeMessage, showMessage } from './messages.ts'
-import { AllControls } from './testing/AllControls.tsx'
+import { AllControls } from './__tests__/AllControls.tsx'
 
 afterEach(() => {
   closeMessage()

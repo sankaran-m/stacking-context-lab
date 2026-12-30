@@ -31,6 +31,6 @@
     "e2e",
     "src/**/*.test.ts",
     "src/**/*.test.tsx",
-    "src/**/testing"
+    "src/**/__tests__"
   ]
 }

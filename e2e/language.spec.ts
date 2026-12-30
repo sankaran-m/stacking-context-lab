@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { findPlainEnglish } from '../src/i18n/testing/find-plain-english.ts'
+import { findPlainEnglish } from '../src/i18n/__tests__/find-plain-english.ts'
 
 test('every text comes from the catalogue', async ({ page }) => {
   await page.goto('./?lang=en-XA')

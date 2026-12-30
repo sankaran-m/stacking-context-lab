@@ -42,7 +42,7 @@ e2e/         Browser tests of the whole app
 openspec/    Specs, design files and the roadmap
 ```
 
-Unit and component tests sit next to the file they test. `*.test.ts` runs in Node, and `*.test.tsx` renders the component in a real browser. Helpers for tests are in `testing/` folders.
+Unit and component tests sit next to the file they test. `*.test.ts` runs in Node, and `*.test.tsx` renders the component in a real browser. Helpers for tests are in `__tests__/` folders.
 
 ## The one rule
 

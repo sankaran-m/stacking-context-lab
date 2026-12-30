@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { child, parent, scene, startingScene } from './testing/build-scene.ts'
+import { child, parent, scene, startingScene } from './__tests__/build-scene.ts'
 import {
   comparePaint,
   findComparison,
@@ -8,8 +8,8 @@ import {
   stackBoxes,
 } from './paint-order.ts'
 import type { Scene } from './scene.ts'
-import { runCases, sceneCases } from './testing/expected-results.ts'
-import { toScene } from './testing/scene-from-case.ts'
+import { runCases, sceneCases } from './__tests__/expected-results.ts'
+import { toScene } from './__tests__/scene-from-case.ts'
 
 function stack(input: Scene) {
   const boxes = stackBoxes(input)
