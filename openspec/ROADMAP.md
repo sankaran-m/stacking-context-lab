@@ -1,6 +1,6 @@
 # Roadmap
 
-Stacking Context Lab is built in 18 changes. Each one depends on the one before it, and can be reviewed, built, tested and archived separately. After each change the app runs and all its checks pass.
+Stacking Context Lab is built in 20 changes. Each one depends on the one before it, and can be reviewed, built, tested and archived separately. After each change the app runs and all its checks pass.
 
 | #   | Change                    | What it adds                                                                             | Specs                                   |
 | --- | ------------------------- | ---------------------------------------------------------------------------------------- | --------------------------------------- |
@@ -22,6 +22,8 @@ Stacking Context Lab is built in 18 changes. Each one depends on the one before 
 | 16  | `add-3d-and-zoom`         | 3D view, stacking-context outlines, zoom                                                 | `stage-views`                           |
 | 17  | `add-export`              | Copy CSS or a whole page; final checks on the complete app                               | `code-export`                           |
 | 18  | `publish-to-github-pages` | The public site, published when every check passes                                       | `site-publishing`                       |
+| 19  | `add-portal`              | Child boxes rendered into the Stage canvas via a portal, while keeping page `z-index`    | `portal`                                |
+| 20  | `add-context-menu`        | Right-click and keyboard context menus for boxes, layer rows and the Stage               | `context-menu`                          |
 
 `design/` holds the visual design, the intended screens and the expected results that the tests use.
 
