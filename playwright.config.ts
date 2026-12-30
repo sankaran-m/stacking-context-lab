@@ -20,8 +20,9 @@ export const productionProject = {
   testIgnore: ['language.spec.ts', 'perf/**', 'screens/**'],
   use: { ...desktop, baseURL: url(production) },
 }
+const serverBuild = process.env.SKIP_BUILD ? '' : 'npm run build && '
 export const productionServer = {
-  command: `npm run build && ${serve(production)}`,
+  command: `${serverBuild}${serve(production)}`,
   url: url(production),
 }
 
