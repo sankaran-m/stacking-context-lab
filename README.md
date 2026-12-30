@@ -69,3 +69,13 @@ The Stage shows real CSS, painted by the browser, with one exception: the top la
 ## Specs
 
 Work follows [OpenSpec](https://github.com/Fission-AI/OpenSpec). [`openspec/ROADMAP.md`](openspec/ROADMAP.md) lists the changes in order.
+
+## Publishing
+
+[`.github/workflows/pages.yml`](.github/workflows/pages.yml) runs `npm run check`, builds `dist/`, and publishes to GitHub Pages on pushes to `main` or when started manually from the Actions tab. A failing check skips publishing.
+
+To enable it in a GitHub repository:
+
+1. Open **Settings -> Pages -> Source** and select **GitHub Actions**.
+2. Push to `main` (or trigger **Publish to GitHub Pages** manually).
+3. Copy the published URL from the workflow run summary into this section once the first deploy succeeds.
