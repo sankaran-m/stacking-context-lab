@@ -20,6 +20,7 @@ import {
   addChild,
   deleteBox,
   duplicateBox,
+  moveLayer,
 } from '../state/box-commands.ts'
 import { commit, select } from '../state/commands.ts'
 import { store } from '../state/store.ts'
@@ -48,10 +49,10 @@ function act(scene: Scene, { action }: ActionCase) {
     const { box, handle, shift } = action
     return resizeBox(scene, box, handle, { x, y }, geometry, !shift)
   }
-  throw new Error(`${action.type} is not built yet`)
+  throw new Error(`${action.type} is not a move or a resize`)
 }
 
-/** Runs a recorded action that adds or removes boxes, the way the interface does. */
+/** Runs a recorded action that adds, removes or moves layers, the way the interface does. */
 function manage({ action }: ActionCase) {
   if (action.type === 'duplicate') duplicateBox(action.box)
   else if (action.type === 'delete') deleteBox(action.box)
@@ -59,7 +60,9 @@ function manage({ action }: ActionCase) {
   else if (action.type === 'addChild') {
     select(action.to)
     repeat(action.times, () => addChild(store.get().view.selected!))
-  } else throw new Error(`${action.type} does not add or remove a box`)
+  } else if (action.type === 'reparent') {
+    moveLayer(action.box, { side: 'inside', target: action.to })
+  } else throw new Error(`${action.type} is not built yet`)
 }
 
 function repeat(times: number, act: () => void) {
@@ -77,6 +80,8 @@ function sceneByName(): Scene {
       ...box,
       id: box.name,
       children: box.children.map((child) => ({ ...child, id: child.name })),
+      // The recorded scenes do not say which boxes have the fill of a child.
+      solid: undefined,
     })),
   }
 }
@@ -127,6 +132,7 @@ describe('Recorded cases', () => {
     ['delete', 5],
     ['addBox', 1],
     ['addChild', 2],
+    ['reparent', 31],
   ] as const)(
     'matches every recorded %s, all %s of them',
     async (type, count) => {
@@ -135,13 +141,15 @@ describe('Recorded cases', () => {
       expect(cases).toHaveLength(count)
       for (const expected of cases) {
         changeScene(toScene(expected.scene))
+        select(null)
         manage(expected)
         expect(sceneByName(), expected.case).toEqual(toScene(expected.result))
         expect(
           differences(expected.positions, positionsByName(), 1),
           expected.case,
         ).toEqual([])
-        expect(nameOf(store.get().view.selected!), expected.case).toBe(
+        const { selected } = store.get().view
+        expect(selected && nameOf(selected), expected.case).toBe(
           expected.selected,
         )
         expect(findContexts(getCanvas()), expected.case).toEqual(

@@ -1,4 +1,4 @@
-import { act } from 'react'
+import { flushSync } from 'react-dom'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import App from '../App.tsx'
@@ -31,5 +31,5 @@ export async function renderApp({
 
 /** Changes the scene. The browser has the new layout when this returns. */
 export function changeScene(scene: Scene) {
-  act(() => store.set({ scene, history: startHistory(scene) }))
+  flushSync(() => store.set({ scene, history: startHistory(scene) }))
 }

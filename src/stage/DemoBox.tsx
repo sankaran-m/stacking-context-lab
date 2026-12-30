@@ -33,6 +33,7 @@ export function DemoBox({ stacked, boxes }: DemoBoxProps) {
         data-box={box.id}
         data-color={box.color}
         data-kind={isParent ? 'parent' : 'child'}
+        data-solid={isParent && !box.solid ? undefined : ''}
       >
         <BoxLabel stacked={stacked} />
         {isParent && (

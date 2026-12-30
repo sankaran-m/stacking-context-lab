@@ -9,12 +9,18 @@ const view: View = {
   panelsHidden: true,
   inspectorWidth: 336,
   tab: 'layers',
+  folded: ['A'],
 }
 const saved = {
   scene: scene(
     [
       parent('A', { zIndex: null, extraLeft: 12.5, children: [child('C')] }),
-      parent('B', { x: -40, zIndex: -2147483647, options: ['filter'] }),
+      parent('B', {
+        x: -40,
+        zIndex: -2147483647,
+        options: ['filter'],
+        solid: true,
+      }),
     ],
     'flex',
   ),
@@ -79,17 +85,20 @@ describe('readSaved', () => {
         .map((wrong) => `${path.join('.')} = ${JSON.stringify(wrong)}`),
     )
     // Levels may be any number up to 2147483647. A view without any known setting is as good as
-    // one that was never saved.
+    // one that was never saved, and an unknown box in the list of folded ones changes nothing.
     expect(accepted).toEqual([
       'scene.boxes.0.zIndex = 1000000000',
       'scene.boxes.0.children.0.zIndex = 1000000000',
       'scene.boxes.1.zIndex = 1000000000',
       'view = {"wrong":true}',
+      'view.folded = ["wrong"]',
     ])
   })
 
   it('ignores a scene with a missing value', () => {
-    const inScene = paths.filter(([group]) => group === 'scene')
+    const inScene = paths.filter(
+      ([group, ...rest]) => group === 'scene' && rest.at(-1) !== 'solid',
+    )
     const accepted = inScene
       // Removing an item from a list leaves a gap, which JSON writes as null.
       .filter((path) => read(replace(path, undefined)) !== null)
@@ -110,7 +119,7 @@ describe('readSaved', () => {
     expect(read(replace(path, value))).toBeNull()
   })
 
-  it.each(['panelsHidden', 'inspectorWidth', 'tab'] as const)(
+  it.each(['panelsHidden', 'inspectorWidth', 'tab', 'folded'] as const)(
     'uses the default for %s when it was never saved',
     (setting) => {
       const defaults = createState(zIndexTrap).view

@@ -23,6 +23,8 @@ export interface View {
   inspectorWidth: number
   /** The panel shown under the Stage in the narrow layout. */
   tab: PanelTab
+  /** Boxes whose children are hidden in the layer tree. */
+  folded: string[]
 }
 
 export const panelTabs = ['layers', 'properties', 'explain'] as const
@@ -33,6 +35,8 @@ export interface Session {
   helpOpen: boolean
   /** What the pointer is doing on the Stage: moving a box, or pulling one of its handles. */
   gesture: 'move' | Handle | null
+  /** The box whose row in the layer tree is under the pointer. */
+  pointed: string | null
 }
 
 export const defaultInspectorWidth = 316
@@ -46,8 +50,9 @@ export function createState({ scene, selected }: SceneFile): AppState {
       panelsHidden: false,
       inspectorWidth: defaultInspectorWidth,
       tab: 'explain',
+      folded: [],
     },
-    session: { geometry: null, helpOpen: false, gesture: null },
+    session: { geometry: null, helpOpen: false, gesture: null, pointed: null },
   }
 }
 

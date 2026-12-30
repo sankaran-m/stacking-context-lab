@@ -1,6 +1,6 @@
 import { flushSync } from 'react-dom'
 import { assertDefined } from '../engine/assert-defined.ts'
-import type { Geometry, Vector } from '../engine/geometry.ts'
+import { edgesOf, type Geometry, type Vector } from '../engine/geometry.ts'
 import { giveBackRoom } from '../engine/growth.ts'
 import { moveBox } from '../engine/move.ts'
 import { changeBox, findBox, type Scene } from '../engine/scene.ts'
@@ -64,7 +64,9 @@ function restore(step: (history: History) => History) {
   const history = step(store.get().history)
   draw({ scene: history.present, history })
   const { selected } = store.get().view
-  if (selected !== null && !findBox(history.present, selected)) select(null)
+  select(
+    selected !== null && findBox(history.present, selected) ? selected : null,
+  )
 }
 
 let stopGesture = () => {}
@@ -90,8 +92,25 @@ export function cancelGesture() {
   changeSession({ gesture: null })
 }
 
+/** Selects a box, or the Stage with null. The row of the box is never left in a folded parent. */
 export function select(id: string | null) {
-  if (store.get().view.selected !== id) changeView({ selected: id })
+  const { scene, view } = store.get()
+  const parent = id === null ? null : findBox(scene, id)?.parent
+  if (parent && view.folded.includes(parent.id)) fold(parent.id, false)
+  if (view.selected !== id) changeView({ selected: id })
+}
+
+/** Hides or shows the children of a box in the layer tree. */
+export function fold(id: string, isFolded: boolean) {
+  const { scene, view } = store.get()
+  const others = view.folded.filter((folded) => folded !== id)
+  const { selected } = view
+  const hidesSelected =
+    isFolded && selected !== null && findBox(scene, selected)?.parent?.id === id
+  changeView({
+    folded: isFolded ? [...others, id] : others,
+    selected: hidesSelected ? id : selected,
+  })
 }
 
 export function nudge(id: string, by: Vector) {
@@ -104,4 +123,18 @@ export function makeRelative(id: string) {
   const { scene } = store.get()
   if (!findBox(scene, id)) return
   commit(changeBox(scene, id, { position: 'relative', x: 0, y: 0 }))
+}
+
+/** Moves a box that holds still fully into the visible part of the Stage. */
+export function bringBack(id: string) {
+  const { scene } = store.get()
+  if (!findBox(scene, id)) return
+  const geometry = readGeometry()
+  const { left, top, right, bottom } = edgesOf(geometry.boxes, id)
+  const { frame } = geometry
+  const by = {
+    x: Math.max(frame.left - left, Math.min(0, frame.right - right)),
+    y: Math.max(frame.top - top, Math.min(0, frame.bottom - bottom)),
+  }
+  commit(moveBox(scene, id, by, geometry))
 }

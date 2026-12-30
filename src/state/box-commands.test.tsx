@@ -17,6 +17,8 @@ import {
   addChild,
   deleteBox,
   duplicateBox,
+  moveLayer,
+  rename,
   reorderBox,
 } from './box-commands.ts'
 import { nudge, redo, undo } from './commands.ts'
@@ -231,12 +233,61 @@ describe('Box commands', () => {
     })
   })
 
+  describe('moveLayer', () => {
+    it('explains why a box with children cannot go inside another', async () => {
+      moveLayer('card', { side: 'inside', target: 'header' })
+      const reason =
+        'Card has children of its own, so it can’t go inside another box'
+      await expect.element(page.getByText(reason)).toBeVisible()
+      expect(getScene()).toBe(zIndexTrap.scene)
+    })
+
+    it('explains that a child cannot have children', async () => {
+      moveLayer('header', { side: 'inside', target: 'modal' })
+      const reason = 'Boxes can only be nested one level deep'
+      await expect.element(page.getByText(reason)).toBeVisible()
+      expect(getScene()).toBe(zIndexTrap.scene)
+    })
+
+    it('says nothing when only the order changes', () => {
+      moveLayer('header', { side: 'after', target: 'section-2' })
+      expect(namesOnStage().at(-1)).toBe('Header')
+      expect(countSteps()).toBe(1)
+      expect(page.getByText(/ moved /).elements()).toEqual([])
+    })
+
+    it.each([
+      ['itself', 'header', 'header'],
+      ['a box that is gone', 'header', 'missing'],
+      ['nothing, as a box that is gone', 'missing', 'header'],
+    ])('does nothing for a place beside %s', (_, id, target) => {
+      moveLayer(id, { side: 'after', target })
+      expect(getScene()).toBe(zIndexTrap.scene)
+    })
+  })
+
+  describe('rename', () => {
+    it.each([
+      ['  Nav ', 'Nav'],
+      ['', 'Untitled'],
+      ['   ', 'Untitled'],
+      ['x'.repeat(41), 'x'.repeat(40)],
+    ])('turns "%s" into the name "%s"', (typed, name) => {
+      rename('header', typed)
+      expect(readBox('header').name).toBe(name)
+    })
+  })
+
   it.each([
     ['adding a box', addBox],
     ['adding a child', () => addChild('section-1')],
     ['duplicating', () => duplicateBox('card')],
     ['deleting', () => deleteBox('header')],
     ['reordering', () => reorderBox('card', 1)],
+    [
+      'moving a child out',
+      () => moveLayer('modal', { side: 'inside', target: null }),
+    ],
   ])('adds no stacking context of its own when %s', (_, act) => {
     act()
     expect(getScene()).not.toBe(zIndexTrap.scene)

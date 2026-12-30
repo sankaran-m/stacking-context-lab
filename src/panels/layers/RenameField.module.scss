@@ -1,0 +1,20 @@
+@use '../../styles/mixins' as *;
+
+.field {
+  flex: 1;
+  width: 0;
+  min-width: 40px;
+  height: calc(var(--control-height) - 6px);
+  margin-left: -5px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 4px;
+  outline: none;
+  background: var(--background);
+  box-shadow: 0 0 0 1.5px var(--ring);
+
+  @include touch {
+    // Phones zoom in on fields with smaller text.
+    font-size: 16px;
+  }
+}

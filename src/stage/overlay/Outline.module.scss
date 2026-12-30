@@ -1,0 +1,12 @@
+.area {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.outline {
+  position: absolute;
+  outline: 1.5px solid var(--ring);
+}

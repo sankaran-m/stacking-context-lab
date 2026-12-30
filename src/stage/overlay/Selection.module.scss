@@ -1,18 +1,5 @@
 @use '../../styles/mixins' as *;
 
-.area {
-  position: absolute;
-  top: 0;
-  left: 0;
-  overflow: clip;
-  pointer-events: none;
-}
-
-.outline {
-  position: absolute;
-  outline: 1.5px solid var(--ring);
-}
-
 // The white square in the middle is 8px. The rest is room for the pointer.
 .handle {
   position: absolute;

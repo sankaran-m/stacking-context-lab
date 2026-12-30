@@ -1,9 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { findBox } from '../engine/scene.ts'
+import { page } from 'vitest/browser'
+import { changeBox, findBox } from '../engine/scene.ts'
 import { zIndexTrap } from '../scenes/z-index-trap.ts'
 import { getBox } from '../test/interact.ts'
 import { renderApp } from '../test/render-app.tsx'
-import { commit, makeRelative, nudge, undo } from './commands.ts'
+import {
+  bringBack,
+  commit,
+  fold,
+  makeRelative,
+  nudge,
+  select,
+  undo,
+} from './commands.ts'
 import { store } from './store.ts'
 
 const readBox = (id: string) => findBox(store.get().scene, id)!.box
@@ -54,6 +63,65 @@ describe('Commands', () => {
       expect(readBox('section-1').position).toBe('relative')
       undo()
       expect(store.get().scene).toBe(zIndexTrap.scene)
+    })
+  })
+
+  describe('bringBack', () => {
+    const place = (x: number, y: number) => {
+      const { scene } = store.get()
+      commit(changeBox(scene, 'header', { x, y }))
+    }
+
+    // The frame is 880 × 852px and Header 600 × 96px.
+    it.each([
+      [2000, 24, 280, 24],
+      [-700, -500, 0, 0],
+      [40, 900, 40, 756],
+      [40, 24, 40, 24],
+    ])('moves a box from %s, %s to %s, %s', (x, y, left, top) => {
+      place(x, y)
+      bringBack('header')
+      expect(readBox('header')).toMatchObject({ x: left, y: top })
+    })
+
+    it('shows the start of a box that is larger than the window', async () => {
+      await page.viewport(390, 844)
+      place(2000, 24)
+      await expect
+        .poll(() => store.get().session.geometry!.frame.right)
+        .toBe(390)
+      bringBack('header')
+      expect(readBox('header').x).toBe(0)
+    })
+  })
+
+  describe('fold', () => {
+    const readFolded = () => store.get().view.folded
+
+    it('folds and opens a box', () => {
+      fold('card', true)
+      expect(readFolded()).toEqual(['card'])
+      fold('card', false)
+      expect(readFolded()).toEqual([])
+    })
+
+    it('opens a folded box when its child is selected', () => {
+      fold('card', true)
+      select('modal')
+      expect(readFolded()).toEqual([])
+    })
+
+    it('opens a folded box when undo brings back its selected child', () => {
+      const { scene } = store.get()
+      select('modal')
+      const [, card] = scene.boxes
+      commit({ ...scene, boxes: [card!] })
+      undo()
+      fold('card', true)
+      store.set({ view: { ...store.get().view, selected: 'modal' } })
+      nudge('card', { x: 4, y: 0 })
+      undo()
+      expect(readFolded()).toEqual([])
     })
   })
 

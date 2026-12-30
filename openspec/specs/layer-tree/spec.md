@@ -1,10 +1,10 @@
-# Spec Delta
+# layer-tree Specification
 
 ## Purpose
 
 Defines the Layers panel: a list of all boxes in DOM order that users can navigate, fold, rename, reorder and re-parent by mouse or keyboard.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Layer list
 
@@ -105,7 +105,7 @@ A child moved out to the Stage SHALL become a top-level box of at least 120 × 8
 
 ### Requirement: Finding a box from its row
 
-Pointing at a row SHALL outline its box on the Stage. Selecting a row SHALL scroll the Stage to its box if needed, leaving 40px above and to the left. Selecting a box on the Stage SHALL scroll its row into view. If the box is held outside the visible frame, a message SHALL offer "Bring it back".
+Pointing at a row SHALL outline its box on the Stage. Selecting a row SHALL scroll the Stage to its box if needed, leaving 40px above and to the left. Selecting a box on the Stage SHALL scroll its row into view. If no part of the box is inside the visible frame and scrolling cannot reach it, a message SHALL offer "Bring it back". For a child that its parent holds, the message SHALL name the parent and bring that back.
 
 #### Scenario: Fixed box out of view
 
@@ -123,7 +123,7 @@ The panel SHALL offer an "Add a box" button, and rows for top-level boxes "Add a
 
 ### Requirement: Shortcuts on rows
 
-Delete or Backspace on a row SHALL delete the box and move focus to the newly selected row. `[` and `]` SHALL reorder the box and keep focus on its row.
+Delete or Backspace on a row SHALL delete the box and move focus to the newly selected row. `[` and `]` SHALL reorder the box and keep focus on its row. After Ctrl+D, focus SHALL move to the row of the copy.
 
 #### Scenario: Delete from the tree
 

@@ -1,21 +1,7 @@
-import type { ChildBox, ParentBox } from '../engine/scene.ts'
+import { plainParent, type ChildBox, type ParentBox } from '../engine/scene.ts'
 import type { SceneFile } from './scene-file.ts'
 
-const noOptions = {
-  isolation: false,
-  opacity: false,
-  transform: false,
-  filter: false,
-}
-
-const parentDefaults = {
-  stickyTop: 0,
-  options: noOptions,
-  display: 'block',
-  extraLeft: 0,
-  extraTop: 0,
-  children: [],
-} satisfies Partial<ParentBox>
+const parentDefaults = { ...plainParent, stickyTop: 0 }
 
 const modal: ChildBox = {
   id: 'modal',

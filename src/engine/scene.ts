@@ -53,7 +53,23 @@ export interface ParentBox extends ChildBox {
   extraLeft: number
   extraTop: number
   children: ChildBox[]
+  /** Keeps the solid fill of a child after it was moved out of its parent. */
+  solid?: boolean
 }
+
+/** What every box on the Stage starts with, beside the values it shares with a child. */
+export const plainParent = {
+  options: {
+    isolation: false,
+    opacity: false,
+    transform: false,
+    filter: false,
+  },
+  display: 'block',
+  extraLeft: 0,
+  extraTop: 0,
+  children: [],
+} satisfies Partial<ParentBox>
 
 /** The Stage and its boxes. Boxes nest one level deep. */
 export interface Scene {

@@ -149,6 +149,7 @@ const isParent = hasShape<ParentBox>({
   extraLeft: isRoom,
   extraTop: isRoom,
   children: (value) => Array.isArray(value) && value.every(isChild),
+  solid: (value) => value === undefined || isBoolean(value),
 })
 
 function isScene(value: unknown): value is Scene {
@@ -166,4 +167,5 @@ const viewChecks: Checks<View> = {
   panelsHidden: isBoolean,
   inspectorWidth: isSize,
   tab: isOneOf(panelTabs),
+  folded: (value) => Array.isArray(value) && value.every(isText),
 }

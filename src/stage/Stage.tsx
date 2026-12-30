@@ -15,6 +15,7 @@ import { findBoxId } from './box-elements.ts'
 import { DemoBox } from './DemoBox.tsx'
 import { explainStaticBox, startMove, startResize } from './gestures.ts'
 import { layOutStage, measureStage } from './lay-out-stage.ts'
+import { Outline } from './overlay/Outline.tsx'
 import { Selection } from './overlay/Selection.tsx'
 import { stageShortcuts } from './stage-shortcuts.ts'
 import styles from './Stage.module.scss'
@@ -28,6 +29,7 @@ export function Stage() {
   const scene = useApp((state) => state.scene)
   const selected = useApp((state) => state.view.selected)
   const isMoving = useApp((state) => state.session.gesture === 'move')
+  const pointed = useApp((state) => state.session.pointed)
   const frame = useRef<HTMLDivElement>(null)
   const scroller = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLDivElement>(null)
@@ -107,6 +109,16 @@ export function Stage() {
     nudge(id, { x: direction.x * distance, y: direction.y * distance })
   }
 
+  const underPointer =
+    pointed === null || pointed === selected
+      ? undefined
+      : findBox(scene, pointed)
+  const isPointedPinned =
+    underPointer !== undefined &&
+    isPinned(underPointer.box, underPointer.parent)
+  const pointedOutline = underPointer && (
+    <Outline id={underPointer.box.id} pinned={isPointedPinned} part="pointed" />
+  )
   const isSelectionPinned =
     selection !== undefined && isPinned(selection.box, selection.parent)
   const outline = selection && (
@@ -131,6 +143,7 @@ export function Stage() {
       <div
         ref={scroller}
         className={styles.scroller}
+        data-part="scroller"
         role="region"
         aria-label={text('stage.region')}
         tabIndex={0}
@@ -158,8 +171,10 @@ export function Stage() {
               <DemoBox key={stacked.box.id} stacked={stacked} boxes={boxes} />
             ))}
         </div>
+        {!isPointedPinned && pointedOutline}
         {!isSelectionPinned && outline}
       </div>
+      {isPointedPinned && pointedOutline}
       {isSelectionPinned && outline}
     </div>
   )

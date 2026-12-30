@@ -20,7 +20,7 @@
       border-color: var(--box-#{$color}-border);
       background: var(--box-#{$color}-soft);
 
-      &[data-kind='child'] {
+      &[data-solid] {
         background: var(--box-#{$color}-solid);
       }
     }

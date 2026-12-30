@@ -3,6 +3,7 @@ import { findAnchor } from './containing-block.ts'
 import type { Edges, Vector } from './geometry.ts'
 import {
   boxColors,
+  plainParent,
   type BoxColor,
   type ChildBox,
   type ParentBox,
@@ -41,16 +42,7 @@ export function newBox(
       width: 200,
       height: 200,
       stickyTop: 0,
-      options: {
-        isolation: false,
-        opacity: false,
-        transform: false,
-        filter: false,
-      },
-      display: 'block',
-      extraLeft: 0,
-      extraTop: 0,
-      children: [],
+      ...plainParent,
     },
     offset: { x: 80 + 44 * step, y: 60 + 36 * step },
   }

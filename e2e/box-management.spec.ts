@@ -4,9 +4,10 @@ import { parent, scene } from '../tests/helpers/build-scene.ts'
 import { openScene, readSaved } from './helpers/saved-data.ts'
 import { box, readBox, readSelected, stage } from './helpers/stage-page.ts'
 
-const addBox = (page: Page) => page.getByRole('button', { name: 'Add a box' })
+const addBox = (page: Page) =>
+  page.getByRole('toolbar').getByRole('button', { name: 'Add a box' })
 const addChild = (page: Page) =>
-  page.getByRole('button', { name: /^Add a child/ })
+  page.getByRole('toolbar').getByRole('button', { name: /^Add a child/ })
 const message = (page: Page, text: string) =>
   page.getByRole('region', { name: 'Messages' }).getByText(text)
 

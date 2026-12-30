@@ -1,0 +1,16 @@
+@use '../../styles/box-colors' as *;
+
+.marker {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid;
+  border-radius: 3px;
+
+  @each $color in $box-colors {
+    &[data-color='#{$color}'] {
+      border-color: var(--box-#{$color}-border);
+      background: var(--box-#{$color}-solid);
+    }
+  }
+}

@@ -1,0 +1,160 @@
+@use '../../styles/mixins' as *;
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: var(--control-height);
+  padding: 0 8px 0 4px;
+  border-radius: var(--radius-control);
+  cursor: default;
+  user-select: none;
+
+  &[aria-level='2'] {
+    padding-left: 20px;
+  }
+
+  &[aria-level='3'] {
+    padding-left: 54px;
+  }
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+
+  @include can-hover {
+    &:hover {
+      background: var(--accent);
+    }
+  }
+
+  &[aria-selected='true'] {
+    background: var(--selection-soft);
+  }
+
+  &[data-dragged] {
+    opacity: 0.45;
+  }
+
+  // Shows which rows belong to the box above them.
+  &[data-rail]::before {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 43px;
+    border-left: 1px solid var(--border);
+    content: '';
+  }
+
+  &[data-rail='context']::before {
+    left: 42.5px;
+    border-left: 2px solid var(--context);
+  }
+
+  &[data-drop='inside'] {
+    box-shadow: inset 0 0 0 2px var(--ring);
+  }
+
+  &[data-drop]:not([data-drop='inside'])::after {
+    position: absolute;
+    right: 0;
+    bottom: -1px;
+    left: 20px;
+    height: 2px;
+    background: var(--ring);
+    content: '';
+  }
+
+  &[data-drop='before']::after {
+    top: -1px;
+  }
+
+  &[aria-level='3']:not([data-drop='afterParent'])::after {
+    left: 54px;
+  }
+}
+
+.arrow {
+  flex: none;
+  width: 12px;
+}
+
+.fold {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin: 0 -4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted-foreground);
+
+  svg {
+    @include motion {
+      transition: rotate 0.12s;
+    }
+  }
+
+  &[data-open] svg {
+    rotate: 90deg;
+  }
+
+  @include touch {
+    width: 28px;
+    height: 40px;
+    margin: 0 -8px;
+  }
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.context,
+.trapped {
+  display: flex;
+  flex: none;
+}
+
+.context {
+  color: var(--context);
+}
+
+.trapped {
+  color: var(--covered);
+}
+
+.add {
+  --control-height: 22px;
+
+  // At the edge of the row, where nobody clicks to select it.
+  display: none;
+  flex: none;
+  margin-right: -6px;
+  color: var(--muted-foreground);
+
+  @include touch {
+    --control-height: 34px;
+  }
+
+  .row[aria-selected='true'] & {
+    display: block;
+  }
+
+  @include can-hover {
+    .row:hover & {
+      display: block;
+    }
+  }
+}
+
+.values {
+  flex: none;
+  margin-left: auto;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
