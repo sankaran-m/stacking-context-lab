@@ -27,7 +27,7 @@ Stacking Context Lab is built in 18 changes. Each one depends on the one before 
 
 ## Scenarios
 
-The scenes planned for `13-add-scenarios` (1 to 8), `14-add-clipping` (9) and `15-add-top-layer` (10). The starting scene stays as the introduction. The proposals for these changes still have to be written and approved.
+The scenes planned for `13-add-scenarios` (1 to 8), `14-add-clipping` (9) and `15-add-top-layer` (10). The starting scene stays as the introduction. The design of each change lists the exact boxes, what users try first and which changes solve the scene. The scenes and these changes were tried in a browser. The proposals still have to be approved.
 
 | #   | What the developer sees                                            | What they learn to choose                                                                         |
 | --- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
@@ -42,7 +42,12 @@ The scenes planned for `13-add-scenarios` (1 to 8), `14-add-clipping` (9) and `1
 | 9   | A menu is cut off at the edge of its panel                         | Telling "cut off" from "covered", since no `z-index` fixes it                                     |
 | 10  | A modal and a menu are both trapped in a card                      | When to open a box with `<dialog>` or `popover` instead of raising its `z-index`, and when not to |
 
-A box in the top layer covers everything on the page, whatever its `z-index`, including the panels of the lab. A test in Chromium showed that drawing the demo in an `iframe` prevents this. The design of `15-add-top-layer` has to decide how the Stage uses one.
+A box in the real top layer covers everything on the page, including the panels of the lab. The design of `15-add-top-layer` compares three ways to deal with this and recommends drawing the box last in the Stage frame, with a test that compares it with real dialogs and popovers. It also says what would be a reason to move the Stage into an `iframe` instead.
+
+These changes affect two later ones:
+
+- `16-add-3d-and-zoom`: opening a scene returns to fit, as reset does. Sheets of boxes in the top layer show "top layer" instead of a level.
+- `17-add-export`: the page has the title of the open scene. A box in the top layer becomes a real `<dialog>` or `popover`, which needs `margin: 0`, `overflow: visible`, no maximum size, and one line of script to open it.
 
 ## Working through a change
 
