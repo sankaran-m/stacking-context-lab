@@ -1,7 +1,14 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { runCases, sceneCases } from '../../tests/helpers/expected-results.ts'
 import { findUnusedTexts } from '../../tests/helpers/find-unused-texts.ts'
+import { toScene } from '../../tests/helpers/scene-from-case.ts'
+import { describeZIndex } from '../engine/describe-z-index.ts'
+import { stackBoxes } from '../engine/paint-order.ts'
 import en from './en.json'
+import { toPlainText } from './format.ts'
+import { i18n } from './i18n.ts'
+import type { Message } from './message.ts'
 
 /**
  * Groups whose part of the app does not exist yet. A group leaves this list when all of its
@@ -108,5 +115,21 @@ describe('English catalogue', () => {
   it('lists no finished group as unfinished', () => {
     const unfinished = new Set(unused.map(groupOf))
     expect(notBuiltYet.filter((group) => !unfinished.has(group))).toEqual([])
+  })
+})
+
+describe('English explanations', () => {
+  const text = (message: Message) => toPlainText(i18n, message)
+
+  it('gives the recorded note on z-index for every box', () => {
+    const found = runCases(
+      sceneCases,
+      ({ boxes }) => boxes.map(({ note }) => note),
+      (c) =>
+        stackBoxes(toScene(c.scene)).map((stacked) =>
+          text(describeZIndex(stacked).message),
+        ),
+    )
+    expect(found).toEqual([])
   })
 })
