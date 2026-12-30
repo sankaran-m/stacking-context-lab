@@ -1,3 +1,5 @@
+@use '../../styles/mixins' as *;
+
 .area {
   position: absolute;
   top: 0;
@@ -42,11 +44,33 @@ $handles: (
   w 0 50% ew-resize
 );
 
+// Extends the 22px of a handle to 40px for a finger. It grows away from the box, or along its
+// edge, so the inside of a small box stays free to drag.
+@function reach($position, $outward) {
+  @if $position == $outward {
+    @return -18px;
+  }
+
+  @if $position == 50% {
+    @return -9px;
+  }
+
+  @return 0;
+}
+
 @each $handle, $x, $y, $cursor in $handles {
   .handle[data-handle='#{$handle}'] {
     top: $y;
     left: $x;
     cursor: $cursor;
+
+    @include touch {
+      &::after {
+        position: absolute;
+        inset: reach($y, 0) reach($x, 100%) reach($y, 100%) reach($x, 0);
+        content: '';
+      }
+    }
   }
 }
 

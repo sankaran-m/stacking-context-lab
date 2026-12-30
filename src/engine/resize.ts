@@ -1,4 +1,4 @@
-import type { Edges, Geometry, Vector } from './geometry.ts'
+import { edgesOf, type Edges, type Geometry, type Vector } from './geometry.ts'
 import { neededSize } from './growth.ts'
 import { findLimits, placeBox } from './limits.ts'
 import { findBox, sizeLimits, type ChildBox, type Scene } from './scene.ts'
@@ -39,7 +39,7 @@ export function resizeBox(
   const found = findBox(scene, id)
   if (!found || (by.x === 0 && by.y === 0)) return scene
   const { box } = found
-  const edges = geometry.boxes[id]!
+  const edges = edgesOf(geometry.boxes, id)
   const start = sizeOf(edges)
   const pullsLeft = handle.includes('w')
   const pullsTop = handle.includes('n')

@@ -1,3 +1,4 @@
+@use '../../styles/box-colors' as *;
 @use '../../styles/mixins' as *;
 
 .colors {
@@ -13,7 +14,7 @@
   border-radius: 50%;
   cursor: pointer;
 
-  @each $color in 'gray', 'blue', 'green', 'amber', 'pink', 'purple', 'teal' {
+  @each $color in $box-colors {
     &[data-color='#{$color}'] {
       border-color: var(--box-#{$color}-border);
       background: var(--box-#{$color}-solid);

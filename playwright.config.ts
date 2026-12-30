@@ -11,10 +11,14 @@ const production = 4273
 const withTestLanguage = 4274
 const testBuild = '--outDir node_modules/.test-language-build'
 
+// The ready-made profile claims to be Windows. The app reads the platform to choose between Ctrl
+// and Cmd, so it has to be the real one.
+const desktop = { ...devices['Desktop Chrome'], userAgent: undefined }
+
 export const productionProject = {
   name: 'production',
   testIgnore: ['language.spec.ts', 'perf/**'],
-  use: { ...devices['Desktop Chrome'], baseURL: url(production) },
+  use: { ...desktop, baseURL: url(production) },
 }
 export const productionServer = {
   command: `npm run build && ${serve(production)}`,
@@ -34,7 +38,7 @@ export default defineConfig({
     {
       name: 'test language',
       testMatch: 'language.spec.ts',
-      use: { ...devices['Desktop Chrome'], baseURL: url(withTestLanguage) },
+      use: { ...desktop, baseURL: url(withTestLanguage) },
     },
   ],
   // Vite allows one preview per project unless told otherwise. These two are deliberate.

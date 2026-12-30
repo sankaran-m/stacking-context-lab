@@ -1,4 +1,4 @@
-import type { Geometry, Vector } from './geometry.ts'
+import { edgesOf, type Geometry, type Vector } from './geometry.ts'
 import { findLimits, placeBox } from './limits.ts'
 import { findBox, type Scene } from './scene.ts'
 
@@ -14,7 +14,7 @@ export function moveBox(
 ): Scene {
   const found = findBox(scene, id)
   if (!found || found.box.position === 'static') return scene
-  const { left, top, right, bottom } = geometry.boxes[id]!
+  const { left, top, right, bottom } = edgesOf(geometry.boxes, id)
   const limits = findLimits(found, geometry)
   const x = keepWithin(by.x, limits.left - left, limits.right - right)
   const y = keepWithin(by.y, limits.top - top, limits.bottom - bottom)

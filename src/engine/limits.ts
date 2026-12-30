@@ -1,5 +1,5 @@
 import { isContained, isPinned } from './containing-block.ts'
-import type { Edges, Geometry } from './geometry.ts'
+import { edgesOf, type Edges, type Geometry } from './geometry.ts'
 import { canExtend, childRoom, makeRoom } from './growth.ts'
 import {
   changeBox,
@@ -16,7 +16,7 @@ export function findLimits(
 ): Edges {
   const area = isPinned(box, parent) ? frame : canvas
   if (!parent || !isContained(box, parent)) return area
-  const start = canExtend(parent) ? area : boxes[parent.id]!
+  const start = canExtend(parent) ? area : edgesOf(boxes, parent.id)
   return {
     left: start.left + childRoom.left,
     top: start.top + childRoom.top,
@@ -34,9 +34,10 @@ export function placeBox(
   geometry: Geometry,
 ): Scene {
   const changed = changeBox(scene, id, change)
-  const parent = findBox(changed, id)?.parent
-  if (!parent || !isContained(findBox(changed, id)!.box, parent)) return changed
-  const extended = makeRoom(parent, geometry.boxes[parent.id]!, edges)
+  const found = findBox(changed, id)
+  if (!found?.parent || !isContained(found.box, found.parent)) return changed
+  const { parent } = found
+  const extended = makeRoom(parent, edgesOf(geometry.boxes, parent.id), edges)
   return {
     ...changed,
     boxes: changed.boxes.map((box) => (box === parent ? extended : box)),

@@ -2,7 +2,7 @@ import { expect, test, type Page, type Response } from '@playwright/test'
 import { zIndexTrap } from '../src/scenes/z-index-trap.ts'
 import { expectedContexts } from '../tests/helpers/expected-contexts.ts'
 import { findContexts } from '../tests/helpers/find-contexts.ts'
-import { canvas } from './helpers/stage-page.ts'
+import { box, canvas } from './helpers/stage-page.ts'
 
 const light = 'oklch(1 0 0)'
 const dark = 'oklch(0.1457 0 0)'
@@ -12,6 +12,7 @@ const background = (page: Page) =>
 /** Opens the lab and uses what it has, so that everything it needs is loaded. */
 async function useTheLab(page: Page) {
   await page.goto('./')
+  await expect(box(page, 'card')).toBeVisible()
   await page.keyboard.press('?')
   await expect(page.getByRole('dialog')).toBeVisible()
   await page.keyboard.press('Escape')
@@ -100,6 +101,7 @@ test.describe('Production build', () => {
     page,
   }) => {
     await page.goto('./')
+    await expect(box(page, 'card')).toBeVisible()
     expect(await canvas(page).evaluate(findContexts)).toEqual(
       expectedContexts(zIndexTrap.scene),
     )

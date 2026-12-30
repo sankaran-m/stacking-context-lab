@@ -9,7 +9,8 @@ async function lintScript(file: string, code: string) {
   return results.flatMap((result) => result.messages.map((m) => m.ruleId))
 }
 
-describe('ESLint', () => {
+// The first test loads the types of the whole project, which is slow on a busy computer.
+describe('ESLint', { timeout: 30_000 }, () => {
   describe('Engine', () => {
     it.each([
       "import '../state/store.ts'",
@@ -175,5 +176,27 @@ describe('ESLint', () => {
       const rules = await inVitest(`describe('Example', () => { ${body} })`)
       expect(rules.join()).toMatch(/no-(focused|disabled)-tests/)
     })
+  })
+
+  describe('App code', () => {
+    it('blocks non-null assertions, except in tests', async () => {
+      const code = 'export const first = (list: string[]) => list[0]!\n'
+      const rule = '@typescript-eslint/no-non-null-assertion'
+      expect(await lintScript('src/engine/move.ts', code)).toEqual([rule])
+      expect(await lintScript('src/engine/move.test.ts', code)).toEqual([])
+    })
+
+    it.each(['innerWidth', "matchMedia('(pointer: coarse)')"])(
+      'requires window in front of %s',
+      async (code) => {
+        const file = 'src/shell/TopBar.tsx'
+        const rule = 'no-restricted-globals'
+        const line = (value: string) => `export const read = () => ${value}\n`
+        expect(await lintScript(file, line(code))).toContain(rule)
+        expect(await lintScript(file, line(`window.${code}`))).not.toContain(
+          rule,
+        )
+      },
+    )
   })
 })

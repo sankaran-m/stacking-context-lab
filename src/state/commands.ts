@@ -1,9 +1,11 @@
 import { flushSync } from 'react-dom'
+import { assertDefined } from '../engine/assert-defined.ts'
 import type { Geometry, Vector } from '../engine/geometry.ts'
 import { giveBackRoom } from '../engine/growth.ts'
 import { moveBox } from '../engine/move.ts'
 import { changeBox, findBox, type Scene } from '../engine/scene.ts'
 import { record, stepBack, stepForward, type History } from './history.ts'
+import { isEqual } from './is-equal.ts'
 import {
   changeSession,
   changeView,
@@ -13,9 +15,12 @@ import {
 } from './store.ts'
 
 /** Never call this while React is rendering, only from event handlers and animation frames. */
-function draw(change: Partial<AppState>): Geometry {
+function draw(change: Partial<AppState>) {
   flushSync(() => store.set(change))
-  return store.get().session.geometry!
+}
+
+function readGeometry(): Geometry {
+  return assertDefined(store.get().session.geometry, 'geometry of the Stage')
 }
 
 /**
@@ -23,7 +28,8 @@ function draw(change: Partial<AppState>): Geometry {
  * It is a draft: `commit` finishes it.
  */
 export function probe(scene: Scene): Geometry {
-  return draw({ scene })
+  draw({ scene })
+  return readGeometry()
 }
 
 /**
@@ -34,14 +40,13 @@ export function commit(scene: Scene, tag?: string) {
   cancelGesture()
   const settled = giveBackRoom(scene, probe(scene).boxes)
   const { history } = store.get()
-  const hasChanged = JSON.stringify(settled) !== JSON.stringify(history.present)
   draw(
-    hasChanged
-      ? {
+    isEqual(settled, history.present)
+      ? { scene: history.present }
+      : {
           scene: settled,
           history: record(history, settled, performance.now(), tag),
-        }
-      : { scene: history.present },
+        },
   )
 }
 
@@ -90,8 +95,8 @@ export function select(id: string | null) {
 }
 
 export function nudge(id: string, by: Vector) {
-  const { scene, session } = store.get()
-  commit(moveBox(scene, id, by, session.geometry!), `nudge ${id}`)
+  const { scene } = store.get()
+  commit(moveBox(scene, id, by, readGeometry()), `nudge ${id}`)
 }
 
 /** A static box stays where it is, but `left` and `top` can move it from then on. */

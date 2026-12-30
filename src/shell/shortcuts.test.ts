@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { readKeys, type KeyPress } from './shortcuts.ts'
+import { readKeys, usesCmd, type KeyPress } from './shortcuts.ts'
 
 const press = (
   key: string,
@@ -60,5 +60,33 @@ describe('readKeys', () => {
   it('leaves other combinations with Alt alone', () => {
     expect(onWindows('d', { altKey: true })).toBeNull()
     expect(onMac('ø', { code: 'KeyO', altKey: true })).toBeNull()
+  })
+})
+
+describe('usesCmd', () => {
+  const safari =
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15'
+  const iPhone =
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile/15E148 Safari/604.1'
+  const windows =
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:140.0) Firefox/140.0'
+  const linux = 'Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Firefox/140.0'
+
+  it.each([
+    ['macOS in Chromium', { userAgentData: { platform: 'macOS' } }],
+    ['Safari on a Mac', { userAgent: safari }],
+    ['Safari on an iPhone', { userAgent: iPhone }],
+    ['a Mac that only gives its platform', { platform: 'MacIntel' }],
+  ])('returns true for %s', (_, found) => {
+    expect(usesCmd({ platform: '', userAgent: '', ...found })).toBe(true)
+  })
+
+  it.each([
+    ['Windows in Chromium', { userAgentData: { platform: 'Windows' } }],
+    ['Firefox on Windows', { userAgent: windows }],
+    ['Firefox on Linux', { userAgent: linux }],
+    ['Windows that only gives its platform', { platform: 'Win32' }],
+  ])('returns false for %s', (_, found) => {
+    expect(usesCmd({ platform: '', userAgent: '', ...found })).toBe(false)
   })
 })

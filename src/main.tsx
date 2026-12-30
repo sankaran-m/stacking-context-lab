@@ -2,7 +2,9 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/inter/wght.css'
 import App from './App.tsx'
+import { assertDefined } from './engine/assert-defined.ts'
 import { i18n } from './i18n/i18n.ts'
+import { ErrorBoundary } from './shell/ErrorBoundary.tsx'
 import { connectStorage } from './state/saving.ts'
 import './index.scss'
 
@@ -17,8 +19,11 @@ if (import.meta.env.MODE === 'test-language') {
 
 connectStorage()
 
-createRoot(document.getElementById('root')!).render(
+const root = assertDefined(document.getElementById('root'), 'root element')
+createRoot(root).render(
   <StrictMode>
-    <App />
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
   </StrictMode>,
 )

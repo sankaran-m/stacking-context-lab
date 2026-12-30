@@ -53,6 +53,13 @@ const restrictImports = (...patterns) => ({
   ],
 })
 
+const bareGlobals = [
+  'devicePixelRatio',
+  'innerHeight',
+  'innerWidth',
+  'matchMedia',
+].map((name) => ({ name, message: `Write window.${name}.` }))
+
 // "stops at the edge" and not "should stop at the edge" or "the edge".
 const startsWithVerb = [
   String.raw`^[a-z]+s\b`,
@@ -92,6 +99,7 @@ export default defineConfig([
       },
     },
     rules: {
+      'no-restricted-globals': ['error', ...bareGlobals],
       ...restrictImports(),
     },
   },
@@ -120,6 +128,7 @@ export default defineConfig([
     files: ['src/**/*.{ts,tsx}'],
     ignores: ['src/**/*.test.{ts,tsx}', 'src/test/**'],
     rules: {
+      '@typescript-eslint/no-non-null-assertion': 'error',
       ...restrictImports(noTestCode),
     },
   },
@@ -134,6 +143,7 @@ export default defineConfig([
         'localStorage',
         'navigator',
         'window',
+        ...bareGlobals,
       ],
     },
   },

@@ -57,6 +57,15 @@ function writeStorage(text: string) {
   }
 }
 
+/** Removes what was saved, so the lab starts with the first scene the next time. */
+export function forgetSaved() {
+  try {
+    localStorage.removeItem(storageKey)
+  } catch {
+    // Nothing was saved either.
+  }
+}
+
 /** Checks saved data in full. Returns null if any part of it cannot be used. */
 export function readSaved(text: string | null): SavedData | null {
   const data = parse(text)

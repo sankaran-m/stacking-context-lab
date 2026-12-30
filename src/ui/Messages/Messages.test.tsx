@@ -8,6 +8,10 @@ import { showMessage } from './message-manager.ts'
 const deleted = page.getByText('Card deleted')
 const reset = page.getByText('Scene reset')
 
+/** Waiting moves the fake clock too, so a longer wait would let a message leave by itself. */
+const expectDeletedToClose = () =>
+  expect.element(deleted, { timeout: 1000 }).not.toBeInTheDocument()
+
 describe('Messages', () => {
   const run = vi.fn()
 
@@ -34,7 +38,7 @@ describe('Messages', () => {
   it('replaces the earlier message', async () => {
     showMessage({ key: 'message.sceneReset' })
     await expect.element(reset).toBeVisible()
-    await expect.element(deleted).not.toBeInTheDocument()
+    await expectDeletedToClose()
   })
 
   it('gives a message that replaces another its own 6 seconds', async () => {
@@ -49,14 +53,14 @@ describe('Messages', () => {
 
   it('runs the action once and closes', async () => {
     await page.getByRole('button', { name: 'Undo' }).click()
-    await expect.element(deleted).not.toBeInTheDocument()
+    await expectDeletedToClose()
     expect(run).toHaveBeenCalledOnce()
   })
 
   it('closes with a keyboard, without running the action', async () => {
     focus(page.getByRole('button', { name: 'Dismiss' }))
     await userEvent.keyboard('{Enter}')
-    await expect.element(deleted).not.toBeInTheDocument()
+    await expectDeletedToClose()
     expect(run).not.toHaveBeenCalled()
   })
 

@@ -16,7 +16,18 @@ export interface Shortcut {
   anywhere?: boolean
 }
 
-export const isMac = /Mac|iPhone|iPad/.test(navigator.platform)
+/** Only some browsers have `userAgentData`, so TypeScript does not know it. */
+type Platform = Pick<Navigator, 'platform' | 'userAgent'> & {
+  userAgentData?: { platform?: string }
+}
+
+/** Whether this device uses Cmd in place of Ctrl. */
+export function usesCmd({ platform, userAgent, userAgentData }: Platform) {
+  const name = userAgentData?.platform || userAgent || platform
+  return /\b(mac|iphone|ipad)/i.test(name)
+}
+
+export const isMac = usesCmd(navigator)
 
 const registry = createStore<{ shortcuts: Shortcut[] }>({ shortcuts: [] })
 export const subscribeToShortcuts = registry.subscribe

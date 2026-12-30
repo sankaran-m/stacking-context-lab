@@ -32,7 +32,7 @@ Checked by ESLint.
 
 - `src/engine/` imports only itself, and types from `src/i18n/`.
 - The app never imports from `src/test/`, `tests/` or `e2e/`.
-- `tests/helpers/` imports only `src/engine/` and its own files, so any kind of test can use it.
+- `tests/helpers/` imports only `src/engine/` and its own files, so any kind of test can use it. `find-unused-texts.ts` also reads code with TypeScript, so it works in Node only.
 - `e2e/` never imports from `src/test/`, because that needs Vitest.
 
 ## Tests
@@ -80,6 +80,7 @@ Checked by ESLint, except where noted.
 ### Clean state
 
 - `src/test/setup-components.ts` resets the store, messages, language, timers, mocks and the style of `body` after every component test. Nothing else has to be reset there.
+- With fake timers, `expect.element` moves the clock while it waits. Give it a short `timeout` when something must not leave by itself.
 - A test that changes any other global, such as an event listener, resets it in `afterEach`. Never at the end of the test, which a failure would skip.
 - Each Playwright test has its own browser context, so storage is always empty at the start.
 
@@ -90,14 +91,14 @@ Checked by ESLint, except where noted.
 - No `!` in code that ships. Narrow the value, or use `assertDefined(value, 'what it is')` from `src/engine/assert-defined.ts` when a missing value can only be a mistake in our code. Tests may use `!`, because they fail either way.
 - Write `window.innerWidth` and `window.matchMedia`, not the bare names.
 - Check `target instanceof Element` before calling `closest()` on an event target. Not checked.
-- Avoid variables that change at the top level of a module. There are three on purpose: the store, the message manager and the running gesture. The setup above resets them. Not checked.
+- Avoid variables that change at the top level of a module. There are four on purpose: the store, the message manager, the running gesture and the list of shortcuts. `src/test/reset-app.ts` resets the first three, and a component removes its shortcuts itself. Not checked.
 
 ## Styles
 
 Checked by Stylelint, with `stylelint-config-standard-scss` and the rules of this project.
 
 - All styles are SCSS Modules, except the global files in `src/styles/`. Class names are in camelCase, because scripts read them as properties.
-- Colors come from the tokens in `src/styles/_tokens.scss`.
+- Colors come from the tokens in `src/styles/_tokens.scss`. The names of box colors are in `_box-colors.scss`, and `box-colors.test.ts` compares them with `src/engine/scene.ts`.
 - Nothing may create a stacking context on a demo box or its ancestors. An approved exception needs a `stylelint-disable` comment that gives the reason.
 
 ## Lint exceptions

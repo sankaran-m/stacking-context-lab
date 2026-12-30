@@ -160,6 +160,14 @@ The first sentence is bold.
 | Copying                                 | CSS copied · HTML copied. Save it as an .html file to open it in a browser.                                                                                              |                  |
 | Copying blocked                         | Your browser blocked copying. Allow clipboard access for this page, then try again.                                                                                      |                  |
 
+## If the lab fails
+
+| Place       | Text                                                                                                    |
+| ----------- | ------------------------------------------------------------------------------------------------------- |
+| Title       | The lab stopped working                                                                                 |
+| Explanation | Reload the page to continue where you left off. If this happens again, start over with the first scene. |
+| Buttons     | Reload the page · Start over                                                                            |
+
 ## New names
 
 Box {letter} · Child {number} · {name} copy · Untitled

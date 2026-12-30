@@ -1,5 +1,5 @@
 import { findAnchor, isContained } from './containing-block.ts'
-import type { Edges, Geometry } from './geometry.ts'
+import { edgesOf, type Edges, type Geometry } from './geometry.ts'
 import type { ParentBox, Scene } from './scene.ts'
 
 /** The least room between a contained child and the edges of its parent. */
@@ -12,7 +12,7 @@ export function canExtend({ position }: ParentBox) {
 
 /** The size a parent needs to keep every contained child inside its right and bottom edges. */
 export function neededSize(parent: ParentBox, boxes: Geometry['boxes']) {
-  const { left, top } = boxes[parent.id]!
+  const { left, top } = edgesOf(boxes, parent.id)
   const children = containedEdges(parent, boxes)
   return {
     width: Math.max(
@@ -41,7 +41,7 @@ export function giveBackRoom(scene: Scene, boxes: Geometry['boxes']): Scene {
   let changed = false
   const parents = scene.boxes.map((parent) => {
     if (!canExtend(parent)) return parent
-    const own = boxes[parent.id]!
+    const own = edgesOf(boxes, parent.id)
     const children = containedEdges(parent, boxes)
     const spareLeft = spare(
       parent.extraLeft,
@@ -61,7 +61,7 @@ export function giveBackRoom(scene: Scene, boxes: Geometry['boxes']): Scene {
 function containedEdges(parent: ParentBox, boxes: Geometry['boxes']) {
   return parent.children
     .filter((child) => isContained(child, parent))
-    .map((child) => boxes[child.id]!)
+    .map((child) => edgesOf(boxes, child.id))
 }
 
 function spare(extra: number, unused: number[]) {

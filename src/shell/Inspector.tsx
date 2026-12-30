@@ -7,7 +7,7 @@ import { useWindow } from './use-window.ts'
 import styles from './Inspector.module.scss'
 
 const minWidth = 260
-const readMaxWidth = () => Math.min(520, Math.round(innerWidth * 0.4))
+const readMaxWidth = () => Math.min(520, Math.round(window.innerWidth * 0.4))
 
 /** Holds the panels on the right. Its left edge can be dragged. */
 export function Inspector({ children }: { children: React.ReactNode }) {

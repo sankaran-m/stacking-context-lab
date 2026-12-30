@@ -1,12 +1,11 @@
 import { Fragment, useEffect, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
-import en from '../i18n/en.json'
 import { listParts } from '../i18n/format.ts'
-import type { MessageKey } from '../i18n/message.ts'
 import { useText } from '../i18n/use-text.ts'
 import { changeSession, store } from '../state/store.ts'
 import { useApp } from '../state/use-app.ts'
 import { Dialog } from '../ui/Dialog/Dialog.tsx'
+import { compareShortcuts } from './shortcut-order.ts'
 import {
   listShortcuts,
   runShortcut,
@@ -51,7 +50,7 @@ export function ShortcutHelp() {
       onOpenChange={(helpOpen) => changeSession({ helpOpen })}
     >
       <dl className={styles.list}>
-        {shortcuts.toSorted(byCatalogue).map(({ label, keys }) => (
+        {shortcuts.toSorted(compareShortcuts).map(({ label, keys }) => (
           <div key={label} className={styles.row}>
             <dt>{text(label)}</dt>
             <dd>
@@ -63,14 +62,6 @@ export function ShortcutHelp() {
     </Dialog>
   )
 }
-
-/** Features register in any order. Help follows the order of the texts in the catalogue. */
-function byCatalogue(a: Shortcut, b: Shortcut) {
-  return position(a.label) - position(b.label)
-}
-
-const order = Object.keys(en.shortcut)
-const position = (label: MessageKey) => order.indexOf(label.split('.')[1]!)
 
 /** Shows "Ctrl Z or Ctrl Shift Z", with each key as a button. */
 function Keys({ choices }: { choices: string[] }) {

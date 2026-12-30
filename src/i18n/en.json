@@ -252,5 +252,11 @@
     "delete": "Del",
     "arrows": "Arrows",
     "drag": "drag"
+  },
+  "error": {
+    "title": "The lab stopped working",
+    "advice": "Reload the page to continue where you left off. If this happens again, start over with the first scene.",
+    "reload": "Reload the page",
+    "startOver": "Start over"
   }
 }

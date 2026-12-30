@@ -1,3 +1,4 @@
+import { assertDefined } from '../engine/assert-defined.ts'
 import { parentPadding } from '../engine/box-style.ts'
 import { findAnchor } from '../engine/containing-block.ts'
 import type { Edges, Geometry } from '../engine/geometry.ts'
@@ -15,7 +16,7 @@ export function layOutStage(
 ): Geometry {
   const elements = findBoxElements(canvas)
   const parents = scene.boxes.map((parent) => {
-    const element = elements.get(parent.id)!
+    const element = elementOf(elements, parent.id)
     const unfinished = stopGrowth(element)
     const width = parent.width + parent.extraLeft
     const height = parent.height + parent.extraTop
@@ -63,10 +64,15 @@ export function measureStage(
 }
 
 function findBoxElements(canvas: HTMLElement) {
-  const elements = canvas.querySelectorAll<HTMLElement>('[data-box]')
-  return new Map(
-    [...elements].map((element) => [element.dataset.box!, element]),
-  )
+  const elements = new Map<string, HTMLElement>()
+  for (const element of canvas.querySelectorAll<HTMLElement>('[data-box]')) {
+    if (element.dataset.box) elements.set(element.dataset.box, element)
+  }
+  return elements
+}
+
+function elementOf(elements: Map<string, HTMLElement>, id: string) {
+  return assertDefined(elements.get(id), `element of box ${id}`)
 }
 
 function setSize(element: HTMLElement, width: number, height: number) {
@@ -150,7 +156,7 @@ function animateGrowth(
   const canAnimate =
     before?.width === parent.width &&
     before.height === parent.height &&
-    matchMedia('(prefers-reduced-motion: no-preference)').matches
+    window.matchMedia('(prefers-reduced-motion: no-preference)').matches
   const distance = canAnimate
     ? mapEdges((side) => before.room[side] - room[side] + unfinished[side])
     : none
@@ -188,7 +194,7 @@ function animateGrowth(
             (child) => (left || top) && findAnchor(child, parent) === 'parent',
           )
           .map((child) =>
-            animate(elements.get(child.id)!, {
+            animate(elementOf(elements, child.id), {
               left: child.x + left,
               top: child.y + top,
             }),

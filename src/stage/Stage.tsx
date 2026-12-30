@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
+import { assertDefined } from '../engine/assert-defined.ts'
 import { isPinned } from '../engine/containing-block.ts'
 import type { Vector } from '../engine/geometry.ts'
 import { stackBoxes } from '../engine/paint-order.ts'
@@ -39,33 +40,36 @@ export function Stage() {
   const selection = selected === null ? undefined : findBox(scene, selected)
   useShortcuts(stageShortcuts)
 
-  function measure() {
+  const measure = useCallback(() => {
     if (!scroller.current || !canvas.current) return
     changeSession({ geometry: measureStage(scroller.current, canvas.current) })
-  }
+  }, [])
 
   useLayoutEffect(() => {
+    if (!scroller.current || !canvas.current) return
     changeSession({
-      geometry: layOutStage(scene, scroller.current!, canvas.current!),
+      geometry: layOutStage(scene, scroller.current, canvas.current),
     })
   }, [scene])
 
   useEffect(() => {
+    if (!scroller.current) return
     const observer = new ResizeObserver(measure)
-    observer.observe(scroller.current!)
+    observer.observe(scroller.current)
     return () => observer.disconnect()
-  }, [])
+  }, [measure])
 
   useEffect(() => {
-    const element = scroller.current!
+    const element = scroller.current
+    if (!element) return
     // React would attach this as a passive listener, which cannot prevent the default action.
     element.addEventListener('wheel', scrollOverPinnedBox, { passive: false })
     return () => element.removeEventListener('wheel', scrollOverPinnedBox)
   }, [])
 
   const getElements = () => ({
-    frame: frame.current!,
-    scroller: scroller.current!,
+    frame: assertDefined(frame.current, 'frame of the Stage'),
+    scroller: assertDefined(scroller.current, 'scroller of the Stage'),
   })
 
   function handlePointerDown(event: React.PointerEvent) {
@@ -82,13 +86,14 @@ export function Stage() {
     if (!id) return
     if (event.key === 'Escape') {
       select(null)
-      scroller.current!.focus()
+      scroller.current?.focus()
       return
     }
     const direction = directions[event.key]
     if (!direction || event.altKey || event.ctrlKey || event.metaKey) return
     event.preventDefault()
-    const { box } = findBox(scene, id)!
+    const box = findBox(scene, id)?.box
+    if (!box) return
     if (box.position === 'static') return explainStaticBox(id, box.name)
     const distance = event.shiftKey ? 20 : 4
     nudge(id, { x: direction.x * distance, y: direction.y * distance })
@@ -156,20 +161,19 @@ const directions: Record<string, Vector> = {
 }
 
 /** The innermost demo box at an element, or null. */
-function findBoxId(target: EventTarget) {
-  const element = (target as Element).closest('[data-box]')
-  return element?.getAttribute('data-box') ?? null
+function findBoxId(target: EventTarget | null) {
+  if (!(target instanceof Element)) return null
+  return target.closest('[data-box]')?.getAttribute('data-box') ?? null
 }
 
 /** The browser does not scroll the Stage when the pointer is over a box that holds still. */
 function scrollOverPinnedBox(event: WheelEvent) {
-  const found = findBox(
-    store.get().scene,
-    event.target ? (findBoxId(event.target) ?? '') : '',
-  )
+  const scroller = event.currentTarget
+  const id = findBoxId(event.target)
+  if (id === null || !(scroller instanceof Element)) return
+  const found = findBox(store.get().scene, id)
   if (!found || event.ctrlKey || !isPinned(found.box, found.parent)) return
   event.preventDefault()
-  const scroller = event.currentTarget as Element
   const unit = [1, 16, scroller.clientHeight][event.deltaMode] ?? 1
   scroller.scrollBy({
     left: event.deltaX * unit,

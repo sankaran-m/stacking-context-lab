@@ -23,6 +23,7 @@ test.describe('Test language', () => {
     }) => {
       await page.setViewportSize({ width, height: 844 })
       await page.goto('./?lang=en-XA')
+      await expect(box(page, 'header')).toBeVisible()
       await page.keyboard.press('?')
       const dialog = page.getByRole('dialog')
       await expect(dialog).toBeVisible()
